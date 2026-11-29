@@ -206,7 +206,7 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │   ├── ai/
 │   │   └── director.js             # Motor narrativo: eventos post-partido, prensa, vestuario y decisiones
 │   ├── core/
-│   │   ├── state.js                # Store central reactivo, sistema de suscripciones y persistencia
+│   │   ├── state.js                # Store central reactivo, suscripciones por slices y conexión IndexedDB singleton
 │   │   └── storage-idb.js          # Adaptador de almacenamiento asíncrono en IndexedDB
 │   ├── data/
 │   │   ├── world-database.js       # Catálogo maestro de ligas, clubes, colores, estadios y plantillas
@@ -235,9 +235,15 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │   │   └── audio.js                # Sintetizador de efectos de sonido del partido mediante Web Audio API
 │   └── ui/
 │       ├── dom-manager.js          # Controlador principal de navegación, ciclo de render y eventos globales
+│       ├── utils/
+│       │   └── sanitize.js         # Utilidades de escape y saneamiento HTML contra XSS en vistas DOM
 │       ├── views/
+│       │   ├── tabs/
+│       │   │   ├── home-inbox-tabs.js      # Vistas saneadas de Centro de Mando y Sala de Prensa/Inbox
+│       │   │   ├── squad-tactics-tabs.js   # Vistas saneadas de Plantilla, Contratos y Pizarra Táctica
+│       │   │   └── staff-transfers-tabs.js # Vistas saneadas de Academia Sub-18, Staff y Mercado
 │       │   ├── lobby-view.js       # Pantalla inicial de selección de club y salas multijugador
-│       │   ├── manager-tabs.js     # Vistas operativas: Centro, Plantilla, Táctica, Staff, Mercado y Prensa
+│       │   ├── manager-tabs.js     # Barrel de exportación de pestañas operativas del mánager
 │       │   ├── match-view.js       # Interfaz de partido en vivo, marcador y controles tácticos
 │       │   └── competitions-view.js # Tablas de clasificación, copas y calendario internacional
 │       ├── components/
