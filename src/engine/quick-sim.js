@@ -1,4 +1,5 @@
 import { store } from "../core/state.js";
+import { chance, randomFloat, randomInt } from "../core/rng.js";
 import { getNextUserEvent, completeRoundWithUserResult } from "./competitions.js";
 import { processRoundProgression, recordMatchInCareer } from "./progression.js";
 import { advanceMedicalRecovery, isPlayerUnavailable } from "./medical.js";
@@ -7,11 +8,11 @@ import { getDefaultRoleForPos, getRoleConfig } from "./tactics-roles.js";
 import { triggerPostMatchEvent } from "../ai/director.js";
 import { maybeGenerateIncomingOffer } from "./transfers.js";
 
-function samplePoissonGoals(lambda) {
+export function samplePoissonGoals(lambda, rng = Math.random) {
   let g = 0;
   let p = Math.exp(-lambda);
   let s = p;
-  const r = Math.random();
+  const r = randomFloat(rng);
   while (r > s && g < 7) {
     g++;
     p *= lambda / g;
@@ -24,7 +25,7 @@ function samplePoissonGoals(lambda) {
  * Calcula la fuerza real ofensiva y defensiva de un club según su XI titular disponible,
  * penalizaciones por jugar fuera de posición, fatiga (stamina), moral y roles tácticos.
  */
-function evaluateClubLineupStrength(state, clubId) {
+export function evaluateClubLineupStrength(state, clubId) {
   const club = state.clubs?.[clubId];
   const formation = club?.formation || "4-3-3";
   let starters = Object.values(state.players || {}).filter(
@@ -53,7 +54,6 @@ function evaluateClubLineupStrength(state, clubId) {
     if (!player) return;
     const posPenalty = outOfPosition ? 8 : 0;
     const stamina = player.stamina ?? 95;
-    // Penalización progresiva si juega cansado (< 75% de energía)
     const fatiguePenalty = stamina < 75 ? (75 - stamina) * 0.14 : 0;
     const morale = player.morale ?? 80;
     const moraleMod = (morale - 75) * 0.05;
@@ -82,10 +82,11 @@ function evaluateClubLineupStrength(state, clubId) {
   };
 }
 
-export function simulateQuickMatch() {
-  const state = store.get();
+/**
+ * Función pura que resuelve marcador y desgaste físico sin mutar el estado global.
+ */
+export function computeQuickMatchOutcome(state, nextEvent, rng = Math.random) {
   const uid = state.userClubId;
-  const nextEvent = getNextUserEvent(state);
   if (!uid || !nextEvent) {
     return { ok: false, msg: "No hay ningún partido pendiente en este momento." };
   }
@@ -109,7 +110,6 @@ export function simulateQuickMatch() {
   const userMentality = state.clubs[uid]?.tactics?.mentality ?? 55;
   const mentalityBoost = (userMentality - 50) * 0.008;
 
-  // Evaluamos el XI titular real de ambos equipos (ataque vs defensa rival + localía)
   const homeStrength = evaluateClubLineupStrength(state, homeId);
   const awayStrength = evaluateClubLineupStrength(state, awayId);
 
@@ -119,12 +119,12 @@ export function simulateQuickMatch() {
   const homeLambda = Math.max(0.35, 1.38 + homeAtkEdge * 0.065 + (isUserHome ? mentalityBoost : -mentalityBoost * 0.5));
   const awayLambda = Math.max(0.35, 1.15 + awayAtkEdge * 0.055 + (!isUserHome ? mentalityBoost : -mentalityBoost * 0.5));
 
-  let gh = samplePoissonGoals(homeLambda);
-  let ga = samplePoissonGoals(awayLambda);
+  let gh = samplePoissonGoals(homeLambda, rng);
+  let ga = samplePoissonGoals(awayLambda, rng);
   let penNote = "";
 
   if (isKnockout && gh === ga) {
-    if (Math.random() < 0.52) {
+    if (chance(0.52, rng)) {
       gh += 1;
       penNote = " (Tras prórroga/penales)";
     } else {
@@ -133,34 +133,57 @@ export function simulateQuickMatch() {
     }
   }
 
-  // Desgaste físico post-partido para los 11 titulares del usuario
-  store.update(["players"], draft => {
-    validStarters.forEach(sp => {
-      const p = draft.players[sp.id];
-      if (p) {
-        p.stamina = Math.max(42, (p.stamina ?? 95) - (14 + Math.floor(Math.random() * 10)));
-      }
-    });
-  });
-
-  advanceMedicalRecovery();
-  completeRoundWithUserResult(homeId, awayId, gh, ga, nextEvent.compId);
-  recordMatchInCareer(gh, ga);
-  processRoundProgression(isUserHome);
-  triggerPostMatchEvent();
-  maybeGenerateIncomingOffer();
+  const staminaUpdates = validStarters.map(sp => ({
+    id: sp.id,
+    stamina: Math.max(42, (sp.stamina ?? 95) - randomInt(14, 23, rng))
+  }));
 
   const userGoals = isUserHome ? gh : ga;
   const rivalGoals = isUserHome ? ga : gh;
   const outcomeTag = userGoals > rivalGoals ? "Victoria" : userGoals < rivalGoals ? "Derrota" : "Empate";
 
+  return {
+    ok: true,
+    homeId,
+    awayId,
+    gh,
+    ga,
+    isUserHome,
+    staminaUpdates,
+    outcome: userGoals > rivalGoals ? "success" : userGoals < rivalGoals ? "error" : "info",
+    msg: `${outcomeTag} en Simulación Rápida: <b>${homeClub.name} ${gh} - ${ga} ${awayClub.name}</b>${penNote}`
+  };
+}
+
+export function simulateQuickMatch(options = {}) {
+  const { rng = Math.random } = options;
+  const state = store.get();
+  const nextEvent = getNextUserEvent(state);
+  const outcome = computeQuickMatchOutcome(state, nextEvent, rng);
+  if (!outcome.ok) return outcome;
+
+  store.update(["players"], draft => {
+    outcome.staminaUpdates.forEach(({ id, stamina }) => {
+      if (draft.players[id]) draft.players[id].stamina = stamina;
+    });
+  });
+
+  advanceMedicalRecovery();
+  completeRoundWithUserResult(outcome.homeId, outcome.awayId, outcome.gh, outcome.ga, nextEvent.compId);
+  recordMatchInCareer(outcome.gh, outcome.ga);
+  processRoundProgression(outcome.isUserHome);
+  triggerPostMatchEvent();
+  maybeGenerateIncomingOffer({ rng });
+
   const afterState = store.get();
-  const seasonFinished = (afterState.competitions?.league_1?.currentRound || 0) >= (afterState.competitions?.league_1?.schedule?.length || 22);
+  const seasonFinished =
+    (afterState.competitions?.league_1?.currentRound || 0) >=
+    (afterState.competitions?.league_1?.schedule?.length || 22);
 
   return {
     ok: true,
     seasonFinished,
-    outcome: userGoals > rivalGoals ? "success" : userGoals < rivalGoals ? "error" : "info",
-    msg: `${outcomeTag} en Simulación Rápida: <b>${homeClub.name} ${gh} - ${ga} ${awayClub.name}</b>${penNote}`
+    outcome: outcome.outcome,
+    msg: outcome.msg
   };
 }
