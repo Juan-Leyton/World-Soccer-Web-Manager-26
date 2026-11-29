@@ -1,27 +1,20 @@
 import { store } from "../core/state.js";
+import { pickRandom } from "../core/rng.js";
+import { escapeHtml } from "../ui/utils/sanitize.js";
 import { switchActiveManager, syncCurrentManagerSnapshot } from "./multiplayer-local.js";
 
-// Pega aquí tus credenciales públicas (anon) de Supabase:
-const SUPABASE_URL = "https://miabfzwoyplulmewqrbo.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Uhw4NwIxH6fwZVDr7c8_lw_v7yIkJ4G";
+const SUPABASE_URL = (import.meta.env?.VITE_SUPABASE_URL || "").trim();
+const SUPABASE_ANON_KEY = (import.meta.env?.VITE_SUPABASE_ANON_KEY || "").trim();
+const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".split("");
 
 let pollTimer = null;
 let lastRemoteUpdatedAt = null;
 
-function escapeText(str) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 function sanitizeDeep(value, depth = 0) {
   if (depth > 15 || value === null || value === undefined) return value;
-  if (typeof value === "string") return escapeText(value);
+  if (typeof value === "string") return escapeHtml(value);
   if (typeof value === "number" || typeof value === "boolean") {
-    return Number.isNaN(value) ? 0 : value;
+    return Number.isFinite(value) ? value : 0;
   }
   if (Array.isArray(value)) {
     return value.map(item => sanitizeDeep(item, depth + 1));
@@ -30,7 +23,7 @@ function sanitizeDeep(value, depth = 0) {
     const clean = {};
     for (const [k, v] of Object.entries(value)) {
       if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
-      clean[escapeText(k)] = sanitizeDeep(v, depth + 1);
+      clean[escapeHtml(k)] = sanitizeDeep(v, depth + 1);
     }
     return clean;
   }
@@ -41,10 +34,30 @@ export function sanitizeRemoteWorld(rawWorld) {
   if (!rawWorld || typeof rawWorld !== "object") return null;
   if (!rawWorld.clubs || typeof rawWorld.clubs !== "object" || Array.isArray(rawWorld.clubs)) return null;
   if (!rawWorld.players || typeof rawWorld.players !== "object" || Array.isArray(rawWorld.players)) return null;
-  if (!Array.isArray(rawWorld.mpManagers) || rawWorld.mpManagers.length === 0) return null;
-  if (!rawWorld.competitions || typeof rawWorld.competitions !== "object") return null;
+  if (!Array.isArray(rawWorld.mpManagers) || rawWorld.mpManagers.length === 0 || rawWorld.mpManagers.length > 8) return null;
+  if (!rawWorld.competitions || typeof rawWorld.competitions !== "object" || Array.isArray(rawWorld.competitions)) return null;
 
   const clean = sanitizeDeep(rawWorld);
+
+  const clubEntries = Object.entries(clean.clubs);
+  if (clubEntries.length === 0) return null;
+  for (const [cid, club] of clubEntries) {
+    if (!club || typeof club !== "object" || typeof club.name !== "string") return null;
+    club.id = typeof club.id === "string" ? club.id : cid;
+  }
+
+  for (const [pid, player] of Object.entries(clean.players)) {
+    if (!player || typeof player !== "object" || typeof player.name !== "string") return null;
+    player.id = typeof player.id === "string" ? player.id : pid;
+  }
+
+  for (const mgr of clean.mpManagers) {
+    if (!mgr || typeof mgr !== "object" || typeof mgr.id !== "string" || typeof mgr.name !== "string") return null;
+    if (typeof mgr.clubId !== "string" || !clean.clubs[mgr.clubId]) return null;
+  }
+
+  if (!clean.competitions.league_1 || typeof clean.competitions.league_1 !== "object") return null;
+
   clean.season = Number.isFinite(Number(clean.season)) ? Math.max(1, Number(clean.season)) : 1;
   clean.hallOfFame = Array.isArray(clean.hallOfFame) ? clean.hallOfFame : [];
   clean.youthAcademy = Array.isArray(clean.youthAcademy) ? clean.youthAcademy : [];
@@ -59,11 +72,10 @@ export function isOnlineConfigured() {
   );
 }
 
-function generateRoomCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function generateRoomCode(rng = Math.random) {
   let code = "";
   for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += pickRandom(ROOM_ALPHABET, rng);
   }
   return code;
 }
@@ -100,7 +112,7 @@ async function supabaseFetch(path, options = {}) {
 
 export async function createOnlineRoom() {
   if (!isOnlineConfigured()) {
-    return { ok: false, msg: "Configura SUPABASE_URL y SUPABASE_ANON_KEY en multiplayer-online.js primero." };
+    return { ok: false, msg: "Configura VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en tu archivo .env primero." };
   }
 
   syncCurrentManagerSnapshot();
@@ -141,7 +153,7 @@ export async function createOnlineRoom() {
 
 export async function fetchOnlineRoom(rawCode) {
   if (!isOnlineConfigured()) {
-    return { ok: false, msg: "Falta configurar las credenciales de Supabase." };
+    return { ok: false, msg: "Falta configurar VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY." };
   }
 
   const code = (rawCode || "").trim().toUpperCase();
@@ -155,7 +167,7 @@ export async function fetchOnlineRoom(rawCode) {
       return { ok: false, msg: `No existe ninguna sala con el código ${code}.` };
     }
     const room = { ...rows[0] };
-    if (typeof room.host_name === "string") room.host_name = escapeText(room.host_name);
+    if (typeof room.host_name === "string") room.host_name = escapeHtml(room.host_name);
     if (room.state_json) {
       const cleanWorld = sanitizeRemoteWorld(room.state_json);
       if (!cleanWorld) {
