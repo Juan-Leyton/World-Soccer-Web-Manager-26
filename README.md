@@ -150,33 +150,47 @@ git clone [https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git](https://githu
 cd AI-FOOTBALL-MANAGER
 git checkout Developer
 ```
+Instalar las dependencias definidas en package.json:
 
-2. **Instalar las dependencias definidas en `package.json`:**
-
-```bash
+Bash
 npm install
-```
+Configuración de Variables de Entorno (Opcional — Modo Online con Supabase):
+Copia la plantilla .env.example a un archivo .env en la raíz del proyecto (ignorado por Git en .gitignore) y define tus credenciales públicas de Supabase:
 
-3. **Configuración de Modo Online (Sin `.env` requerido):**
-   El proyecto no utiliza variables `import.meta.env.VITE_SUPABASE_*`; la conexión a Supabase está definida directamente en `src/engine/multiplayer-online.js`, por lo que el modo online funciona de inmediato sin crear un archivo `.env`. *(Nota: si decides migrar esas credenciales a variables de entorno en el futuro, recuerda añadir `.env` al `.gitignore`).*
+Bash
+cp .env.example .env
+Fragmento de código
+VITE_SUPABASE_URL=https://TU_PROYECTO.supabase.co
+VITE_SUPABASE_ANON_KEY=TU_SUPABASE_ANON_KEY
+(Si no se define .env, el modo carrera individual y el multijugador local funcionan sin restricciones; en despliegues de Vercel, configura estas mismas variables en Project Settings → Environment Variables).
 
-4. **Ejecutar el servidor de desarrollo local:**
+Ejecutar el servidor de desarrollo local:
 
-```bash
+Bash
 npm run dev
-```
+Abre http://localhost:5173 en tu navegador.
 
-Abre `http://localhost:5173` en tu navegador.
+Análisis estático, pruebas unitarias y compilación para producción (Verificación previa a Merge):
 
-5. **Ejecutar pruebas unitarias y compilar para producción (Verificación previa a Merge):**
-
-```bash
+Bash
+npm run lint
+npm run format
 npm test
 npm run build
 npm run preview
-```
 
----
+*(Nota: recuerda añadir también `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en las **Environment Variables** de tu proyecto en **Vercel** antes de hacer merge a producción para que el modo online en la nube funcione con las nuevas variables de entorno).*
+
+Con esto puedes hacer el último commit en GitHub Desktop:
+
+**Summary (required):**
+```text
+docs(readme): actualizar guía de instalación, variables de entorno y estructura
+Description:
+
+Plaintext
+- Actualizar el árbol de directorios y la sección de instalación local en `README.md` reflejando la migración a variables de entorno `VITE_SUPABASE_*`.
+- Documentar los nuevos comandos `npm run lint` y `npm run format` en el flujo de verificación previa a merge.
 
 ## 5. Tecnologías Utilizadas y Enlaces de Referencia
 
@@ -201,11 +215,13 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 ├── docs/
 │   └── specs/                      # Especificaciones funcionales y reglas de negocio (Spec-Driven Dev)
 ├── tests/
-│   └── transfers.test.js           # Suite de pruebas unitarias de mercado y traspasos (Vitest)
+│   ├── transfers.test.js           # Suite de pruebas unitarias de mercado y traspasos (Vitest)
+│   └── engine-deterministic.test.js # Pruebas de determinismo PRNG, simulación IA y validación Supabase
 ├── src/
 │   ├── ai/
-│   │   └── director.js             # Motor narrativo: eventos post-partido, prensa, vestuario y decisiones
+│   │   └── director.js             # Motor narrativo contextual: eventos post-partido, vestuario y ofertas
 │   ├── core/
+│   │   ├── rng.js                  # PRNG determinista Mulberry32 y utilidades estadísticas inyectables
 │   │   ├── state.js                # Store central reactivo, suscripciones por slices y conexión IndexedDB singleton
 │   │   └── storage-idb.js          # Adaptador de almacenamiento asíncrono en IndexedDB
 │   ├── data/
@@ -214,7 +230,7 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │   ├── engine/
 │   │   ├── match-live.js           # Simulación tick a tick en vivo, IA rival, tácticas y sustituciones
 │   │   ├── quick-sim.js            # Resolución rápida ponderada por los 11 titulares y forma física
-│   │   ├── competitions.js         # Generador de calendarios, tablas de posiciones, copas y cruces
+│   │   ├── competitions.js         # Generador de calendarios, tablas, copas y simulación IA con XI reales
 │   │   ├── transfers.js            # Valoración dinámica exponencial, desglose, compras y ventas
 │   │   ├── market-advanced.js      # Sala de negociación interactiva, contraofertas, cesiones y mercado IA
 │   │   ├── economy-market.js       # Escala salarial realista, ventanas de fichajes, Deadline Day y sponsors
@@ -231,7 +247,7 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │   │   ├── training.js             # Planes de entrenamiento semanal y su impacto en físico/progreso
 │   │   ├── career-hooks.js         # Progresión del mánager (XP, niveles, perks) y objetivos de directiva
 │   │   ├── multiplayer-local.js    # Gestión de turnos e intercambio de estado entre mánagers locales
-│   │   ├── multiplayer-online.js   # Sincronización en la nube con Supabase (crear, buscar y unir sala)
+│   │   ├── multiplayer-online.js   # Sincronización en la nube con Supabase y saneamiento de mundo remoto
 │   │   └── audio.js                # Sintetizador de efectos de sonido del partido mediante Web Audio API
 │   └── ui/
 │       ├── dom-manager.js          # Controlador principal de navegación, ciclo de render y eventos globales
@@ -249,19 +265,22 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │       ├── components/
 │       │   └── ui-helpers.js       # Badges de OVR, barras de progreso, camisetas SVG y pestañas
 │       ├── pitch-renderer.js       # Renderizado 2D del campo, líneas, jugadores y balón en Canvas
-│       ├── match-cinematics.js     # Banners animados de gol en vivo y animación de simulación rápida
+│       ├── match-cinematics.js   # Banners animados de gol en vivo y animación de simulación rápida
 │       ├── player-modal.js         # Ficha detallada del jugador, desglose de precio y sala de negociación
 │       ├── badges.js               # Generador vectorial SVG de escudos personalizados por club
 │       ├── tactics-extras.js       # Controles complementarios de pizarra e instrucciones tácticas
 │       ├── world-expansion-ui.js   # Componentes visuales de ligas internacionales y expansión
 │       └── toast.js                # Sistema de notificaciones flotantes no intrusivas
-├── index.html                      # Documento HTML5 raíz con metadatos PWA y registro del Service Worker
+├── .env.example                    # Plantilla de variables de entorno públicas para Supabase
+├── .prettierrc                     # Reglas de formato de código de Prettier
+├── eslint.config.js                # Configuración plana de análisis estático ESLint v9
+├── index.html                      # Documento HTML5 raíz con metadatos PWA
 ├── LICENSE                         # Archivo oficial de Licencia MIT
-├── main.js                         # Punto de entrada que inicializa la interfaz y el ciclo de vida
+├── main.js                         # Punto de entrada único (hidratación, UI y registro PWA)
 ├── manifest.json                   # Manifiesto de aplicación web instalable (WSWM 26)
-├── package.json                    # Definición del paquete, dependencias y scripts de Vite y Vitest
+├── package.json                    # Definición del paquete, dependencias y scripts (Vite, Vitest, ESLint)
 ├── README.md                       # Documentación técnica y funcional completa del proyecto
-└── sw.js                           # Service Worker con caché offline y limpieza de versiones previas
+└── sw.js                           # Service Worker PWA (network-first para HTML y caché versionada)
 
 ```
 ## 7. Historial de Correcciones Técnicas (Fase 0)
