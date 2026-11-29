@@ -8,6 +8,49 @@ const SUPABASE_ANON_KEY = "sb_publishable_Uhw4NwIxH6fwZVDr7c8_lw_v7yIkJ4G";
 let pollTimer = null;
 let lastRemoteUpdatedAt = null;
 
+function escapeText(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeDeep(value, depth = 0) {
+  if (depth > 15 || value === null || value === undefined) return value;
+  if (typeof value === "string") return escapeText(value);
+  if (typeof value === "number" || typeof value === "boolean") {
+    return Number.isNaN(value) ? 0 : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(item => sanitizeDeep(item, depth + 1));
+  }
+  if (typeof value === "object") {
+    const clean = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+      clean[escapeText(k)] = sanitizeDeep(v, depth + 1);
+    }
+    return clean;
+  }
+  return undefined;
+}
+
+export function sanitizeRemoteWorld(rawWorld) {
+  if (!rawWorld || typeof rawWorld !== "object") return null;
+  if (!rawWorld.clubs || typeof rawWorld.clubs !== "object" || Array.isArray(rawWorld.clubs)) return null;
+  if (!rawWorld.players || typeof rawWorld.players !== "object" || Array.isArray(rawWorld.players)) return null;
+  if (!Array.isArray(rawWorld.mpManagers) || rawWorld.mpManagers.length === 0) return null;
+  if (!rawWorld.competitions || typeof rawWorld.competitions !== "object") return null;
+
+  const clean = sanitizeDeep(rawWorld);
+  clean.season = Number.isFinite(Number(clean.season)) ? Math.max(1, Number(clean.season)) : 1;
+  clean.hallOfFame = Array.isArray(clean.hallOfFame) ? clean.hallOfFame : [];
+  clean.youthAcademy = Array.isArray(clean.youthAcademy) ? clean.youthAcademy : [];
+  return clean;
+}
+
 export function isOnlineConfigured() {
   return (
     SUPABASE_URL.startsWith("https://") &&
@@ -111,15 +154,24 @@ export async function fetchOnlineRoom(rawCode) {
     if (!rows || !rows.length) {
       return { ok: false, msg: `No existe ninguna sala con el código ${code}.` };
     }
-    return { ok: true, room: rows[0] };
+    const room = { ...rows[0] };
+    if (typeof room.host_name === "string") room.host_name = escapeText(room.host_name);
+    if (room.state_json) {
+      const cleanWorld = sanitizeRemoteWorld(room.state_json);
+      if (!cleanWorld) {
+        return { ok: false, msg: "La sala contiene datos corruptos o inválidos." };
+      }
+      room.state_json = cleanWorld;
+    }
+    return { ok: true, room };
   } catch (err) {
     return { ok: false, msg: `Error conectando a la sala: ${err.message}` };
   }
 }
 
 export function joinOnlineRoomAsManager(roomRow, managerId) {
-  const world = roomRow.state_json;
-  if (!world || !world.mpManagers?.length) {
+  const world = sanitizeRemoteWorld(roomRow?.state_json);
+  if (!world) {
     return { ok: false, msg: "La sala no contiene datos válidos." };
   }
 
@@ -203,8 +255,10 @@ export async function pullOnlineWorldState() {
     const room = rows?.[0];
     if (!room || !room.updated_at || room.updated_at === lastRemoteUpdatedAt) return false;
 
+    const world = sanitizeRemoteWorld(room.state_json);
+    if (!world) return false;
+
     lastRemoteUpdatedAt = room.updated_at;
-    const world = room.state_json;
     const myId = state.onlineMyManagerId;
     const mgrIdx = Math.max(0, (world.mpManagers || []).findIndex(m => m.id === myId));
     const myMgr = world.mpManagers?.[mgrIdx];

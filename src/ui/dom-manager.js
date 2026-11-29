@@ -1,28 +1,8 @@
 import { store } from "../core/state.js";
-import {
-  getNextUserEvent,
-  initCompetitions,
-  completeRoundWithUserResult,
-  getClubLeagueObj
-} from "../engine/competitions.js";
-import {
-  startLiveMatch,
-  togglePauseMatch,
-  setTactic,
-  makeLiveSubstitution
-} from "../engine/match-live.js";
-import {
-  buyPlayer,
-  sellPlayer,
-  maybeGenerateIncomingOffer,
-  respondToTransferOffer
-} from "../engine/transfers.js";
-import {
-  makeLowballOffer,
-  loanPlayer,
-  submitInteractiveOffer,
-  resolveNegotiationCounter
-} from "../engine/market-advanced.js";
+import { getNextUserEvent, initCompetitions } from "../engine/competitions.js";
+import { startLiveMatch } from "../engine/match-live.js";
+import { buyPlayer, sellPlayer, respondToTransferOffer } from "../engine/transfers.js";
+import { makeLowballOffer, loanPlayer, resolveNegotiationCounter } from "../engine/market-advanced.js";
 import { runEndOfSeasonTransition } from "../engine/season-transition.js";
 import { autoPickBestXI } from "../engine/squad-manager.js";
 import { simulateQuickMatch } from "../engine/quick-sim.js";
@@ -32,12 +12,7 @@ import {
   promoteAcademyPlayerToFirstTeam,
   releaseAcademyPlayer
 } from "../engine/youth-scouting.js";
-import {
-  ensureFreeAgentsPool,
-  signFreeAgent,
-  retrainPlayerPosition,
-  applyIndividualFocus
-} from "../engine/player-development.js";
+import { ensureFreeAgentsPool, signFreeAgent } from "../engine/player-development.js";
 import {
   ensureCareerHooksState,
   grantManagerXp,
@@ -45,15 +20,9 @@ import {
   evaluateObjectivesProgress
 } from "../engine/career-hooks.js";
 import { processSeasonRetirementsAndRegens } from "../engine/world-longevity.js";
-import {
-  startMultiplayerCareer,
-  switchActiveManager,
-  syncCurrentManagerSnapshot
-} from "../engine/multiplayer-local.js";
+import { switchActiveManager, syncCurrentManagerSnapshot } from "../engine/multiplayer-local.js";
 import {
   createOnlineRoom,
-  fetchOnlineRoom,
-  joinOnlineRoomAsManager,
   pushOnlineWorldState,
   pullOnlineWorldState,
   startOnlineAutoSync,
@@ -61,56 +30,36 @@ import {
 } from "../engine/multiplayer-online.js";
 import { injectCustomLegends } from "../data/custom-legends.js";
 import { triggerPostMatchEvent, resolveInboxChoice } from "../ai/director.js";
-import {
-  processRoundProgression,
-  renewPlayerContract,
-  recordMatchInCareer
-} from "../engine/progression.js";
+import { renewPlayerContract } from "../engine/progression.js";
 import { upgradeStaff } from "../engine/staff.js";
 import { setTrainingPlan } from "../engine/training.js";
 import { promoteYouthProspect } from "../engine/academy.js";
-import { toggleMute } from "../engine/audio.js";
-import { getClubStadium } from "../engine/stadium.js";
-import {
-  isPlayerUnavailable,
-  applyPostMatchMedicalAndCards,
-  advanceMedicalRecovery
-} from "../engine/medical.js";
+import { isPlayerUnavailable } from "../engine/medical.js";
 import { buildWorldDatabase } from "../data/world-database.js";
 import { renderEnhancedPitch } from "./pitch-renderer.js";
-import { renderPlayerProfileModal } from "./player-modal.js";
 import { showToast } from "./toast.js";
-import { renderClubBadge } from "./badges.js";
 import { renderTacticsExtrasUI } from "./tactics-extras.js";
 import { renderWorldExpansionUI } from "./world-expansion-ui.js";
 import { playAnimatedQuickSim } from "./match-cinematics.js";
-
-// Vistas y componentes modulares
-import { renderMiniBar, renderTabBtn } from "./components/ui-helpers.js";
 import { renderClubSelection } from "./views/lobby-view.js";
 import { renderLiveMatchView, updateLiveMatchDynamicParts } from "./views/match-view.js";
-import { renderCompetitionsTab } from "./views/competitions-view.js";
-import {
-  renderHomeTab,
-  renderSquadTab,
-  renderStaffTab,
-  renderTacticsTab,
-  renderTransfersTab,
-  renderInboxTab
-} from "./views/manager-tabs.js";
+import { renderAppShell } from "./views/app-shell.js";
+import { registerGlobalDelegates } from "./events/global-delegates.js";
 
 let lastLiveLayoutKey = "";
-let selectedPreviewLeague = "esp_1";
-let selectedStandingsView = "league_1";
-let inspectedPlayerId = null;
 
-let setupMode = "solo";
-let mpDraftSlots = [
-  { name: "Mánager 1", clubId: "" },
-  { name: "Mánager 2", clubId: "" }
-];
-let joinRoomCodeInput = "";
-let fetchedOnlineRoom = null;
+const uiState = {
+  selectedPreviewLeague: "esp_1",
+  selectedStandingsView: "league_1",
+  inspectedPlayerId: null,
+  setupMode: "solo",
+  mpDraftSlots: [
+    { name: "Mánager 1", clubId: "" },
+    { name: "Mánager 2", clubId: "" }
+  ],
+  joinRoomCodeInput: "",
+  fetchedOnlineRoom: null
+};
 
 export function initUI() {
   const root = document.getElementById("view-root");
@@ -147,6 +96,13 @@ export function initUI() {
   if (store.get().onlineRoomCode) {
     startOnlineAutoSync();
   }
+
+  registerGlobalDelegates(uiState, {
+    render,
+    syncOnlineIfActive,
+    handleSeasonEndHooks
+  });
+
   store.subscribe(render);
   render();
 }
@@ -164,13 +120,7 @@ function render() {
 
   if (!state.userClubId) {
     lastLiveLayoutKey = "";
-    root.innerHTML = renderClubSelection(state, {
-      setupMode,
-      selectedPreviewLeague,
-      mpDraftSlots,
-      joinRoomCodeInput,
-      fetchedOnlineRoom
-    });
+    root.innerHTML = renderClubSelection(state, uiState);
     renderWorldExpansionUI();
     return;
   }
@@ -199,176 +149,10 @@ function render() {
   const wasSearching = activeEl && activeEl.id === "market-search-input";
   const cursorPos = wasSearching ? activeEl.selectionStart : null;
 
-  const userClub = state.clubs[state.userClubId];
-  const activeTab = state.activeTab || "home";
-  const unreadCount = (state.inbox || []).filter(m => !m.resolved && m.choices?.length > 0).length;
-  const userLeague = getClubLeagueObj(state.competitions, state.userClubId);
-  const leagueRound = (userLeague?.currentRound || 0) + 1;
-  const nextEvent = getNextUserEvent(state);
-  const boardConf = state.boardConfidence || 85;
-  const confColor = boardConf >= 75 ? "#10b981" : boardConf >= 50 ? "#f59e0b" : "#ef4444";
-  const userStadium = getClubStadium(userClub, state.staff?.stadium || 1);
-  const mp = state.managerProfile || { level: 1, xp: 0, nextLevelXp: 1000, skillPoints: 0 };
-
-  const isMp = Boolean(state.isMultiplayer && state.mpManagers?.length > 1);
-  const activeMgrIdx = state.activeManagerIndex || 0;
-  const activeMgr = isMp ? state.mpManagers[activeMgrIdx] : null;
-  const nextMgrIdx = isMp ? (activeMgrIdx + 1) % state.mpManagers.length : 0;
-  const nextMgr = isMp ? state.mpManagers[nextMgrIdx] : null;
-  const isOnline = Boolean(state.onlineRoomCode);
-
-  root.innerHTML = `
-    <div class="fm-app-shell">
-      <aside class="fm-sidebar">
-        <div>
-          <div class="fm-sidebar-club" style="--club-accent: ${userClub.colors[0]}; background: linear-gradient(165deg, ${userClub.colors[0]}38, rgba(9,13,22,0.96) 65%);">
-            ${isMp && activeMgr ? `
-              <div style="background:rgba(59,130,246,0.22); border:1px solid rgba(59,130,246,0.45); color:#93c5fd; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:99px; margin-bottom:8px;">
-                ${isOnline ? "🌐" : "🎮"} ${activeMgr.name.toUpperCase()}
-              </div>
-            ` : ""}
-            <div style="margin: 0 auto 8px; display: flex; justify-content:center; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65));">
-              ${renderClubBadge(userClub, 56)}
-            </div>
-            <h2 style="font-size: 16px; font-weight: 900; letter-spacing: -0.01em; margin-bottom: 2px;">${userClub.name}</h2>
-            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
-              ${userClub.flag || ""} ${userClub.leagueName || "Primera División"} • T${state.season || 1} • J${Math.min(22, leagueRound)}/22
-            </div>
-            <div style="text-align:left; font-size:11px; color:var(--text-muted); margin-bottom:4px;">Confianza Directiva</div>
-            ${renderMiniBar(boardConf, confColor)}
-          </div>
-
-          ${isMp ? `
-            <div style="background:rgba(6,9,19,0.75); border:1px solid var(--panel-border); border-radius:12px; padding:8px; margin-bottom:10px;">
-              ${isOnline ? `
-                <div style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); border-radius:8px; padding:6px 8px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center;">
-                  <div>
-                    <div style="font-size:9.5px; color:#6ee7b7; font-weight:800; text-transform:uppercase;">Sala Online Activa</div>
-                    <b style="font-size:13px; letter-spacing:0.08em; color:#fff;">${state.onlineRoomCode}</b>
-                  </div>
-                  <div style="display:flex; gap:4px;">
-                    <button id="btn-copy-room-code" class="fm-btn fm-btn-ghost" title="Copiar código" style="padding:4px 7px; font-size:11px;">📋</button>
-                    <button id="btn-manual-sync-online" class="fm-btn fm-btn-ghost" title="Sincronizar ahora" style="padding:4px 7px; font-size:11px;">🔄</button>
-                  </div>
-                </div>
-              ` : `
-                <button id="btn-publish-online-room" class="fm-btn fm-btn-ghost" style="width:100%; padding:6px 8px; font-size:11px; margin-bottom:7px; border-color:rgba(16,185,129,0.5); color:#34d399; font-weight:800;">
-                  🌐 Publicar Sala Online
-                </button>
-              `}
-
-              <div style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; padding:0 4px;">
-                Mánagers (${state.mpManagers.length})
-              </div>
-              <div style="display:grid; gap:4px; margin-bottom:${isOnline ? "2px" : "7px"};">
-                ${state.mpManagers.map((m, i) => {
-                  const mClub = state.clubs[m.clubId];
-                  const mLg = getClubLeagueObj(state.competitions, m.clubId);
-                  const doneRound = Boolean(mLg?.playedThisRound?.[m.clubId]);
-                  const isCurrent = i === activeMgrIdx;
-                  return `
-                    <button class="btn-switch-manager" data-midx="${i}" ${isOnline ? "disabled" : ""} style="display:flex; justify-content:space-between; align-items:center; background:${isCurrent ? "rgba(59,130,246,0.22)" : "rgba(15,23,42,0.85)"}; border:1px solid ${isCurrent ? "#3b82f6" : "rgba(255,255,255,0.07)"}; color:#fff; padding:5px 8px; border-radius:8px; font-size:11.5px; cursor:${isOnline ? "default" : "pointer"}; text-align:left;">
-                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                        <b>${m.name}</b> <small style="color:var(--text-muted);">(${mClub?.name?.split(" ")[0] || ""})</small>
-                      </span>
-                      <span style="font-weight:800; color:${doneRound ? "#34d399" : "#fbbf24"};">${doneRound ? "✓" : "⏳"}</span>
-                    </button>
-                  `;
-                }).join("")}
-              </div>
-              ${!isOnline ? `
-                <button id="btn-next-manager-turn" class="fm-btn fm-btn-primary" style="width:100%; padding:6px 8px; font-size:11px;">
-                  🔄 Pasar Turno → ${nextMgr?.name || ""}
-                </button>
-              ` : ""}
-            </div>
-          ` : ""}
-
-          <nav class="fm-sidebar-nav">
-            ${renderTabBtn("home", "🏟️ Centro del Club", activeTab, userClub.colors[0], mp.skillPoints || 0)}
-            ${renderTabBtn("squad", "👥 Plantilla", activeTab, userClub.colors[0])}
-            ${renderTabBtn("tactics", "📋 Pizarra Táctica", activeTab, userClub.colors[0])}
-            ${renderTabBtn("staff", "🏗️ Academia y Staff", activeTab, userClub.colors[0])}
-            ${renderTabBtn("transfers", "💼 Mercado Global", activeTab, userClub.colors[0])}
-            ${renderTabBtn("inbox", "📩 Despacho y Prensa", activeTab, userClub.colors[0], unreadCount)}
-            ${renderTabBtn("table", "🏆 Competiciones", activeTab, userClub.colors[0])}
-          </nav>
-        </div>
-
-        <div style="display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--panel-border);">
-          ${nextEvent && !nextEvent.waitingForOthers ? `
-            <button id="btn-sidebar-play" class="fm-btn fm-btn-play" style="padding: 10px 12px; font-size: 12.5px;">
-              ⚽ Jugar en Vivo
-            </button>
-            <button id="btn-sidebar-quicksim" class="fm-btn fm-btn-ghost" style="padding: 8px 10px; font-size: 11.5px; border-color: rgba(56,189,248,0.4); color: #7dd3fc;">
-              ⚡ Simular Partido
-            </button>
-          ` : ""}
-          <button id="btn-reset" class="fm-btn fm-btn-ghost" style="width: 100%; font-size: 11.5px; padding: 7px 10px;">
-            Nueva Partida
-          </button>
-        </div>
-      </aside>
-
-      <main class="fm-workspace">
-        <header class="fm-topbar">
-          <div class="fm-kpi-group">
-            ${isMp && activeMgr ? `
-              <div class="fm-kpi-pill" style="border-color:rgba(59,130,246,0.45);">
-                <span>${isOnline ? "🌐" : "🎮"}</span>
-                <div>
-                  <small>${isOnline ? `SALA ${state.onlineRoomCode}` : "MÁNAGER ACTIVO"}</small><br>
-                  <b style="color: #93c5fd;">${activeMgr.name}</b>
-                </div>
-              </div>
-            ` : ""}
-            <div class="fm-kpi-pill">
-              <span>💰</span>
-              <div>
-                <small>PRESUPUESTO</small><br>
-                <b style="color: #34d399;">${((state.budget || 0) / 1e6).toFixed(2)} M€</b>
-              </div>
-            </div>
-            <div class="fm-kpi-pill">
-              <span>⭐</span>
-              <div>
-                <small>MEDIA CLUB</small><br>
-                <b>OVR ${userClub.ovr}</b>
-              </div>
-            </div>
-            <div class="fm-kpi-pill">
-              <span>🎖️</span>
-              <div>
-                <small>NIVEL ${mp.level}</small><br>
-                <b style="color: #60a5fa;">${mp.xp}/${mp.nextLevelXp} XP</b>
-              </div>
-            </div>
-            <div class="fm-kpi-pill">
-              <span>🏟️</span>
-              <div>
-                <small>${userStadium.name.toUpperCase()}</small><br>
-                <b>${userStadium.capacity.toLocaleString()} esp.</b>
-              </div>
-            </div>
-          </div>
-          <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">
-            WORLD SOCCER WEB MANAGER <span style="color: #3b82f6;">26</span>
-          </div>
-        </header>
-
-        <div id="tab-content">
-          ${activeTab === "home" ? renderHomeTab(state) : ""}
-          ${activeTab === "squad" ? renderSquadTab(state) : ""}
-          ${activeTab === "tactics" ? renderTacticsTab(state) : ""}
-          ${activeTab === "staff" ? renderStaffTab(state) : ""}
-          ${activeTab === "transfers" ? renderTransfersTab(state) : ""}
-          ${activeTab === "inbox" ? renderInboxTab(state) : ""}
-          ${activeTab === "table" ? renderCompetitionsTab(state, selectedStandingsView) : ""}
-        </div>
-      </main>
-    </div>
-    ${inspectedPlayerId ? renderPlayerProfileModal(state, inspectedPlayerId) : ""}
-  `;
+  root.innerHTML = renderAppShell(state, {
+    selectedStandingsView: uiState.selectedStandingsView,
+    inspectedPlayerId: uiState.inspectedPlayerId
+  });
 
   renderTacticsExtrasUI();
   renderWorldExpansionUI();
@@ -655,7 +439,7 @@ function bindEvents(state) {
 
   document.querySelectorAll(".btn-select-standings").forEach(btn => {
     btn.addEventListener("click", () => {
-      selectedStandingsView = btn.dataset.lid;
+      uiState.selectedStandingsView = btn.dataset.lid;
       render();
     });
   });
@@ -787,334 +571,3 @@ function bindEvents(state) {
     });
   });
 }
-
-document.addEventListener("click", async e => {
-  const previewLeagueBtn = e.target.closest(".btn-preview-league");
-  if (previewLeagueBtn) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    selectedPreviewLeague = previewLeagueBtn.dataset.lid;
-    render();
-    return;
-  }
-
-  const modeBtn = e.target.closest(".btn-setup-mode");
-  if (modeBtn) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    setupMode = modeBtn.dataset.mode;
-    render();
-    return;
-  }
-
-  if (e.target.id === "btn-search-online-room") {
-    const res = await fetchOnlineRoom(joinRoomCodeInput);
-    if (!res.ok) {
-      fetchedOnlineRoom = null;
-      showToast(res.msg, "warning");
-    } else {
-      fetchedOnlineRoom = res.room;
-      showToast(`🌐 Sala ${res.room.room_code} cargada.`, "success");
-    }
-    render();
-    return;
-  }
-
-  const joinMgrBtn = e.target.closest(".btn-join-as-manager");
-  if (joinMgrBtn && fetchedOnlineRoom) {
-    const res = joinOnlineRoomAsManager(fetchedOnlineRoom, joinMgrBtn.dataset.mgrid);
-    if (res.ok) {
-      selectedStandingsView = "league_1";
-      showToast(res.msg, "success", 5000);
-    } else {
-      showToast(res.msg, "warning");
-    }
-    return;
-  }
-
-  if (e.target.id === "btn-mp-add-slot") {
-    if (mpDraftSlots.length < 6) {
-      mpDraftSlots.push({ name: `Mánager ${mpDraftSlots.length + 1}`, clubId: "" });
-      render();
-    }
-    return;
-  }
-
-  const removeSlotBtn = e.target.closest(".btn-mp-remove-slot");
-  if (removeSlotBtn) {
-    const idx = Number(removeSlotBtn.dataset.idx);
-    if (mpDraftSlots.length > 2) {
-      mpDraftSlots.splice(idx, 1);
-      render();
-    }
-    return;
-  }
-
-  if (e.target.id === "btn-start-mp-career") {
-    const res = startMultiplayerCareer(mpDraftSlots);
-    if (!res.ok) {
-      showToast(res.msg, "warning");
-    } else {
-      selectedStandingsView = "league_1";
-      showToast(res.msg, "success");
-    }
-    return;
-  }
-
-  const inspectEl = e.target.closest(".btn-inspect-player");
-  if (inspectEl) {
-    inspectedPlayerId = inspectEl.dataset.pid;
-    render();
-    return;
-  }
-
-  if (e.target.id === "btn-close-player-modal" || e.target.id === "player-modal-backdrop") {
-    inspectedPlayerId = null;
-    render();
-    return;
-  }
-
-  const submitNegBtn = e.target.closest("#btn-submit-negotiation");
-  if (submitNegBtn) {
-    const pid = submitNegBtn.dataset.pid;
-    const targetPlayer = store.get().players?.[pid];
-    const offerVal = Number(document.getElementById("neg-offer-slider")?.value || 0);
-    const res = submitInteractiveOffer(pid, offerVal, 4);
-    showToast(res.msg, res.ok ? "success" : "warning", 5000);
-    if (res.ok) {
-      if (!res.isCounter && (targetPlayer?.age || 25) <= 21) {
-        evaluateObjectivesProgress({ signedU21: true });
-      }
-      syncCurrentManagerSnapshot();
-      syncOnlineIfActive();
-      inspectedPlayerId = null;
-      render();
-    }
-    return;
-  }
-
-  const modalRetrainBtn = e.target.closest(".btn-modal-retrain");
-  if (modalRetrainBtn) {
-    const res = retrainPlayerPosition(modalRetrainBtn.dataset.pid, modalRetrainBtn.dataset.pos);
-    syncOnlineIfActive();
-    showToast(res.msg, res.ok ? "success" : "warning");
-    render();
-    return;
-  }
-
-  const modalFocusBtn = e.target.closest(".btn-modal-focus");
-  if (modalFocusBtn) {
-    const res = applyIndividualFocus(modalFocusBtn.dataset.pid, modalFocusBtn.dataset.focus);
-    syncOnlineIfActive();
-    showToast(res.msg, res.ok ? "success" : "warning");
-    render();
-    return;
-  }
-
-  const modalFreeBtn = e.target.closest(".btn-modal-free-agent");
-  if (modalFreeBtn) {
-    const pid = modalFreeBtn.dataset.pid;
-    const targetPlayer = store.get().players?.[pid];
-    const res = signFreeAgent(pid);
-    showToast(res.msg, res.ok ? "success" : "warning");
-    if (res.ok) {
-      if ((targetPlayer?.age || 25) <= 21) evaluateObjectivesProgress({ signedU21: true });
-      syncCurrentManagerSnapshot();
-      syncOnlineIfActive();
-      inspectedPlayerId = null;
-    }
-    render();
-    return;
-  }
-
-  const modalBuyBtn = e.target.closest(".btn-modal-buy");
-  if (modalBuyBtn) {
-    const pid = modalBuyBtn.dataset.pid;
-    const targetPlayer = store.get().players?.[pid];
-    const res = buyPlayer(pid, false);
-    if (!res.ok) {
-      if (res.needsCounter && confirm(`${res.msg}\n\n¿Deseas aceptar la contraoferta y ficharlo ahora?`)) {
-        const retry = buyPlayer(pid, true);
-        showToast(retry.msg, retry.ok ? "success" : "error");
-        if (retry.ok) {
-          if ((targetPlayer?.age || 25) <= 21) evaluateObjectivesProgress({ signedU21: true });
-          syncCurrentManagerSnapshot();
-          syncOnlineIfActive();
-          inspectedPlayerId = null;
-        }
-      } else if (!res.needsCounter) {
-        showToast(res.msg, "warning");
-      }
-    } else {
-      showToast(res.msg, "success");
-      if ((targetPlayer?.age || 25) <= 21) evaluateObjectivesProgress({ signedU21: true });
-      syncCurrentManagerSnapshot();
-      syncOnlineIfActive();
-      inspectedPlayerId = null;
-    }
-    render();
-    return;
-  }
-
-  const modalLowBtn = e.target.closest(".btn-modal-lowball");
-  if (modalLowBtn) {
-    const pid = modalLowBtn.dataset.pid;
-    const targetPlayer = store.get().players?.[pid];
-    const res = makeLowballOffer(pid);
-    showToast(res.msg, res.ok ? "success" : "warning");
-    if (res.ok) {
-      if ((targetPlayer?.age || 25) <= 21) evaluateObjectivesProgress({ signedU21: true });
-      syncCurrentManagerSnapshot();
-      syncOnlineIfActive();
-      inspectedPlayerId = null;
-    }
-    render();
-    return;
-  }
-
-  const modalLoanBtn = e.target.closest(".btn-modal-loan");
-  if (modalLoanBtn) {
-    const pid = modalLoanBtn.dataset.pid;
-    const targetPlayer = store.get().players?.[pid];
-    const res = loanPlayer(pid);
-    showToast(res.msg, res.ok ? "success" : "warning");
-    if (res.ok) {
-      if ((targetPlayer?.age || 25) <= 21) evaluateObjectivesProgress({ signedU21: true });
-      syncCurrentManagerSnapshot();
-      syncOnlineIfActive();
-      inspectedPlayerId = null;
-    }
-    render();
-    return;
-  }
-
-  const modalRenewBtn = e.target.closest(".btn-modal-renew");
-  if (modalRenewBtn) {
-    const res = renewPlayerContract(modalRenewBtn.dataset.pid);
-    syncCurrentManagerSnapshot();
-    syncOnlineIfActive();
-    showToast(res.msg, res.ok ? "success" : "warning");
-    render();
-    return;
-  }
-
-  const modalSellBtn = e.target.closest(".btn-modal-sell");
-  if (modalSellBtn) {
-    const res = sellPlayer(modalSellBtn.dataset.pid);
-    syncCurrentManagerSnapshot();
-    syncOnlineIfActive();
-    showToast(res.msg, res.ok ? "success" : "warning");
-    if (res.ok) inspectedPlayerId = null;
-    render();
-    return;
-  }
-
-  const selectBtn = e.target.closest(".btn-select-club");
-  if (selectBtn) {
-    const clubId = selectBtn.dataset.id;
-    selectedStandingsView = "league_1";
-    store.update(["isMultiplayer", "mpManagers", "onlineRoomCode", "userClubId", "budget", "competitions", "activeCompId"], draft => {
-      draft.isMultiplayer = false;
-      draft.mpManagers = [];
-      draft.onlineRoomCode = null;
-      draft.userClubId = clubId;
-      draft.budget = draft.clubs[clubId]?.budget || 50000000;
-      draft.competitions = initCompetitions(draft.clubs, clubId);
-      draft.activeCompId = "league_1";
-    });
-    ensureFreeAgentsPool();
-    injectCustomLegends();
-    ensureCareerHooksState();
-    return;
-  }
-
-  const audioBtn = e.target.closest("#btn-toggle-audio");
-  if (audioBtn) {
-    const muted = toggleMute();
-    audioBtn.textContent = muted ? "🔇" : "🔊";
-    return;
-  }
-
-  const pauseBtn = e.target.closest("#btn-pause-match");
-  if (pauseBtn) {
-    togglePauseMatch();
-    return;
-  }
-
-  const subBtn = e.target.closest("#btn-confirm-sub");
-  if (subBtn) {
-    const outIdx = Number(document.getElementById("sub-out-select")?.value);
-    const inPid = document.getElementById("sub-in-select")?.value;
-    const res = makeLiveSubstitution(outIdx, inPid);
-    showToast(res.msg, res.ok ? "success" : "warning");
-    return;
-  }
-
-  const liveMentBtn = e.target.closest(".btn-live-mentality");
-  if (liveMentBtn) {
-    const tactic = liveMentBtn.dataset.tactic;
-    const state = store.get();
-    const isUserHome = state.liveMatch?.homeId === state.userClubId;
-    setTactic(isUserHome, tactic);
-    return;
-  }
-
-  const finishBtn = e.target.closest("#btn-finish-match");
-  if (finishBtn) {
-    const stateBefore = store.get();
-    const m = stateBefore.liveMatch;
-    if (m) {
-      const compId = stateBefore.activeCompId || "league_1";
-      const wasUserHome = m.homeId === stateBefore.userClubId;
-      const userGoals = wasUserHome ? m.gh : m.ga;
-      const rivalGoals = wasUserHome ? m.ga : m.gh;
-      const won = userGoals > rivalGoals;
-
-      try {
-        advanceMedicalRecovery();
-        applyPostMatchMedicalAndCards(m);
-        completeRoundWithUserResult(m.homeId, m.awayId, m.gh, m.ga, compId);
-        recordMatchInCareer(m.gh, m.ga);
-        processRoundProgression(wasUserHome);
-        triggerPostMatchEvent();
-        maybeGenerateIncomingOffer();
-        grantManagerXp(won ? 240 : userGoals === rivalGoals ? 110 : 50, "Partido en vivo");
-        evaluateObjectivesProgress({ wonMatch: won });
-        syncCurrentManagerSnapshot();
-        syncOnlineIfActive();
-      } catch (err) {
-        console.error("Error procesando post-partido:", err);
-      }
-
-      store.update(["liveMatch", "activeTab"], draft => {
-        draft.liveMatch = null;
-        draft.activeTab = "home";
-      });
-
-      const stateAfter = store.get();
-      const league = stateAfter.competitions?.league_1;
-      if (league && league.currentRound >= league.schedule.length) {
-        setTimeout(() => handleSeasonEndHooks(stateAfter.season || 1), 300);
-      }
-    }
-  }
-}, true);
-
-document.addEventListener("input", e => {
-  if (e.target.id === "input-join-room-code") joinRoomCodeInput = e.target.value;
-  if (e.target.classList.contains("mp-slot-name")) {
-    const idx = Number(e.target.dataset.idx);
-    if (mpDraftSlots[idx]) mpDraftSlots[idx].name = e.target.value;
-  }
-  if (e.target.id === "neg-offer-slider") {
-    const disp = document.getElementById("neg-offer-display");
-    if (disp) disp.textContent = `${(Number(e.target.value) / 1e6).toFixed(2)} M€`;
-  }
-});
-
-document.addEventListener("change", e => {
-  if (e.target.classList.contains("mp-slot-club")) {
-    const idx = Number(e.target.dataset.idx);
-    if (mpDraftSlots[idx]) mpDraftSlots[idx].clubId = e.target.value;
-  }
-});

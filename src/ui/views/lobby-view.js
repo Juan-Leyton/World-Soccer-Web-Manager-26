@@ -3,6 +3,15 @@ import { getClubStadium } from "../../engine/stadium.js";
 import { renderClubBadge } from "../badges.js";
 import { renderJerseySvg, renderOvrBadge } from "../components/ui-helpers.js";
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function renderClubSelection(state, lobbyState) {
   const { setupMode, selectedPreviewLeague, mpDraftSlots, joinRoomCodeInput, fetchedOnlineRoom } = lobbyState;
 
@@ -91,7 +100,7 @@ export function renderClubSelection(state, lobbyState) {
             Pide al anfitrión el código de 6 letras de la sala (ej. <b style="color:#fff;">WFM82K</b>) y elige tu perfil de mánager.
           </p>
           <div style="display: flex; gap:8px; margin-bottom:16px;">
-            <input id="input-join-room-code" type="text" maxlength="8" value="${joinRoomCodeInput.replace(/"/g, "&quot;")}" placeholder="CÓDIGO (EJ. WFM82K)" style="flex:1; background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight:900; letter-spacing:0.12em; text-transform:uppercase;">
+            <input id="input-join-room-code" type="text" maxlength="8" value="${escapeHtml(joinRoomCodeInput)}" placeholder="CÓDIGO (EJ. WFM82K)" style="flex:1; background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight:900; letter-spacing:0.12em; text-transform:uppercase;">
             <button type="button" id="btn-search-online-room" class="fm-btn fm-btn-primary" style="padding:10px 18px; font-size:13px;">
               Buscar Sala
             </button>
@@ -100,14 +109,14 @@ export function renderClubSelection(state, lobbyState) {
           ${fetchedOnlineRoom ? `
             <div style="background:rgba(6,9,19,0.8); border:1px solid rgba(16,185,129,0.45); border-radius: 12px; padding:14px;">
               <div style="font-size:12px; color:#34d399; font-weight:800; margin-bottom:10px;">
-                ✓ Sala ${fetchedOnlineRoom.room_code} encontrada (Temporada ${fetchedOnlineRoom.season} · Jornada ${fetchedOnlineRoom.round}) · Selecciona quién eres:
+                ✓ Sala ${escapeHtml(fetchedOnlineRoom.room_code)} encontrada (Temporada ${escapeHtml(fetchedOnlineRoom.season)} · Jornada ${escapeHtml(fetchedOnlineRoom.round)}) · Selecciona quién eres:
               </div>
               <div style="display:grid; gap:8px;">
                 ${(fetchedOnlineRoom.state_json?.mpManagers || []).map(m => {
                   const c = fetchedOnlineRoom.state_json?.clubs?.[m.clubId];
                   return `
-                    <button type="button" class="btn-join-as-manager fm-btn fm-btn-ghost" data-mgrid="${m.id}" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding: 10px 12px; text-align:left; border-color:rgba(59,130,246,0.4);">
-                      <span>👤 <b>${m.name}</b> · ${c?.name || m.clubId}</span>
+                    <button type="button" class="btn-join-as-manager fm-btn fm-btn-ghost" data-mgrid="${escapeHtml(m.id)}" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding: 10px 12px; text-align:left; border-color:rgba(59,130,246,0.4);">
+                      <span>👤 <b>${escapeHtml(m.name)}</b> · ${escapeHtml(c?.name || m.clubId)}</span>
                       <span style="color:#60a5fa; font-weight:800; font-size:12px;">Entrar →</span>
                     </button>
                   `;
@@ -133,11 +142,11 @@ export function renderClubSelection(state, lobbyState) {
           <div style="display:grid; gap:10px; margin-bottom:16px;">
             ${mpDraftSlots.map((slot, idx) => `
               <div style="display:grid; grid-template-columns: 1fr 1.5fr auto; gap:10px; align-items:center; background:rgba(6,9,19,0.75); padding: 10px 12px; border-radius:12px; border:1px solid var(--panel-border);">
-                <input class="mp-slot-name" data-idx="${idx}" type="text" value="${slot.name.replace(/"/g, "&quot;")}" placeholder="Nombre Mánager ${idx + 1}" style="background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; font-size:13px; font-weight:700;">
+                <input class="mp-slot-name" data-idx="${idx}" type="text" value="${escapeHtml(slot.name)}" placeholder="Nombre Mánager ${idx + 1}" style="background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; font-size:13px; font-weight:700;">
                 <select class="mp-slot-club" data-idx="${idx}" style="background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; font-size:13px;">
                   ${allClubsSorted.map(c => `
-                    <option value="${c.id}" ${slot.clubId === c.id ? "selected" : ""}>
-                      ${c.flag || ""} ${c.name} (OVR ${c.ovr} · ${c.leagueName})
+                    <option value="${escapeHtml(c.id)}" ${slot.clubId === c.id ? "selected" : ""}>
+                      ${c.flag || ""} ${escapeHtml(c.name)} (OVR ${c.ovr} · ${escapeHtml(c.leagueName)})
                     </option>
                   `).join("")}
                 </select>
@@ -160,14 +169,14 @@ export function renderClubSelection(state, lobbyState) {
               : c.ovr >= 79 ? { label: "Aspirante Continental", color: "#38bdf8" }
               : { label: "Proyecto / Reto", color: "#34d399" };
             return `
-              <button type="button" class="fm-club-card-pick btn-select-club" data-id="${c.id}"
+              <button type="button" class="fm-club-card-pick btn-select-club" data-id="${escapeHtml(c.id)}"
                       style="background: linear-gradient(150deg, ${c.colors[0]}26, rgba(15, 23, 42, 0.94) 65%); border-top: 2px solid ${c.colors[0]};">
                 <div style="display: flex; justify-content:space-between; align-items:center; width:100%;">
                   <div style="display: flex; align-items:center; gap:10px; text-align:left;">
                     ${renderClubBadge(c, 38)}
                     ${renderJerseySvg(c.colors[0], c.colors[1], "10", false, 32)}
                     <div>
-                      <b style="display:block; font-size:15px;">${c.name}</b>
+                      <b style="display:block; font-size:15px;">${escapeHtml(c.name)}</b>
                       <span style="font-size:11px; font-weight:700; color:${tier.color};">${tier.label}</span>
                     </div>
                   </div>
@@ -179,7 +188,7 @@ export function renderClubSelection(state, lobbyState) {
                     <b style="color:#34d399;">${(c.budget / 1e6).toFixed(0)} M€</b>
                   </div>
                   <div style="display: flex; justify-content:space-between; font-size:11.5px;">
-                    <span>🏟️ ${stadium.name}</span>
+                    <span>🏟️ ${escapeHtml(stadium.name)}</span>
                     <b style="color:#e2e8f0;">${stadium.capacity.toLocaleString()}</b>
                   </div>
                 </div>
