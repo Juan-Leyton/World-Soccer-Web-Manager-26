@@ -191,6 +191,7 @@ Description:
 Plaintext
 - Actualizar el árbol de directorios y la sección de instalación local en `README.md` reflejando la migración a variables de entorno `VITE_SUPABASE_*`.
 - Documentar los nuevos comandos `npm run lint` y `npm run format` en el flujo de verificación previa a merge.
+```
 
 ## 5. Tecnologías Utilizadas y Enlaces de Referencia
 
