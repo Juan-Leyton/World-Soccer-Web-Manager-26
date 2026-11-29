@@ -92,7 +92,7 @@ La meta a mediano y largo plazo de World Soccer Web Manager es consolidarse como
 
 | Fase | Nombre | Estado | Objetivos Principales |
 | :--- | :--- | :--- | :--- |
-| **Fase 0** | Saneamiento Técnico y Arquitectura Base | Completado | Unificación de marca a WSWM 26, establecimiento de Git Flow (`main` / `developer`), corrección del bug en `transfers.js`, integración de pruebas unitarias con Vitest, persistencia asíncrona en IndexedDB, ponderación real de titulares en `quick-sim.js` y modularización de vistas en `src/ui/views/`. |
+| **Fase 0** | Saneamiento Técnico y Arquitectura Base | Completado | Unificación de marca a WSWM 26, establecimiento de Git Flow (`main` / `Developer`), corrección del bug en `transfers.js`, integración de pruebas unitarias con Vitest, persistencia asíncrona en IndexedDB, ponderación real de titulares en `quick-sim.js` y modularización de vistas en `src/ui/views/`. |
 | **Fase 1** | Economía, Valoración Dinámica y Mercado Vivo | Completado | Protección de leyendas históricas (`legend_vault`), escala exponencial realista (120M€–200M€ para OVR 90+), salarios coherentes, motor de valoración dinámica con desglose transparente, sala de negociación interactiva y fichajes autónomos entre clubes de IA. |
 | **Fase 2** | Expansión Mundial, Divisiones y Copas | En curso | Escalado a ~280-320 clubes con nomenclatura realista sin plagio, ligas de 16 equipos, Segundas Divisiones, ascensos/descensos, Copas Nacionales y torneos continentales con fase de grupos. |
 | **Fase 3** | Finanzas del Club, Vestuario y Narrativa | Pendiente | Elección de patrocinadores, Fair Play Financiero, química de plantilla, lesiones musculares por fatiga, gestión de egos, ruedas de prensa y gala del Balón de Oro. |
@@ -118,7 +118,7 @@ Para clonar, modificar, depurar o integrar nuevas funcionalidades en el código 
 ### Requisitos de Servicios en la Nube (Opcionales / Producción)
 
 - **Supabase (Backend Multijugador Online):** El repositorio ya incluye credenciales públicas preconfiguradas directamente en `src/engine/multiplayer-online.js` para conectarse a la instancia compartida del proyecto sin pasos extra. Si deseas apuntar a tu propia base de datos independiente, crea un proyecto gratuito en Supabase con una tabla `rooms` (campos `room_code`, `season`, `round`, `state_json`, `updated_at`) y actualiza la URL y la clave anónima (`anon key`) en `src/engine/multiplayer-online.js`.
-- **Vercel (Alojamiento y CI/CD):** El repositorio está vinculado a Vercel para despliegues automáticos: cada actualización en la rama `main` actualiza la versión pública de producción, mientras que la rama `developer` genera entornos de vista previa (*Preview Deployments*) para pruebas.
+- **Vercel (Alojamiento y CI/CD):** El repositorio está vinculado a Vercel para despliegues automáticos: cada actualización en la rama `main` actualiza la versión pública de producción, mientras que la rama `Developer` genera entornos de vista previa (*Preview Deployments*) para pruebas.
 
 ---
 
@@ -138,12 +138,6 @@ Al estar desplegado en Vercel, cualquier usuario puede abrir y jugar World Socce
    - **En Android (Chrome):** Abre el menú (`⋮`) y pulsa *"Instalar aplicación"* o *"Añadir a pantalla de inicio"*.
    - **En iPhone / iPad (Safari):** Pulsa el botón *"Compartir"* y selecciona *"Añadir a pantalla de inicio"*.
 
-### B. Instalación Local para Desarrolladores
-
-Si deseas trabajar sobre el código fuente en tu máquina:
-
-1. **Obtener el código y situarse en la rama de desarrollo:**
-
 
 ### B. Instalación Local para Desarrolladores
 
@@ -154,7 +148,7 @@ Si deseas trabajar sobre el código fuente en tu máquina:
 ```bash
 git clone [https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git](https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git)
 cd AI-FOOTBALL-MANAGER
-git checkout developer
+git checkout Developer
 ```
 
 2. **Instalar las dependencias definidas en `package.json`:**
@@ -284,16 +278,16 @@ Las contribuciones de código, reportes de errores y propuestas de diseño son b
 ### 1. Estructura de Ramas
 
 - **`main` (Producción):** Contiene exclusivamente código estable, probado y libre de errores bloqueantes. Esta rama está conectada directamente al dominio público en Vercel. **Están prohibidos los commits directos sobre `main`.**
-- **`developer` (Integración y Pruebas):** Rama principal de desarrollo donde se integran y prueban todas las nuevas características antes de promoverlas a `main`.
+- **`Developer` (Integración y Pruebas):** Rama principal de desarrollo donde se integran y prueban todas las nuevas características antes de promoverlas a `main`.
 
 ### 2. Proceso para Desarrolladores
 
-1. Crea una rama nueva partiendo siempre desde `developer` actualizada, utilizando una convención de nombres clara:
+1. Crea una rama nueva partiendo siempre desde `Developer` actualizada, utilizando una convención de nombres clara:
    - `feat/nombre-de-la-funcion` → Para nuevas características (ej. `feat/dynamic-market`).
    - `fix/descripcion-del-bug` → Para corrección de errores (ej. `fix/transfers-inbox-crash`).
    - `refactor/nombre-del-modulo` → Para limpieza o modularización interna (ej. `refactor/split-dom-manager`).
    - `docs/tema` → Para actualizaciones de documentación o especificaciones.
-2. **Verificación Previa:** Antes de abrir un Pull Request hacia `developer`, verifica localmente que:
+2. **Verificación Previa:** Antes de abrir un Pull Request hacia `Developer`, verifica localmente que:
    - Las pruebas unitarias (`npm test`) pasen al 100%.
    - La compilación de producción (`npm run build`) finalice limpiamente sin errores de sintaxis ni importaciones rotas.
 
