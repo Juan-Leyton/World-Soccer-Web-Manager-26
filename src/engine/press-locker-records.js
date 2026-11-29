@@ -65,9 +65,9 @@ export function registerPostMatchPressAndRecords(homeName, awayName, gh, ga, was
     }
 
     // 2. Generar pregunta de rueda de prensa contextual
-    let headline = "";
-    let question = "";
-    let options = [];
+    let headline;
+    let question;
+    let options;
 
     if (won && diff >= 3) {
       headline = `🎙️ Rueda de Prensa tras exhibición (${userGoals}-${rivalGoals} vs ${rivalName})`;

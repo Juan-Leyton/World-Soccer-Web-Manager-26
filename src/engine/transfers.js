@@ -1,4 +1,5 @@
 import { store } from "../core/state.js";
+import { chance, pickRandom } from "../core/rng.js";
 
 /**
  * Motor de valoración dinámica e interactiva con desglose transparente
@@ -90,9 +91,11 @@ export function calculateMarketValue(player, scoutLevel = 1, state = null) {
   return getDynamicValuationBreakdown(player, scoutLevel, state).finalPrice;
 }
 
-export function buyPlayer(playerId, forceOverpay = false) {
-  const state = store.get();
-  const player = state.players[playerId];
+/**
+ * Evaluación pura de una oferta de compra (sin mutar store)
+ */
+export function evaluateBuyOffer(state, playerId, forceOverpay = false, rng = Math.random) {
+  const player = state.players?.[playerId];
   const scoutLevel = state.staff?.scout || 1;
   if (!player) return { ok: false, msg: "Jugador no encontrado." };
   if (player.clubId === "legend_vault") {
@@ -102,18 +105,30 @@ export function buyPlayer(playerId, forceOverpay = false) {
   const basePrice = calculateMarketValue(player, scoutLevel, state);
   const finalPrice = forceOverpay ? Math.round(basePrice * 1.15) : basePrice;
 
-  if (state.budget < finalPrice) {
+  if ((state.budget || 0) < finalPrice) {
     return { ok: false, msg: "Presupuesto insuficiente para este fichaje." };
   }
 
-  if (!forceOverpay && player.ovr >= 84 && Math.random() < 0.45) {
+  if (!forceOverpay && player.ovr >= 84 && chance(0.45, rng)) {
+    const counterPrice = Math.round(basePrice * 1.15);
     return {
       ok: false,
       needsCounter: true,
-      counterPrice: Math.round(basePrice * 1.15),
-      msg: `El ${state.clubs[player.clubId]?.name || "club rival"} rechazó ${(basePrice / 1e6).toFixed(2)} M€ y exige ${(Math.round(basePrice * 1.15) / 1e6).toFixed(2)} M€.`
+      counterPrice,
+      msg: `El ${state.clubs?.[player.clubId]?.name || "club rival"} rechazó ${(basePrice / 1e6).toFixed(2)} M€ y exige ${(counterPrice / 1e6).toFixed(2)} M€.`
     };
   }
+
+  return { ok: true, player, finalPrice };
+}
+
+export function buyPlayer(playerId, forceOverpay = false, options = {}) {
+  const { rng = Math.random, now = Date.now } = options;
+  const state = store.get();
+  const decision = evaluateBuyOffer(state, playerId, forceOverpay, rng);
+  if (!decision.ok) return decision;
+
+  const { player, finalPrice } = decision;
 
   store.update(["players", "budget", "inbox"], draft => {
     draft.budget -= finalPrice;
@@ -123,7 +138,7 @@ export function buyPlayer(playerId, forceOverpay = false) {
     draft.players[playerId].morale = 90;
     if (!Array.isArray(draft.inbox)) draft.inbox = [];
     draft.inbox.unshift({
-      id: `tr_${Date.now()}`,
+      id: `tr_${now()}`,
       title: `Fichaje Confirmado: ${player.name}`,
       body: `El club ha cerrado la incorporación de ${player.name} (${player.pos}, OVR ${player.ovr}) por ${(finalPrice / 1e6).toFixed(2)} M€.`,
       date: `Temporada ${draft.season || 1}`,
@@ -135,7 +150,8 @@ export function buyPlayer(playerId, forceOverpay = false) {
   return { ok: true, msg: `¡${player.name} fichado por ${(finalPrice / 1e6).toFixed(2)} M€!` };
 }
 
-export function sellPlayer(playerId) {
+export function sellPlayer(playerId, options = {}) {
+  const { rng = Math.random, now = Date.now } = options;
   const state = store.get();
   const player = state.players[playerId];
   if (!player || player.clubId !== state.userClubId) {
@@ -148,7 +164,7 @@ export function sellPlayer(playerId) {
   }
 
   const otherClubs = Object.keys(state.clubs).filter(id => id !== state.userClubId && !id.startsWith("ext_"));
-  const buyerClubId = otherClubs[Math.floor(Math.random() * otherClubs.length)];
+  const buyerClubId = pickRandom(otherClubs, rng) || otherClubs[0];
   const sellPrice = Math.round(calculateMarketValue(player, 1, state) * 0.85);
 
   store.update(["players", "budget", "inbox"], draft => {
@@ -157,7 +173,7 @@ export function sellPlayer(playerId) {
     draft.players[playerId].starter = false;
     if (!Array.isArray(draft.inbox)) draft.inbox = [];
     draft.inbox.unshift({
-      id: `sell_${Date.now()}`,
+      id: `sell_${now()}`,
       title: `Venta Cerrada: ${player.name}`,
       body: `${draft.clubs[buyerClubId]?.name || "Un club rival"} ha pagado ${(sellPrice / 1e6).toFixed(2)} M€ por ${player.name}.`,
       date: `Temporada ${draft.season || 1}`,
@@ -169,39 +185,50 @@ export function sellPlayer(playerId) {
   return { ok: true, msg: `${player.name} vendido por ${(sellPrice / 1e6).toFixed(2)} M€.` };
 }
 
-export function maybeGenerateIncomingOffer() {
-  const state = store.get();
-  if (Math.random() > 0.28) return;
+/**
+ * Construcción pura de oferta entrante de otro club (sin mutar store)
+ */
+export function buildIncomingOfferPayload(state, { rng = Math.random, now = Date.now } = {}) {
+  if (!chance(0.28, rng)) return null;
 
   const mySquad = Object.values(state.players || {}).filter(p => p.clubId === state.userClubId);
-  if (mySquad.length <= 13) return;
+  if (mySquad.length <= 13) return null;
 
-  const target = mySquad[Math.floor(Math.random() * mySquad.length)];
+  const target = pickRandom(mySquad, rng);
   const otherClubs = Object.keys(state.clubs || {}).filter(id => id !== state.userClubId && !id.startsWith("ext_"));
-  if (otherClubs.length === 0) return;
+  if (!target || otherClubs.length === 0) return null;
 
-  const buyerId = otherClubs[Math.floor(Math.random() * otherClubs.length)];
+  const buyerId = pickRandom(otherClubs, rng);
   const buyerName = state.clubs[buyerId]?.name || "Club Europeo";
   const offerAmount = Math.round(calculateMarketValue(target, 1, state) * 1.12);
 
+  return {
+    id: `offer_${target.id}_${now()}`,
+    type: "transfer_offer",
+    playerId: target.id,
+    buyerId,
+    offerAmount,
+    title: `💰 Oferta Formal por ${target.name}`,
+    body: `El ${buyerName} ofrece ${(offerAmount / 1e6).toFixed(2)} M€ por el traspaso inmediato de ${target.name} (${target.pos}, OVR ${target.ovr}).`,
+    date: `Temporada ${state.season || 1}`,
+    resolved: false,
+    choices: [
+      { label: `Aceptar Venta (+${(offerAmount / 1e6).toFixed(2)} M€)` },
+      { label: "Rechazar Oferta" }
+    ]
+  };
+}
+
+export function maybeGenerateIncomingOffer(options = {}) {
+  const state = store.get();
+  const offer = buildIncomingOfferPayload(state, options);
+  if (!offer) return null;
+
   store.update(["inbox"], draft => {
     if (!Array.isArray(draft.inbox)) draft.inbox = [];
-    draft.inbox.unshift({
-      id: `offer_${target.id}_${Date.now()}`,
-      type: "transfer_offer",
-      playerId: target.id,
-      buyerId,
-      offerAmount,
-      title: `💰 Oferta Formal por ${target.name}`,
-      body: `El ${buyerName} ofrece ${(offerAmount / 1e6).toFixed(2)} M€ por el traspaso inmediato de ${target.name} (${target.pos}, OVR ${target.ovr}).`,
-      date: `Temporada ${draft.season || 1}`,
-      resolved: false,
-      choices: [
-        { label: `Aceptar Venta (+${(offerAmount / 1e6).toFixed(2)} M€)` },
-        { label: "Rechazar Oferta" }
-      ]
-    });
+    draft.inbox.unshift(offer);
   });
+  return offer;
 }
 
 export function respondToTransferOffer(eventId, choiceIdx) {

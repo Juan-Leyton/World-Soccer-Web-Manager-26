@@ -45,7 +45,9 @@ function openSaveDB() {
     req.onsuccess = () => {
       const db = req.result;
       // Si el navegador cierra la conexión (ej. cambio de versión o limpieza), invalidamos caché
-      db.onclose = () => { dbPromise = null; };
+      db.onclose = () => {
+        dbPromise = null;
+      };
       db.onversionchange = () => {
         db.close();
         dbPromise = null;
@@ -71,12 +73,12 @@ async function writeToIndexedDB(snapshot) {
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
     });
-  } catch (e) {
+  } catch {
     // Fallback silencioso a localStorage si el navegador bloquea IndexedDB (ej. modo incógnito estricto)
     if (typeof localStorage !== "undefined") {
       try {
         localStorage.setItem(LEGACY_LS_KEY, JSON.stringify(snapshot));
-      } catch (_) {}
+      } catch {}
     }
   }
 }
@@ -90,14 +92,14 @@ async function readFromIndexedDB() {
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
-  } catch (_) {
+  } catch {
     return null;
   }
 }
 
 function createPersistableSnapshot() {
   // Excluimos el estado efímero de cancha en vivo para no inflar la base de datos
-  const { liveMatch, ...cleanState } = state;
+  const { liveMatch: _liveMatch, ...cleanState } = state;
   return structuredClone ? structuredClone(cleanState) : JSON.parse(JSON.stringify(cleanState));
 }
 
@@ -215,17 +217,17 @@ export const store = {
     if (typeof localStorage !== "undefined") {
       try {
         localStorage.removeItem(LEGACY_LS_KEY);
-      } catch (_) {}
+      } catch {}
     }
     try {
       const db = await openSaveDB();
-      await new Promise((resolve) => {
+      await new Promise(resolve => {
         const tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).delete(SAVE_ID);
         tx.oncomplete = resolve;
         tx.onerror = resolve;
       });
-    } catch (_) {}
+    } catch {}
     if (typeof location !== "undefined") {
       location.reload();
     }

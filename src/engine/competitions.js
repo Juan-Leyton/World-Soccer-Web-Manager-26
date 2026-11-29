@@ -1,4 +1,7 @@
 import { store } from "../core/state.js";
+import { chance, randomFloat } from "../core/rng.js";
+import { evaluateClubLineupStrength, samplePoissonGoals } from "./quick-sim.js";
+import { isPlayerUnavailable } from "./medical.js";
 
 const SOUTH_AMERICAN_LEAGUES = new Set(["bra_1", "bra_2", "arg_1", "arg_2", "col_1", "col_2"]);
 
@@ -11,6 +14,15 @@ export function getClubLeagueObj(competitions, clubId) {
   if (!competitions) return null;
   if (competitions.league_1?.standings?.[clubId]) return competitions.league_1;
   return Object.values(competitions.otherLeagues || {}).find(ol => ol?.standings?.[clubId]) || null;
+}
+
+function shuffleWithRng(items, rng = Math.random) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(randomFloat(rng) * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 export function generateRoundRobinSchedule(clubIds) {
@@ -64,9 +76,9 @@ function buildLeagueObject(id, realId, name, country, tier, parentLeagueId, chil
   };
 }
 
-function buildKnockoutBracket(id, name, participantIds) {
+function buildKnockoutBracket(id, name, participantIds, rng = Math.random) {
   const targetSize = participantIds.length > 16 ? 32 : 16;
-  const shuffled = [...participantIds].sort(() => Math.random() - 0.5);
+  const shuffled = shuffleWithRng(participantIds, rng);
   while (shuffled.length < targetSize) {
     shuffled.push(shuffled[shuffled.length % Math.max(1, participantIds.length)]);
   }
@@ -117,7 +129,7 @@ function buildGroupAndKnockoutTournament(id, name, participantIds) {
     id,
     name,
     type: "group_knockout",
-    phase: "groups", // "groups" (6 jornadas) -> "knockout" (Cuartos, Semis, Final)
+    phase: "groups",
     groupRound: 0,
     groups,
     stageNames: ["Cuartos de Final", "Semifinales", "Gran Final"],
@@ -191,7 +203,7 @@ export function initLeagueCoefficients() {
   };
 }
 
-export function initCompetitions(clubsMap, userClubId = null, existingCoefficients = null) {
+export function initCompetitions(clubsMap, userClubId = null, existingCoefficients = null, rng = Math.random) {
   const allClubs = Object.values(clubsMap || {});
   const leaguesMap = {};
 
@@ -241,7 +253,6 @@ export function initCompetitions(clubsMap, userClubId = null, existingCoefficien
     );
   });
 
-  // Copa Nacional mezclando 1ª y 2ª División del país del usuario (hasta 32 clubes)
   const countryClubs = allClubs
     .filter(c => c.country === primaryGroup.country)
     .sort((a, b) => b.ovr - a.ovr)
@@ -256,10 +267,10 @@ export function initCompetitions(clubsMap, userClubId = null, existingCoefficien
   const cup_1 = buildKnockoutBracket(
     "cup_1",
     `Copa Nacional de ${primaryGroup.country}`,
-    countryClubs.slice(0, cupSize)
+    countryClubs.slice(0, cupSize),
+    rng
   );
 
-  // Doble escalón continental con Fase de Grupos
   const userIsSA = isSouthAmericanClub(userClub);
   const uefaTiers = selectContinentalTiers(clubsMap, false, userIsSA ? null : userClubId);
   const conmebolTiers = selectContinentalTiers(clubsMap, true, userIsSA ? userClubId : null);
@@ -288,7 +299,6 @@ export function initCompetitions(clubsMap, userClubId = null, existingCoefficien
 }
 
 function getContinentalScheduleRounds(totalLeagueRounds) {
-  // 6 fechas de Fase de Grupos + 3 rondas eliminatorias (Cuartos, Semis, Final)
   if (totalLeagueRounds >= 28) {
     return [2, 5, 8, 11, 14, 17, 21, 25, 28];
   }
@@ -333,7 +343,6 @@ export function getNextUserEvent(state) {
     };
   }
 
-  // 1. Verificar Copas Continentales (Élite y Challenge)
   const contRounds = getContinentalScheduleRounds(totalRounds);
   const contStepIdx = contRounds.indexOf(rIdx);
   if (contStepIdx !== -1) {
@@ -366,7 +375,6 @@ export function getNextUserEvent(state) {
     }
   }
 
-  // 2. Verificar Copa Nacional
   const cup1 = comps.cup_1;
   if (cup1 && !cup1.championId) {
     const cupRounds = getNationalCupScheduleRounds(totalRounds, cup1.stageNames.length);
@@ -383,7 +391,6 @@ export function getNextUserEvent(state) {
     }
   }
 
-  // 3. Partido de Liga regular
   const roundMatches = userLeague.schedule[rIdx] || [];
   const userMatch = roundMatches.find(pair => pair.includes(userClubId));
 
@@ -398,26 +405,49 @@ export function getNextUserEvent(state) {
   return null;
 }
 
-function simulateAiMatchScore(homeClub, awayClub) {
-  const hOvr = homeClub?.ovr || 75;
-  const aOvr = awayClub?.ovr || 75;
-  const diff = (hOvr + 2.5 - aOvr) / 14;
-  const gh = Math.max(0, Math.round((1.35 + diff) * (0.4 + Math.random() * 1.2)));
-  const ga = Math.max(0, Math.round((1.15 - diff) * (0.4 + Math.random() * 1.2)));
+/**
+ * Simula partidos entre equipos IA evaluando sus jugadores reales disponibles (XI titular, fatiga, roles y moral).
+ */
+export function simulateAiMatchScore(homeClub, awayClub, simContext = null, rng = Math.random) {
+  const hId = homeClub?.id;
+  const aId = awayClub?.id;
+  const hasPlayers = Boolean(simContext?.players && hId && aId);
+
+  const homeStrength = hasPlayers
+    ? evaluateClubLineupStrength(simContext, hId)
+    : { atkOvr: homeClub?.ovr || 75, defOvr: homeClub?.ovr || 75 };
+  const awayStrength = hasPlayers
+    ? evaluateClubLineupStrength(simContext, aId)
+    : { atkOvr: awayClub?.ovr || 75, defOvr: awayClub?.ovr || 75 };
+
+  const homeAtkEdge = (homeStrength.atkOvr + 2.1) - awayStrength.defOvr;
+  const awayAtkEdge = awayStrength.atkOvr - (homeStrength.defOvr + 1.7);
+
+  const homeLambda = Math.max(0.32, 1.36 + homeAtkEdge * 0.062);
+  const awayLambda = Math.max(0.32, 1.14 + awayAtkEdge * 0.054);
+
+  const gh = samplePoissonGoals(homeLambda, rng);
+  const ga = samplePoissonGoals(awayLambda, rng);
   return { gh, ga };
 }
 
-function creditScorersAndAssists(playersMap, clubId, goals) {
+export function creditScorersAndAssists(playersMap, clubId, goals, rng = Math.random) {
   if (goals <= 0 || !playersMap) return;
-  const squad = Object.values(playersMap).filter(p => p.clubId === clubId && p.pos !== "POR");
-  if (!squad.length) return;
+  const available = Object.values(playersMap).filter(
+    p => p.clubId === clubId && p.pos !== "POR" && !isPlayerUnavailable(p)
+  );
+  if (!available.length) return;
+
+  const starters = available.filter(p => p.starter);
+  const pool = starters.length >= 6 ? starters : available;
+
   for (let i = 0; i < goals; i++) {
-    const weighted = squad.map(p => ({
+    const weighted = pool.map(p => ({
       p,
-      w: p.pos === "DEL" ? 5 : p.pos === "MED" ? 2.5 : 0.7
+      w: (p.pos === "DEL" ? 5 : p.pos === "MED" ? 2.5 : 0.7) * (1 + Math.max(0, (p.ovr - 70) * 0.02))
     }));
     const totalW = weighted.reduce((s, x) => s + x.w, 0);
-    let r = Math.random() * totalW;
+    let r = randomFloat(rng) * totalW;
     let scorer = weighted[0].p;
     for (const item of weighted) {
       r -= item.w;
@@ -458,12 +488,13 @@ function applyLeagueResult(leagueObj, hId, aId, gh, ga) {
   }
 }
 
-function advanceKnockoutRound(cupObj, clubsMap, userMatchOverride = null) {
+function advanceKnockoutRound(cupObj, simContext, userMatchOverride = null, rng = Math.random) {
   if (!cupObj || cupObj.championId) return;
   const stage = cupObj.currentStage;
   const matches = cupObj.rounds[stage];
   if (!matches) return;
 
+  const clubsMap = simContext.clubs;
   const winners = [];
   matches.forEach(([hId, aId]) => {
     let gh, ga;
@@ -475,14 +506,14 @@ function advanceKnockoutRound(cupObj, clubsMap, userMatchOverride = null) {
       gh = userMatchOverride.hId === hId ? userMatchOverride.gh : userMatchOverride.ga;
       ga = userMatchOverride.hId === hId ? userMatchOverride.ga : userMatchOverride.gh;
     } else {
-      const sim = simulateAiMatchScore(clubsMap[hId], clubsMap[aId]);
+      const sim = simulateAiMatchScore(clubsMap[hId], clubsMap[aId], simContext, rng);
       gh = sim.gh;
       ga = sim.ga;
     }
 
     if (gh > ga) winners.push(hId);
     else if (ga > gh) winners.push(aId);
-    else winners.push(Math.random() < 0.5 ? hId : aId);
+    else winners.push(chance(0.5, rng) ? hId : aId);
   });
 
   if (winners.length === 1) {
@@ -498,11 +529,12 @@ function advanceKnockoutRound(cupObj, clubsMap, userMatchOverride = null) {
   }
 }
 
-function advanceGroupAndKnockoutStep(tourney, clubsMap, userMatchOverride = null) {
+function advanceGroupAndKnockoutStep(tourney, simContext, userMatchOverride = null, rng = Math.random) {
   if (!tourney || tourney.championId) return;
 
   if (tourney.phase === "groups") {
     const gIdx = tourney.groupRound || 0;
+    const clubsMap = simContext.clubs;
     tourney.groups.forEach(grp => {
       const matches = grp.schedule[gIdx] || [];
       matches.forEach(([hId, aId]) => {
@@ -515,7 +547,7 @@ function advanceGroupAndKnockoutStep(tourney, clubsMap, userMatchOverride = null
           gh = userMatchOverride.hId === hId ? userMatchOverride.gh : userMatchOverride.ga;
           ga = userMatchOverride.hId === hId ? userMatchOverride.ga : userMatchOverride.gh;
         } else {
-          const sim = simulateAiMatchScore(clubsMap[hId], clubsMap[aId]);
+          const sim = simulateAiMatchScore(clubsMap[hId], clubsMap[aId], simContext, rng);
           gh = sim.gh;
           ga = sim.ga;
         }
@@ -525,7 +557,6 @@ function advanceGroupAndKnockoutStep(tourney, clubsMap, userMatchOverride = null
 
     tourney.groupRound = gIdx + 1;
 
-    // Al terminar las 6 jornadas de grupos, clasificar Top 2 de cada grupo a Cuartos de Final
     if (tourney.groupRound >= 6) {
       const qualifiers = [];
       tourney.groups.forEach(grp => {
@@ -535,7 +566,6 @@ function advanceGroupAndKnockoutStep(tourney, clubsMap, userMatchOverride = null
         qualifiers.push(sorted[0]?.cid, sorted[1]?.cid);
       });
 
-      // Cruces cruzados: 1A vs 2B, 1B vs 2A, 1C vs 2D, 1D vs 2C
       tourney.rounds = [
         [
           [qualifiers[0], qualifiers[3]],
@@ -550,13 +580,14 @@ function advanceGroupAndKnockoutStep(tourney, clubsMap, userMatchOverride = null
     return;
   }
 
-  advanceKnockoutRound(tourney, clubsMap, userMatchOverride);
+  advanceKnockoutRound(tourney, simContext, userMatchOverride, rng);
 }
 
-function trySimulateClubWorldCupFinalFour(comps, clubsMap, userClubId, draft) {
+function trySimulateClubWorldCupFinalFour(comps, simContext, userClubId, draft, rng = Math.random) {
   if (comps.clubWorldCup) return;
   if (!comps.cont_1?.championId || !comps.cont_2?.championId) return;
 
+  const clubsMap = simContext.clubs;
   const uefaChamp = isSouthAmericanClub(clubsMap[comps.cont_1.championId])
     ? comps.cont_2.championId
     : comps.cont_1.championId;
@@ -570,19 +601,19 @@ function trySimulateClubWorldCupFinalFour(comps, clubsMap, userClubId, draft) {
   const guest1 = invitedPool[0] || Object.keys(clubsMap)[0];
   const guest2 = invitedPool[1] || Object.keys(clubsMap)[1];
 
-  const simSemi1 = simulateAiMatchScore(clubsMap[uefaChamp], clubsMap[guest1]);
+  const simSemi1 = simulateAiMatchScore(clubsMap[uefaChamp], clubsMap[guest1], simContext, rng);
   const fin1 = simSemi1.gh >= simSemi1.ga ? uefaChamp : guest1;
 
-  const simSemi2 = simulateAiMatchScore(clubsMap[conmebolChamp], clubsMap[guest2]);
+  const simSemi2 = simulateAiMatchScore(clubsMap[conmebolChamp], clubsMap[guest2], simContext, rng);
   const fin2 = simSemi2.gh >= simSemi2.ga ? conmebolChamp : guest2;
 
-  const simFinal = simulateAiMatchScore(clubsMap[fin1], clubsMap[fin2]);
+  const simFinal = simulateAiMatchScore(clubsMap[fin1], clubsMap[fin2], simContext, rng);
   const winnerId =
     simFinal.gh > simFinal.ga
       ? fin1
       : simFinal.ga > simFinal.gh
       ? fin2
-      : Math.random() < 0.5
+      : chance(0.5, rng)
       ? fin1
       : fin2;
 
@@ -604,30 +635,31 @@ function trySimulateClubWorldCupFinalFour(comps, clubsMap, userClubId, draft) {
   }
 }
 
-export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1") {
+export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1", options = {}) {
+  const { rng = Math.random } = options;
   store.update(["competitions", "players", "trophies"], draft => {
     const comps = draft.competitions;
-    const clubs = store.get().clubs;
-    const userClubId = store.get().userClubId;
+    const stateSnap = store.get();
+    const clubs = stateSnap.clubs;
+    const userClubId = stateSnap.userClubId;
+    const simContext = { clubs, players: draft.players };
     const userLeague = getClubLeagueObj(comps, userClubId) || comps.league_1;
     const rIdx = userLeague.currentRound || 0;
     const totalRounds = userLeague.schedule.length;
 
     if (!userLeague.playedThisRound) userLeague.playedThisRound = {};
 
-    // Partido de Copa Nacional o Continental
     if (compId === "cont_1" || compId === "cont_challenge" || compId === "cup_1") {
       userLeague.playedThisRound[`${compId === "cup_1" ? "cup" : compId}_${userClubId}`] = true;
       const targetTourney = comps[compId];
 
       if (compId === "cup_1") {
-        advanceKnockoutRound(targetTourney, clubs, { hId, aId, gh, ga });
+        advanceKnockoutRound(targetTourney, simContext, { hId, aId, gh, ga }, rng);
       } else {
-        advanceGroupAndKnockoutStep(targetTourney, clubs, { hId, aId, gh, ga });
-        // Avanzar los demás torneos continentales en paralelo
+        advanceGroupAndKnockoutStep(targetTourney, simContext, { hId, aId, gh, ga }, rng);
         ["cont_1", "cont_challenge", "cont_2", "cont_2_challenge"].forEach(otherKey => {
           if (otherKey !== compId && comps[otherKey]) {
-            advanceGroupAndKnockoutStep(comps[otherKey], clubs, null);
+            advanceGroupAndKnockoutStep(comps[otherKey], simContext, null, rng);
           }
         });
       }
@@ -636,20 +668,18 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
         draft.trophies = draft.trophies || [];
         draft.trophies.push({
           title: targetTourney.name,
-          season: store.get().season || 1
+          season: stateSnap.season || 1
         });
       }
 
-      trySimulateClubWorldCupFinalFour(comps, clubs, userClubId, draft);
+      trySimulateClubWorldCupFinalFour(comps, simContext, userClubId, draft, rng);
       return;
     }
 
-    // Partido de Liga
     applyLeagueResult(userLeague, hId, aId, gh, ga);
     userLeague.playedThisRound[userClubId] = true;
 
-    const state = store.get();
-    const humanClubsInThisLeague = (state.mpManagers || [])
+    const humanClubsInThisLeague = (stateSnap.mpManagers || [])
       .map(m => m.clubId)
       .filter(cid => userLeague.standings?.[cid]);
 
@@ -659,21 +689,19 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
 
     if (!allHumansReady) return;
 
-    // Simular resto de partidos de esta jornada en la liga del usuario
     const roundMatches = userLeague.schedule[rIdx] || [];
     roundMatches.forEach(([mh, ma]) => {
       if ((mh === hId && ma === aId) || (mh === aId && ma === hId)) return;
       if (userLeague.playedThisRound[mh] && userLeague.playedThisRound[ma]) return;
-      const sim = simulateAiMatchScore(clubs[mh], clubs[ma]);
+      const sim = simulateAiMatchScore(clubs[mh], clubs[ma], simContext, rng);
       applyLeagueResult(userLeague, mh, ma, sim.gh, sim.ga);
-      creditScorersAndAssists(draft.players, mh, sim.gh);
-      creditScorersAndAssists(draft.players, ma, sim.ga);
+      creditScorersAndAssists(draft.players, mh, sim.gh, rng);
+      creditScorersAndAssists(draft.players, ma, sim.ga, rng);
     });
 
     userLeague.currentRound = rIdx + 1;
     userLeague.playedThisRound = {};
 
-    // Avanzar el resto de ligas del mundo sincronizando su ritmo con la temporada del usuario
     const progressRatio = (rIdx + 1) / totalRounds;
     Object.values(comps.otherLeagues || {}).forEach(ol => {
       const targetRound = Math.min(ol.schedule.length, Math.round(progressRatio * ol.schedule.length));
@@ -681,16 +709,15 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
         const orIdx = ol.currentRound || 0;
         const oMatches = ol.schedule[orIdx] || [];
         oMatches.forEach(([mh, ma]) => {
-          const sim = simulateAiMatchScore(clubs[mh], clubs[ma]);
+          const sim = simulateAiMatchScore(clubs[mh], clubs[ma], simContext, rng);
           applyLeagueResult(ol, mh, ma, sim.gh, sim.ga);
-          creditScorersAndAssists(draft.players, mh, sim.gh);
-          creditScorersAndAssists(draft.players, ma, sim.ga);
+          creditScorersAndAssists(draft.players, mh, sim.gh, rng);
+          creditScorersAndAssists(draft.players, ma, sim.ga, rng);
         });
         ol.currentRound = orIdx + 1;
       }
     });
 
-    // Avanzar torneos continentales si tocaba fecha europea/sudamericana y el usuario no la jugó
     const contRounds = getContinentalScheduleRounds(totalRounds);
     const contStepIdx = contRounds.indexOf(rIdx);
     if (contStepIdx !== -1) {
@@ -700,19 +727,18 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
         const alreadyPlayed = userLeague.playedThisRound?.[`${cKey}_${userClubId}`];
         if (alreadyPlayed) return;
         if ((t.phase === "groups" && t.groupRound === contStepIdx) || (t.phase === "knockout" && t.currentStage === contStepIdx - 6)) {
-          advanceGroupAndKnockoutStep(t, clubs, null);
+          advanceGroupAndKnockoutStep(t, simContext, null, rng);
         }
       });
-      trySimulateClubWorldCupFinalFour(comps, clubs, userClubId, draft);
+      trySimulateClubWorldCupFinalFour(comps, simContext, userClubId, draft, rng);
     }
 
-    // Avanzar Copa Nacional si tocaba fecha copera y el usuario no la jugó
     const cup1 = comps.cup_1;
     if (cup1 && !cup1.championId) {
       const cupRounds = getNationalCupScheduleRounds(totalRounds, cup1.stageNames.length);
       const cupStage = cupRounds.indexOf(rIdx);
       if (cupStage !== -1 && cup1.currentStage === cupStage && !userLeague.playedThisRound?.[`cup_${userClubId}`]) {
-        advanceKnockoutRound(cup1, clubs, null);
+        advanceKnockoutRound(cup1, simContext, null, rng);
       }
     }
   });

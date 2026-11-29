@@ -1,5 +1,5 @@
 import { store } from "../core/state.js";
-import { getNextUserEvent, initCompetitions } from "../engine/competitions.js";
+import { getNextUserEvent } from "../engine/competitions.js";
 import { startLiveMatch } from "../engine/match-live.js";
 import { buyPlayer, sellPlayer, respondToTransferOffer } from "../engine/transfers.js";
 import { makeLowballOffer, loanPlayer, resolveNegotiationCounter } from "../engine/market-advanced.js";
@@ -12,7 +12,7 @@ import {
   promoteAcademyPlayerToFirstTeam,
   releaseAcademyPlayer
 } from "../engine/youth-scouting.js";
-import { ensureFreeAgentsPool, signFreeAgent } from "../engine/player-development.js";
+import { signFreeAgent } from "../engine/player-development.js";
 import {
   ensureCareerHooksState,
   grantManagerXp,
@@ -28,14 +28,12 @@ import {
   startOnlineAutoSync,
   stopOnlineAutoSync
 } from "../engine/multiplayer-online.js";
-import { injectCustomLegends } from "../data/custom-legends.js";
 import { triggerPostMatchEvent, resolveInboxChoice } from "../ai/director.js";
 import { renewPlayerContract } from "../engine/progression.js";
 import { upgradeStaff } from "../engine/staff.js";
 import { setTrainingPlan } from "../engine/training.js";
 import { promoteYouthProspect } from "../engine/academy.js";
 import { isPlayerUnavailable } from "../engine/medical.js";
-import { buildWorldDatabase } from "../data/world-database.js";
 import { renderEnhancedPitch } from "./pitch-renderer.js";
 import { showToast } from "./toast.js";
 import { renderTacticsExtrasUI } from "./tactics-extras.js";
@@ -65,34 +63,6 @@ export function initUI() {
   const root = document.getElementById("view-root");
   if (!root) return;
 
-  const s = store.get();
-  const hasValidClubs =
-    s.clubs &&
-    Object.keys(s.clubs).length >= 100 &&
-    Object.values(s.clubs).some(c => c && c.leagueId === "col_1");
-
-  if (!hasValidClubs) {
-    const world = buildWorldDatabase();
-    store.update(["clubs", "players", "liveMatch", "competitions", "activeCompId"], draft => {
-      draft.clubs = world.clubs;
-      draft.players = world.players;
-      draft.liveMatch = null;
-      draft.competitions = initCompetitions(world.clubs, draft.userClubId);
-      draft.activeCompId = "league_1";
-    });
-  } else if (s.liveMatch || !s.competitions?.league_1?.schedule?.length) {
-    store.update(["liveMatch", "competitions", "activeCompId"], draft => {
-      draft.liveMatch = null;
-      if (!draft.competitions?.league_1?.schedule?.length) {
-        draft.competitions = initCompetitions(draft.clubs, draft.userClubId);
-        draft.activeCompId = "league_1";
-      }
-    });
-  }
-
-  ensureFreeAgentsPool();
-  injectCustomLegends();
-  ensureCareerHooksState();
   if (store.get().onlineRoomCode) {
     startOnlineAutoSync();
   }
