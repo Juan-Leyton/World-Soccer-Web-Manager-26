@@ -9,17 +9,8 @@ globalThis.localStorage = {
   clear: () => { Object.keys(memStorage).forEach(k => delete memStorage[k]); }
 };
 
-export function getRealisticWeeklyWage(player) {
-  if (!player) return 25000;
-  if (player.wage && player.wage > 0) return player.wage;
-  const ovr = player.ovr || 75;
-  const expBase = Math.pow(Math.max(1, ovr - 60), 2.55) * 185;
-  const eliteMult = ovr >= 88 ? 1 + (ovr - 87) * 0.09 : 1.0;
-  const ageFactor = player.age >= 32 ? 0.85 : player.age <= 20 ? 0.62 : 1.0;
-  return Math.max(8000, Math.round((expBase * eliteMult * ageFactor) / 1000) * 1000);
-}
-
 import { store } from "../src/core/state.js";
+import { getRealisticWeeklyWage } from "../src/engine/economy-market.js";
 import {
   calculateMarketValue,
   buyPlayer,
@@ -123,5 +114,17 @@ describe("Motor de Traspasos (transfers.js)", () => {
     expect(goat95).toBeGreaterThan(worldClass90);
   });
 
-  
+  it("calcula salarios semanales realistas desde economy-market.js", () => {
+    expect(getRealisticWeeklyWage(null)).toBe(25000);
+    expect(getRealisticWeeklyWage({ ovr: 85, age: 26, wage: 145000 })).toBe(145000);
+
+    const primeWage = getRealisticWeeklyWage({ ovr: 86, age: 26 });
+    const youthWage = getRealisticWeeklyWage({ ovr: 86, age: 19 });
+    const veteranWage = getRealisticWeeklyWage({ ovr: 86, age: 33 });
+    const eliteWage = getRealisticWeeklyWage({ ovr: 92, age: 26 });
+
+    expect(primeWage).toBeGreaterThan(youthWage);
+    expect(primeWage).toBeGreaterThan(veteranWage);
+    expect(eliteWage).toBeGreaterThan(primeWage);
+  });
 });
