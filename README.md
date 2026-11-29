@@ -1,8 +1,12 @@
 # ⚽ World Soccer Web Manager (WSWM 26)
 
-> **Simulador web de gestión futbolística, dirección deportiva, economía de clubes y táctica en tiempo real, diseñado bajo estándares Progressive Web App (PWA) y desplegado en producción mediante Vercel.**
+Simulador web de gestión futbolística, dirección deportiva, economía de clubes y táctica en tiempo real, diseñado bajo estándares Progressive Web App (PWA) y desplegado en producción mediante Vercel.
+
+![Captura de pantalla de World Soccer Web Manager (WSWM 26)](docs/screenshot.png)
+<!-- Nota: Guarda una captura de pantalla del juego en docs/screenshot.png o actualiza esta ruta -->
 
 ## Tabla de Contenidos
+
 1. [Descripción General del Sistema](#1-descripción-general-del-sistema)
 2. [Estado del Proyecto y Dirección de Desarrollo](#2-estado-del-proyecto-y-dirección-de-desarrollo)
 3. [Requisitos del Entorno de Desarrollo e Integración](#3-requisitos-del-entorno-de-desarrollo-e-integración)
@@ -22,7 +26,8 @@
 **World Soccer Web Manager (WSWM 26)** es una aplicación web progresiva (PWA) de simulación deportiva, estrategia y dirección técnica de clubes de fútbol que se ejecuta íntegramente en el navegador web. A diferencia de los simuladores comerciales de escritorio que requieren descargas de decenas de gigabytes, instaladores complejos, licencias costosas o hardware de gama alta, **WSWM 26** está construido sobre tecnologías web estándar (JavaScript ES2024 Modules, HTML5 Canvas, SVG dinámico, IndexedDB y Service Workers) para abrirse al instante desde cualquier computadora, laptop, tablet o teléfono móvil.
 
 ### ¿Cuál es su función principal?
-El sistema recrea un ecosistema futbolístico internacional vivo, persistente e interconectado temporada tras temporada. El usuario asume simultáneamente los roles de **Entrenador (Director Técnico)** y **Director Deportivo**, tomando todas las decisiones tácticas, financieras, contractuales e institucionales que determinan el éxito o el fracaso de su institución:
+
+El sistema recrea un ecosistema futbolístico internacional vivo, persistente e interconectado temporada tras temporada (con ~280 clubes activos y motores integrados con el estado global y persistencia). El usuario asume simultáneamente los roles de Entrenador (Director Técnico) y Director Deportivo, tomando todas las decisiones tácticas, financieras, contractuales e institucionales que determinan el éxito o el fracaso de su institución:
 
 1. **Gestión Integral de Plantilla, Estado Físico y Contratos (`squad-manager.js`, `medical.js`, `progression.js`):**
    - Administración completa de convocatorias (11 titulares y banquillo de suplentes), con opción de alineación automática inteligente (*Mejor XI Disponible*) que respeta lesiones, sanciones y posiciones naturales.
@@ -64,10 +69,12 @@ El sistema recrea un ecosistema futbolístico internacional vivo, persistente e 
    - **Multijugador Online en la Nube:** Cualquier partida multijugador puede publicarse en la nube generando un **código único de sala de 6 caracteres**. Los demás participantes ingresan ese código desde sus propios navegadores o teléfonos móviles para sincronizar el mundo (con validación estructural y saneamiento anti-XSS), realizar fichajes y disputar la temporada de forma coordinada.
 
 ### ¿Cuál es la meta del proyecto?
-La meta a mediano y largo plazo de **World Soccer Web Manager** es consolidarse como un simulador de gestión futbolística web gratuito, abierto y técnicamente robusto, evolucionando mediante un plan estructurado por dependencias hacia:
-1. **Un universo futbolístico masivo (~280 a 320 clubes):** Escalar a ligas de 16 equipos (30 jornadas por campaña), incorporar Segundas Divisiones en los países principales, clubes invitados del Resto del Mundo, sistema de ascensos y descensos con promociones (*playoffs*) y Copas Continentales con fase de grupos y eliminatorias a ida y vuelta, utilizando siempre **nomenclatura realista libre de infracciones de propiedad intelectual**.
-2. **Un motor lógico de simulación táctica por zonas:** Reemplazar la simulación básica por una máquina de estados dividida en zonas del terreno de juego (*Salida, Creación, Tres Cuartos y Área*), duelos individuales de atributos (`1v1`), cálculo estadístico de Goles Esperados (`xG`), ventajas tácticas cruzadas entre estilos de juego y gritos de banda en vivo.
-3. **Renderizado gráfico 2.5D fluido a 60 FPS:** Desacoplar por completo el cálculo lógico del motor visual integrando **PixiJS (WebGL)** con interpolación de fotogramas, sombras dinámicas, estelas de balón y controles tácticos interactivos sobre el césped.
+
+La meta a mediano y largo plazo de World Soccer Web Manager es consolidarse como un simulador de gestión futbolística web gratuito, abierto y técnicamente robusto, evolucionando mediante un plan estructurado por dependencias hacia:
+
+1. **Un universo futbolístico masivo (~280 a 320 clubes):** Escalar a ligas de 16 equipos (30 jornadas por campaña), incorporar Segundas Divisiones en los países principales, clubes invitados del Resto del Mundo, sistema de ascensos y descensos con promociones (*playoffs*) y Copas Continentales con fase de grupos y eliminatorias a ida y vuelta, utilizando siempre nomenclatura realista libre de infracciones de propiedad intelectual.
+2. **Un motor lógico de simulación táctica por zonas:** Reemplazar la simulación básica por una máquina de estados dividida en zonas del terreno de juego (Salida, Creación, Tres Cuartos y Área), duelos individuales de atributos (1v1), cálculo estadístico de Goles Esperados (`xG`), ventajas tácticas cruzadas entre estilos de juego y gritos de banda en vivo.
+3. **Renderizado gráfico 2.5D fluido a 60 FPS:** Desacoplar por completo el cálculo lógico del motor visual integrando PixiJS (WebGL) con interpolación de fotogramas, sombras dinámicas, estelas de balón y controles tácticos interactivos sobre el césped.
 4. **Ecosistema multijugador competitivo en tiempo real:** Sincronización delta de bajo consumo de ancho de banda, subastas PvP a ciegas por jugadores estrella, duelos tácticos simultáneos en vivo y clasificación global ELO.
 
 ---
@@ -118,7 +125,9 @@ Para clonar, modificar, depurar o integrar nuevas funcionalidades en el código 
 
 Al estar desplegado en **Vercel**, cualquier usuario puede abrir y jugar **World Soccer Web Manager** de forma inmediata:
 
-1. **Abrir el Juego:** Ingresa desde tu navegador web (PC o móvil) al enlace público de despliegue en **Vercel**.
+Al estar desplegado en Vercel, cualquier usuario puede abrir y jugar World Soccer Web Manager de forma inmediata:
+
+1. **Abrir el Juego:** Ingresa desde tu navegador web (PC o móvil) al enlace público de despliegue en Vercel.
 2. **Elegir Modo de Partida en la Portada:**
    - **Carrera Individual:** Explora las ligas europeas (España, Inglaterra, Italia, Alemania, Francia, Portugal, Países Bajos) y sudamericanas (Colombia, Argentina, Brasil), compara el presupuesto inicial, capacidad del estadio y media (`OVR`) de los clubes, y haz clic sobre el equipo elegido para iniciar la temporada.
    - **Crear Sala Amigos (2-6):** Añade entre 2 y 6 perfiles de entrenador, personaliza sus nombres, elige un club para cada participante e inicia la partida compartida. Una vez dentro del menú principal, podrás pulsar *"Publicar Sala Online"* para subir la partida a la nube y obtener un código de invitación.
@@ -226,17 +235,13 @@ Para respetar los derechos de propiedad intelectual y marcas registradas de liga
 En IndexedDB dentro del almacenamiento local de tu navegador web. Si borras los datos del sitio o utilizas el botón "Nueva Partida" dentro del menú lateral, la partida local se reiniciará. En las partidas Multijugador Online, el estado del mundo se respalda en la nube asociado al código de tu sala.¿Puedo jugar con amigos desde distintos celulares o computadoras?
 Sí. Crea una partida en el modo "Crear Sala Amigos (2-6)", asigna los clubes de cada participante y, dentro del juego, pulsa "Publicar Sala Online". Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción "Unirse a Sala Online" en sus propios dispositivos.10. Derechos de Autor y LicenciaCopyright © 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26).Este proyecto es software libre y de código abierto distribuido bajo los términos de la Licencia MIT:PlaintextMIT License
 
-Copyright (c) 2026 Juan Leyton - World Soccer Web Manager
+Sí. Crea una partida en el modo *"Crear Sala Amigos (2-6)"*, asigna los clubes de cada participante y, dentro del juego, pulsa *"Publicar Sala Online"*. Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción *"Unirse a Sala Online"* en sus propios dispositivos.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+---
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 10. Derechos de Autor y Licencia
+
+Copyright © 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26).
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
