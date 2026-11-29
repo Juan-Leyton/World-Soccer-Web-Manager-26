@@ -210,7 +210,6 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │   │   └── storage-idb.js          # Adaptador de almacenamiento asíncrono en IndexedDB
 │   ├── data/
 │   │   ├── world-database.js       # Catálogo maestro de ligas, clubes, colores, estadios y plantillas
-│   │   ├── database.js             # Estructuras y funciones auxiliares iniciales
 │   │   └── custom-legends.js       # Base de datos de futbolistas históricos y leyendas especiales
 │   ├── engine/
 │   │   ├── match-live.js           # Simulación tick a tick en vivo, IA rival, tácticas y sustituciones
@@ -249,7 +248,6 @@ El código fuente de World Soccer Web Manager está estructurado bajo una arquit
 │       ├── badges.js               # Generador vectorial SVG de escudos personalizados por club
 │       ├── tactics-extras.js       # Controles complementarios de pizarra e instrucciones tácticas
 │       ├── world-expansion-ui.js   # Componentes visuales de ligas internacionales y expansión
-│       ├── career-hub.js           # Componentes visuales de trayectoria y vitrina del mánager
 │       └── toast.js                # Sistema de notificaciones flotantes no intrusivas
 ├── index.html                      # Documento HTML5 raíz con metadatos PWA y registro del Service Worker
 ├── LICENSE                         # Archivo oficial de Licencia MIT
