@@ -243,7 +243,7 @@ world-soccer-web-manager/
 
 7. Historial de Correcciones Técnicas
   
-9. (Fase 0) Durante la auditoría técnica inicial (Fase 0) se resolvieron los siguientes problemas estructurales antes de iniciar la expansión funcional:
+   (Fase 0) Durante la auditoría técnica inicial (Fase 0) se resolvieron los siguientes problemas estructurales antes de iniciar la expansión funcional:
    
     Bug en Ofertas Entrantes (src/engine/transfers.js): Corregido el acceso a draft.inbox dentro de store.update(["inbox"], ...) e inicialización segura del arreglo (if (!Array.isArray(draft.inbox)) draft.inbox = [];), cubierto con pruebas automatizadas en tests/transfers.test.js.
 
