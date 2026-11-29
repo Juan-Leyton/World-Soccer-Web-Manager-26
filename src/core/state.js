@@ -18,25 +18,48 @@ let state = {
   competitions: {}
 };
 
+// Cada entrada guarda { fn, filter: Set<string> | null }
 const listeners = new Set();
 let persistTimer = null;
+let dbPromise = null;
 
-// --- Capa de Persistencia Asíncrona (IndexedDB) ---
+// --- Capa de Persistencia Asíncrona (IndexedDB con conexión singleton) ---
 function openSaveDB() {
-  return new Promise((resolve, reject) => {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
+      dbPromise = null;
       return reject(new Error("IndexedDB no disponible en este entorno"));
     }
+
     const req = indexedDB.open(DB_NAME, 1);
+
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+
+    req.onsuccess = () => {
+      const db = req.result;
+      // Si el navegador cierra la conexión (ej. cambio de versión o limpieza), invalidamos caché
+      db.onclose = () => { dbPromise = null; };
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
   });
+
+  return dbPromise;
 }
 
 async function writeToIndexedDB(snapshot) {
@@ -93,6 +116,32 @@ function schedulePersist(immediate = false) {
   }, 180);
 }
 
+function normalizeSlices(slices) {
+  if (!slices) return null;
+  if (Array.isArray(slices)) return slices.length > 0 ? new Set(slices) : null;
+  if (typeof slices === "string") return new Set([slices]);
+  if (slices instanceof Set) return slices.size > 0 ? slices : null;
+  return null;
+}
+
+function notifyListeners(slices) {
+  const changedSet = normalizeSlices(slices);
+
+  listeners.forEach(entry => {
+    if (entry.filter && changedSet) {
+      let hasMatch = false;
+      for (const slice of changedSet) {
+        if (entry.filter.has(slice)) {
+          hasMatch = true;
+          break;
+        }
+      }
+      if (!hasMatch) return;
+    }
+    entry.fn(state, changedSet);
+  });
+}
+
 // Hidratación inicial al arrancar (migra automáticamente partidas previas de localStorage a IndexedDB)
 export const hydrationReady = (async () => {
   if (typeof window === "undefined") return;
@@ -100,7 +149,7 @@ export const hydrationReady = (async () => {
   const idbSaved = await readFromIndexedDB();
   if (idbSaved) {
     state = { ...state, ...idbSaved };
-    listeners.forEach(fn => fn(state));
+    notifyListeners(Object.keys(idbSaved));
     return;
   }
 
@@ -112,7 +161,7 @@ export const hydrationReady = (async () => {
         state = { ...state, ...parsed };
         await writeToIndexedDB(createPersistableSnapshot());
         localStorage.removeItem(LEGACY_LS_KEY);
-        listeners.forEach(fn => fn(state));
+        notifyListeners(Object.keys(parsed));
       }
     } catch (e) {
       console.warn("No se pudo migrar partida previa:", e);
@@ -129,20 +178,21 @@ export const store = {
   },
   /**
    * Actualiza el estado en RAM y, salvo que { persist: false }, persiste en IndexedDB.
+   * Notifica a los suscriptores respetando los slices declarados.
    */
   update(slices, updaterFn, options = { persist: true, immediate: false }) {
     updaterFn(state);
     if (options.persist !== false) {
       schedulePersist(Boolean(options.immediate));
     }
-    listeners.forEach(fn => fn(state));
+    notifyListeners(slices);
   },
   /**
    * Atajo ultrarrápido 100% en RAM para bucles de 30-60 FPS (partidos en vivo).
    */
   updateMemory(slices, updaterFn) {
     updaterFn(state);
-    listeners.forEach(fn => fn(state));
+    notifyListeners(slices);
   },
   /**
    * Fuerza el guardado inmediato en IndexedDB (ej. pitazo final del partido).
@@ -150,9 +200,16 @@ export const store = {
   flush() {
     schedulePersist(true);
   },
-  subscribe(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
+  /**
+   * Suscribe un listener al store. Opcionalmente recibe un slice o array de slices a escuchar.
+   */
+  subscribe(fn, watchSlices = null) {
+    const entry = {
+      fn,
+      filter: normalizeSlices(watchSlices)
+    };
+    listeners.add(entry);
+    return () => listeners.delete(entry);
   },
   async reset() {
     if (typeof localStorage !== "undefined") {
