@@ -39,18 +39,18 @@ export function renewPlayerContract(playerId) {
   return { ok: true, msg: `✍️ Contrato de ${player.name} renovado por 4 años.` };
 }
 
-export function recordMatchInCareer(gh, ga) {
+export function recordMatchInCareer(userGoals, rivalGoals) {
   store.update(["careerStats", "lastMatchWon"], draft => {
     if (!draft.careerStats) {
       draft.careerStats = { played: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0 };
     }
     draft.careerStats.played += 1;
-    draft.careerStats.gf += gh;
-    draft.careerStats.ga += ga;
-    if (gh > ga) {
+    draft.careerStats.gf += userGoals;
+    draft.careerStats.ga += rivalGoals;
+    if (userGoals > rivalGoals) {
       draft.careerStats.wins += 1;
       draft.lastMatchWon = true;
-    } else if (gh === ga) {
+    } else if (userGoals === rivalGoals) {
       draft.careerStats.draws += 1;
       draft.lastMatchWon = false;
     } else {

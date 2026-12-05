@@ -339,7 +339,7 @@ export function registerGlobalDelegates(uiState, { render, syncOnlineIfActive, h
             advanceMedicalRecovery();
             applyPostMatchMedicalAndCards(m);
             completeRoundWithUserResult(m.homeId, m.awayId, m.gh, m.ga, compId);
-            recordMatchInCareer(m.gh, m.ga);
+            recordMatchInCareer(userGoals, rivalGoals);
             processRoundProgression(wasUserHome);
             triggerPostMatchEvent();
             maybeGenerateIncomingOffer();

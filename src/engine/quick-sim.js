@@ -176,7 +176,9 @@ export function simulateQuickMatch(options = {}) {
 
   advanceMedicalRecovery();
   completeRoundWithUserResult(outcome.homeId, outcome.awayId, outcome.gh, outcome.ga, nextEvent.compId);
-  recordMatchInCareer(outcome.gh, outcome.ga);
+  const userGoals = outcome.isUserHome ? outcome.gh : outcome.ga;
+  const rivalGoals = outcome.isUserHome ? outcome.ga : outcome.gh;
+  recordMatchInCareer(userGoals, rivalGoals);
   processRoundProgression(outcome.isUserHome);
   triggerPostMatchEvent();
   maybeGenerateIncomingOffer({ rng });

@@ -138,3 +138,7 @@ dist
 # desktop ini
 desktop.ini
 Thumbs.db
+
+# OpenCode
+.opencode/
+opencode.jsonc
