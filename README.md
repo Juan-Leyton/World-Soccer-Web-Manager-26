@@ -1,6 +1,9 @@
 # ⚽ World Soccer Web Manager (WSWM 26)
 
-> **Simulador web de gestión futbolística, dirección deportiva, economía de clubes y táctica en tiempo real, diseñado bajo estándares Progressive Web App (PWA) y desplegado en producción mediante Vercel.**
+Simulador web de gestión futbolística, dirección deportiva, economía de clubes y táctica en tiempo real, diseñado bajo estándares Progressive Web App (PWA) y desplegado en producción mediante Vercel.
+
+![Captura de pantalla de World Soccer Web Manager (WSWM 26)](docs/screenshot.png)
+<!-- Nota: Guarda una captura de pantalla del juego en docs/screenshot.png o actualiza esta ruta -->
 
 ## Tabla de Contenidos
 
@@ -126,7 +129,9 @@ Para clonar, modificar, depurar o integrar nuevas funcionalidades en el código 
 
 Al estar desplegado en **Vercel**, cualquier usuario puede abrir y jugar **World Soccer Web Manager** de forma inmediata:
 
-1. **Abrir el Juego:** Ingresa desde tu navegador web (PC o móvil) al enlace público de despliegue en **Vercel**.
+Al estar desplegado en Vercel, cualquier usuario puede abrir y jugar World Soccer Web Manager de forma inmediata:
+
+1. **Abrir el Juego:** Ingresa desde tu navegador web (PC o móvil) al enlace público de despliegue en Vercel.
 2. **Elegir Modo de Partida en la Portada:**
    - **Carrera Individual:** Explora las ligas europeas (España, Inglaterra, Italia, Alemania, Francia, Portugal, Países Bajos) y sudamericanas (Colombia, Argentina, Brasil), compara el presupuesto inicial, capacidad del estadio y media (`OVR`) de los clubes, y haz clic sobre el equipo elegido para iniciar la temporada.
    - **Crear Sala Amigos (2-6):** Añade entre 2 y 6 perfiles de entrenador, personaliza sus nombres, elige un club para cada participante e inicia la partida compartida. Una vez dentro del menú principal, podrás pulsar _"Publicar Sala Online"_ para subir la partida a la nube y obtener un código de invitación.
@@ -348,17 +353,13 @@ Este proyecto es software libre y de código abierto distribuido bajo los térmi
 ```text
 MIT License
 
-Copyright (c) 2026 Juan Leyton - World Soccer Web Manager
+Sí. Crea una partida en el modo *"Crear Sala Amigos (2-6)"*, asigna los clubes de cada participante y, dentro del juego, pulsa *"Publicar Sala Online"*. Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción *"Unirse a Sala Online"* en sus propios dispositivos.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+---
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 10. Derechos de Autor y Licencia
+
+Copyright © 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26).
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
