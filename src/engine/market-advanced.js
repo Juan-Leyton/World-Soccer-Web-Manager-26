@@ -8,14 +8,18 @@ export function makeLowballOffer(playerId) {
   const state = store.get();
   const player = state.players?.[playerId];
   if (!player) return { ok: false, msg: "Jugador no encontrado." };
-  if (player.clubId === state.userClubId) return { ok: false, msg: "Este jugador ya pertenece a tu plantilla." };
+  if (player.clubId === state.userClubId)
+    return { ok: false, msg: "Este jugador ya pertenece a tu plantilla." };
 
   const scoutLvl = state.staff?.scout || 1;
   const fullVal = calculateMarketValue(player, scoutLvl, state);
   const lowOffer = Math.round(fullVal * 0.82);
 
   if ((state.budget || 0) < lowOffer) {
-    return { ok: false, msg: `Presupuesto insuficiente. Necesitas ${(lowOffer / 1e6).toFixed(2)} M€ para lanzar esta oferta.` };
+    return {
+      ok: false,
+      msg: `Presupuesto insuficiente. Necesitas ${(lowOffer / 1e6).toFixed(2)} M€ para lanzar esta oferta.`
+    };
   }
 
   const successChance = Math.min(0.88, 0.38 + (scoutLvl - 1) * 0.11);
@@ -105,7 +109,11 @@ export function submitInteractiveOffer(playerId, offeredCash, contractYears = 4)
   const state = store.get();
   const player = state.players?.[playerId];
   if (!player) return { ok: false, msg: "Jugador no encontrado." };
-  if (player.clubId === state.userClubId || player.clubId === "free_agent" || player.clubId === "legend_vault") {
+  if (
+    player.clubId === state.userClubId ||
+    player.clubId === "free_agent" ||
+    player.clubId === "legend_vault"
+  ) {
     return { ok: false, msg: "Jugador no disponible para negociación directa." };
   }
 
@@ -159,7 +167,7 @@ export function submitInteractiveOffer(playerId, offeredCash, contractYears = 4)
   }
 
   if (ratio >= 0.76) {
-    const counterPrice = Math.round(((offer + targetPrice * 1.04) / 2) / 100000) * 100000;
+    const counterPrice = Math.round((offer + targetPrice * 1.04) / 2 / 100000) * 100000;
     store.update(["inbox"], draft => {
       if (!Array.isArray(draft.inbox)) draft.inbox = [];
       draft.inbox.unshift({
@@ -255,10 +263,7 @@ export function simulateAiMarketActivity() {
   const triggerChance = winStatus.isDeadlineDay ? 0.82 : 0.38;
   if (Math.random() > triggerChance) return null;
 
-  const humanClubIds = new Set([
-    state.userClubId,
-    ...(state.mpManagers || []).map(m => m.clubId)
-  ]);
+  const humanClubIds = new Set([state.userClubId, ...(state.mpManagers || []).map(m => m.clubId)]);
 
   const aiClubs = Object.values(state.clubs || {}).filter(
     c => !humanClubIds.has(c.id) && !c.id.startsWith("ext_")
@@ -278,13 +283,20 @@ export function simulateAiMarketActivity() {
         : aiClubs[Math.floor(Math.random() * aiClubs.length)];
 
       const candidates = Object.values(draft.players || {}).filter(p => {
-        if (humanClubIds.has(p.clubId) || p.clubId === buyer.id || p.clubId === "legend_vault" || p.isLoaned) {
+        if (
+          humanClubIds.has(p.clubId) ||
+          p.clubId === buyer.id ||
+          p.clubId === "legend_vault" ||
+          p.isLoaned
+        ) {
           return false;
         }
         const sellerClub = draft.clubs[p.clubId];
         if (isSouthAmericanExport) {
           const isFromSA = sellerClub && SOUTH_AMERICAN_LEAGUES.has(sellerClub.leagueId);
-          return isFromSA && (p.age || 24) <= 21 && p.ovr >= 73 && p.ovr <= Math.min(87, (buyer.ovr || 78) + 2);
+          return (
+            isFromSA && (p.age || 24) <= 21 && p.ovr >= 73 && p.ovr <= Math.min(87, (buyer.ovr || 78) + 2)
+          );
         }
         return p.ovr >= 75 && p.ovr <= Math.min(89, (buyer.ovr || 78) + 4);
       });
@@ -298,7 +310,8 @@ export function simulateAiMarketActivity() {
 
       const fee = calculateMarketValue(target, 1, draft);
       const sellerClubObj = draft.clubs[sellerId];
-      const sellerName = sellerId === "free_agent" ? "Agente Libre" : (sellerClubObj?.name || "Club Internacional");
+      const sellerName =
+        sellerId === "free_agent" ? "Agente Libre" : sellerClubObj?.name || "Club Internacional";
 
       target.clubId = buyer.id;
       target.starter = false;

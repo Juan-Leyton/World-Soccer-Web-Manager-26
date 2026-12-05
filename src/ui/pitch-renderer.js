@@ -112,15 +112,15 @@ export function renderEnhancedPitch(canvas, match, clubs) {
       ...a,
       idx,
       isHome: true,
-      c1: idx === 0 ? "#facc15" : (homeClub.colors?.[0] || "#2563eb"),
-      c2: idx === 0 ? "#0f172a" : (homeClub.colors?.[1] || "#ffffff")
+      c1: idx === 0 ? "#facc15" : homeClub.colors?.[0] || "#2563eb",
+      c2: idx === 0 ? "#0f172a" : homeClub.colors?.[1] || "#ffffff"
     })),
     ...(match.awayAgents || []).map((a, idx) => ({
       ...a,
       idx,
       isHome: false,
-      c1: idx === 0 ? "#10b981" : (awayClub.colors?.[0] || "#ef4444"),
-      c2: idx === 0 ? "#0f172a" : (awayClub.colors?.[1] || "#ffffff")
+      c1: idx === 0 ? "#10b981" : awayClub.colors?.[0] || "#ef4444",
+      c2: idx === 0 ? "#0f172a" : awayClub.colors?.[1] || "#ffffff"
     }))
   ].filter(a => !a.expelled);
 

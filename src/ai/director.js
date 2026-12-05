@@ -47,8 +47,14 @@ function buildContextualEventPool(ctx) {
       title: `💼 Inyección Comercial Urgente para ${clubName}`,
       body: `Con las arcas ajustadas (${(ctx.budget / 1e6).toFixed(1)} M€), un grupo inversor ofrece un adelanto de patrocinio inmediato a cambio de ceder derechos de imagen secundarios.`,
       choices: [
-        { label: "Firmar liquidez inmediata (+6.5 M€, -3% Confianza)", effect: { budget: 6500000, confidence: -3 } },
-        { label: "Priorizar independencia institucional (+4% Confianza)", effect: { budget: 0, confidence: 4 } }
+        {
+          label: "Firmar liquidez inmediata (+6.5 M€, -3% Confianza)",
+          effect: { budget: 6500000, confidence: -3 }
+        },
+        {
+          label: "Priorizar independencia institucional (+4% Confianza)",
+          effect: { budget: 0, confidence: 4 }
+        }
       ]
     });
   } else {
@@ -58,7 +64,10 @@ function buildContextualEventPool(ctx) {
       title: "🤝 Oferta de Patrocinio Regional",
       body: `Una empresa tecnológica quiere patrocinar las vallas del estadio de ${clubName} durante el resto de la temporada.`,
       choices: [
-        { label: "Aceptar acuerdo (+4.5 M€ presupuesto, +3% Confianza)", effect: { budget: 4500000, confidence: 3 } },
+        {
+          label: "Aceptar acuerdo (+4.5 M€ presupuesto, +3% Confianza)",
+          effect: { budget: 4500000, confidence: 3 }
+        },
         { label: "Rechazar para mantener exclusividad (+5% Confianza)", effect: { budget: 0, confidence: 5 } }
       ]
     });
@@ -74,8 +83,14 @@ function buildContextualEventPool(ctx) {
       title: `🔥 Tensión en el Vestuario: ${rebelName}`,
       body: `${rebelName} ha trasladado al cuerpo técnico su malestar por la dinámica reciente y la exigencia de las sesiones semanales en ${clubName}.`,
       choices: [
-        { label: "Imponer autoridad del Míster (-3% Confianza, +5 Moral plantel)", effect: { budget: 0, confidence: -3, moraleDelta: 5 } },
-        { label: "Conceder prima y descanso (-1.2 M€, +4% Confianza, +8 Moral)", effect: { budget: -1200000, confidence: 4, moraleDelta: 8 } }
+        {
+          label: "Imponer autoridad del Míster (-3% Confianza, +5 Moral plantel)",
+          effect: { budget: 0, confidence: -3, moraleDelta: 5 }
+        },
+        {
+          label: "Conceder prima y descanso (-1.2 M€, +4% Confianza, +8 Moral)",
+          effect: { budget: -1200000, confidence: 4, moraleDelta: 8 }
+        }
       ]
     });
   }
@@ -90,8 +105,14 @@ function buildContextualEventPool(ctx) {
       title: "🩺 Informe del Departamento Médico",
       body: `El cuerpo médico advierte fatiga acumulada en ${focusName} y propone un protocolo de recuperación acelerada con especialistas externos.`,
       choices: [
-        { label: "Financiar tratamiento intensivo (-1.8 M€, +12 Energía plantel)", effect: { budget: -1800000, staminaDelta: 12, confidence: 2 } },
-        { label: "Mantener recuperación conservadora sin gasto (+1% Confianza)", effect: { budget: 0, confidence: 1 } }
+        {
+          label: "Financiar tratamiento intensivo (-1.8 M€, +12 Energía plantel)",
+          effect: { budget: -1800000, staminaDelta: 12, confidence: 2 }
+        },
+        {
+          label: "Mantener recuperación conservadora sin gasto (+1% Confianza)",
+          effect: { budget: 0, confidence: 1 }
+        }
       ]
     });
   }
@@ -108,12 +129,21 @@ function buildContextualEventPool(ctx) {
         : `Tras encadenar ${ctx.streak} victorias seguidas, la prensa pregunta si ${clubName} es el máximo candidato al título.`,
       choices: isCrisis
         ? [
-            { label: "Comprometerse a revertir el rumbo (+6% Confianza, +4 Moral)", effect: { confidence: 6, moraleDelta: 4 } },
+            {
+              label: "Comprometerse a revertir el rumbo (+6% Confianza, +4 Moral)",
+              effect: { confidence: 6, moraleDelta: 4 }
+            },
             { label: "Pedir paciencia y respaldo a largo plazo (+3% Confianza)", effect: { confidence: 3 } }
           ]
         : [
-            { label: "Asumir el favoritismo (+6% Confianza, +4 Moral)", effect: { confidence: 6, moraleDelta: 4 } },
-            { label: "Mantener perfil bajo partido a partido (+3% Confianza, +6 Energía)", effect: { confidence: 3, staminaDelta: 6 } }
+            {
+              label: "Asumir el favoritismo (+6% Confianza, +4 Moral)",
+              effect: { confidence: 6, moraleDelta: 4 }
+            },
+            {
+              label: "Mantener perfil bajo partido a partido (+3% Confianza, +6 Energía)",
+              effect: { confidence: 3, staminaDelta: 6 }
+            }
           ]
     });
   }
@@ -125,7 +155,10 @@ function buildContextualEventPool(ctx) {
     title: "🌟 Informe del Ojeador Juvenil",
     body: `El director de cantera de ${clubName} destaca a un mediocampista de 17 años despuntando en el filial y solicita su ficha profesional.`,
     choices: [
-      { label: "Promover al primer equipo (-2.5 M€ bono firma)", effect: { budget: -2500000, spawnYouth: true } },
+      {
+        label: "Promover al primer equipo (-2.5 M€ bono firma)",
+        effect: { budget: -2500000, spawnYouth: true }
+      },
       { label: "Dejarlo madurar en el filial (+2% Confianza)", effect: { budget: 0, confidence: 2 } }
     ]
   });
@@ -142,10 +175,7 @@ export function maybeGenerateManagerJobOffer(state, { rng = Math.random, now = D
   if (trophiesCount === 0 && mgrLevel < 2) return null;
   if (!chance(0.14, rng)) return null;
 
-  const humanClubIds = new Set([
-    state.userClubId,
-    ...(state.mpManagers || []).map(m => m.clubId)
-  ]);
+  const humanClubIds = new Set([state.userClubId, ...(state.mpManagers || []).map(m => m.clubId)]);
 
   const minOvr = Math.min(84, (currentClub.ovr || 75) + 1);
   const suitors = Object.values(state.clubs || {}).filter(
@@ -181,7 +211,12 @@ export function buildContextualEvent(state, { rng = Math.random, now = Date.now 
   if (jobOffer) return jobOffer;
 
   const ctx = analyzeClubContext(state);
-  const recentKeys = new Set((state.inbox || []).slice(0, 3).map(item => item.templateKey).filter(Boolean));
+  const recentKeys = new Set(
+    (state.inbox || [])
+      .slice(0, 3)
+      .map(item => item.templateKey)
+      .filter(Boolean)
+  );
   let pool = buildContextualEventPool(ctx).filter(c => !recentKeys.has(c.templateKey));
   if (pool.length === 0) {
     pool = buildContextualEventPool(ctx);
@@ -259,17 +294,20 @@ export function resolveInboxChoice(eventId, choiceIdx, options = {}) {
   if (!choice) return;
 
   if (ev.type === "manager_job_offer") {
-    store.update(["inbox", "userClubId", "budget", "boardConfidence", "clubs", "competitions", "mpManagers"], draft => {
-      const target = draft.inbox.find(item => item.id === eventId);
-      target.resolved = true;
-      target.chosenLabel = choice.label;
+    store.update(
+      ["inbox", "userClubId", "budget", "boardConfidence", "clubs", "competitions", "mpManagers"],
+      draft => {
+        const target = draft.inbox.find(item => item.id === eventId);
+        target.resolved = true;
+        target.chosenLabel = choice.label;
 
-      if (choiceIdx === 0 && ev.targetClubId && draft.clubs[ev.targetClubId]) {
-        switchManagerClub(draft, ev.targetClubId);
-      } else {
-        draft.boardConfidence = Math.min(100, (draft.boardConfidence || 80) + 4);
+        if (choiceIdx === 0 && ev.targetClubId && draft.clubs[ev.targetClubId]) {
+          switchManagerClub(draft, ev.targetClubId);
+        } else {
+          draft.boardConfidence = Math.min(100, (draft.boardConfidence || 80) + 4);
+        }
       }
-    });
+    );
     return;
   }
 
@@ -282,7 +320,10 @@ export function resolveInboxChoice(eventId, choiceIdx, options = {}) {
       draft.budget = Math.max(0, (draft.budget || 0) + choice.effect.budget);
     }
     if (choice.effect?.confidence) {
-      draft.boardConfidence = Math.min(100, Math.max(0, (draft.boardConfidence || 80) + choice.effect.confidence));
+      draft.boardConfidence = Math.min(
+        100,
+        Math.max(0, (draft.boardConfidence || 80) + choice.effect.confidence)
+      );
     }
     if (choice.effect?.moraleDelta) {
       Object.values(draft.players || {}).forEach(p => {

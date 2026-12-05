@@ -1,13 +1,41 @@
 import { store } from "../core/state.js";
 
 const REGEN_FIRST_NAMES = [
-  "Mateo", "Thiago", "Lamine", "Endrick", "Lucas", "Enzo", "Nicolás", "Julián",
-  "Gavi", "Jamal", "Florian", "Kenan", "Arda", "Warren", "Jude", "Kylian"
+  "Mateo",
+  "Thiago",
+  "Lamine",
+  "Endrick",
+  "Lucas",
+  "Enzo",
+  "Nicolás",
+  "Julián",
+  "Gavi",
+  "Jamal",
+  "Florian",
+  "Kenan",
+  "Arda",
+  "Warren",
+  "Jude",
+  "Kylian"
 ];
 
 const REGEN_LAST_NAMES = [
-  "Mendoza", "Castillo", "Rojas", "Silveira", "Bellingham", "Alcaraz", "Vargas",
-  "Sánchez", "Montoya", "Ferreira", "Lombardi", "Kroos", "Modrić", "Benzema", "Zidane", "Iniesta"
+  "Mendoza",
+  "Castillo",
+  "Rojas",
+  "Silveira",
+  "Bellingham",
+  "Alcaraz",
+  "Vargas",
+  "Sánchez",
+  "Montoya",
+  "Ferreira",
+  "Lombardi",
+  "Kroos",
+  "Modrić",
+  "Benzema",
+  "Zidane",
+  "Iniesta"
 ];
 
 function pickRandom(arr) {

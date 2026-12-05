@@ -1,15 +1,41 @@
 import { store } from "../core/state.js";
 
-const FIRST_NAMES = ["Mateo", "Lucas", "Thiago", "Nicolás", "Julián", "Valentín", "Gael", "Iker", "Bruno", "Enzo", "Dylan", "Martín"];
-const LAST_NAMES = ["Rojas", "Mendoza", "Paredes", "Acosta", "Salazar", "Vargas", "Castillo", "Quintero", "Herrera", "Navarro", "Cárdenas", "Morales"];
+const FIRST_NAMES = [
+  "Mateo",
+  "Lucas",
+  "Thiago",
+  "Nicolás",
+  "Julián",
+  "Valentín",
+  "Gael",
+  "Iker",
+  "Bruno",
+  "Enzo",
+  "Dylan",
+  "Martín"
+];
+const LAST_NAMES = [
+  "Rojas",
+  "Mendoza",
+  "Paredes",
+  "Acosta",
+  "Salazar",
+  "Vargas",
+  "Castillo",
+  "Quintero",
+  "Herrera",
+  "Navarro",
+  "Cárdenas",
+  "Morales"
+];
 
 export function getPlayerAttributes(p) {
   if (p.attrs) return p.attrs;
 
   // Determinístico basado en ID, posición y OVR para que cada jugador tenga perfil único
   const seed = (p.id || p.name || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const v = (offset) => ((seed + offset) % 9) - 4;
-  const clamp = (n) => Math.max(40, Math.min(99, Math.round(n)));
+  const v = offset => ((seed + offset) % 9) - 4;
+  const clamp = n => Math.max(40, Math.min(99, Math.round(n)));
   const base = p.ovr || 75;
 
   if (p.pos === "POR") {
@@ -52,7 +78,10 @@ export function promoteYouthProspect() {
   const currentSeason = state.season || 1;
 
   if (lastScoutSeason >= currentSeason) {
-    return { ok: false, msg: "Ya promoviste a la promesa de esta temporada. Mejora la Academia o espera a la próxima campaña." };
+    return {
+      ok: false,
+      msg: "Ya promoviste a la promesa de esta temporada. Mejora la Academia o espera a la próxima campaña."
+    };
   }
 
   const cost = 1500000;
@@ -64,7 +93,7 @@ export function promoteYouthProspect() {
   const pos = positions[Math.floor(Math.random() * positions.length)];
   const name = `${FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)]} ${LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)]}`;
   const age = 16 + Math.floor(Math.random() * 3); // 16 a 18 años
-  const baseOvr = 66 + (youthLvl * 3) + Math.floor(Math.random() * 5); // Nvl 1: 69-73 | Nvl 5: 81-85
+  const baseOvr = 66 + youthLvl * 3 + Math.floor(Math.random() * 5); // Nvl 1: 69-73 | Nvl 5: 81-85
   const newId = `youth_${currentSeason}_${Date.now()}`;
 
   const prospect = {

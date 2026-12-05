@@ -134,7 +134,10 @@ export function unlockManagerPerk(perkKey) {
 
   if (!perk || !mp) return { ok: false, msg: "Habilidad no válida." };
   if ((mp.skillPoints || 0) <= 0) {
-    return { ok: false, msg: "No tienes Puntos de Habilidad disponibles. Sube de nivel ganando partidos y cumpliendo objetivos." };
+    return {
+      ok: false,
+      msg: "No tienes Puntos de Habilidad disponibles. Sube de nivel ganando partidos y cumpliendo objetivos."
+    };
   }
 
   const curLvl = mp.perks?.[perkKey] || 0;

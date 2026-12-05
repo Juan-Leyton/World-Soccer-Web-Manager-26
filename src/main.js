@@ -20,7 +20,20 @@ function ensureWorldInitialized() {
     const competitions = initCompetitions(clubs, current?.userClubId || null);
 
     store.update(
-      ["clubs", "players", "competitions", "activeCompId", "season", "budget", "boardConfidence", "staff", "inbox", "activeTab", "userClubId", "liveMatch"],
+      [
+        "clubs",
+        "players",
+        "competitions",
+        "activeCompId",
+        "season",
+        "budget",
+        "boardConfidence",
+        "staff",
+        "inbox",
+        "activeTab",
+        "userClubId",
+        "liveMatch"
+      ],
       draft => {
         draft.clubs = clubs;
         draft.players = players;

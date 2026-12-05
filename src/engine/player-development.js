@@ -1,23 +1,95 @@
 import { store } from "../core/state.js";
 
 const FREE_AGENT_POOL_TEMPLATES = [
-  { name: "James Rodríguez", age: 34, pos: "MED", ovr: 82, flag: "🇨🇴", nationality: "Colombia", natCode: "COL" },
+  {
+    name: "James Rodríguez",
+    age: 34,
+    pos: "MED",
+    ovr: 82,
+    flag: "🇨🇴",
+    nationality: "Colombia",
+    natCode: "COL"
+  },
   { name: "Sergio Ramos", age: 39, pos: "DEF", ovr: 81, flag: "🇪🇸", nationality: "España", natCode: "ESP" },
-  { name: "Keylor Navas", age: 38, pos: "POR", ovr: 80, flag: "🇨🇷", nationality: "Costa Rica", natCode: "CRC" },
-  { name: "Memphis Depay", age: 31, pos: "DEL", ovr: 82, flag: "🇳🇱", nationality: "Países Bajos", natCode: "NED" },
+  {
+    name: "Keylor Navas",
+    age: 38,
+    pos: "POR",
+    ovr: 80,
+    flag: "🇨🇷",
+    nationality: "Costa Rica",
+    natCode: "CRC"
+  },
+  {
+    name: "Memphis Depay",
+    age: 31,
+    pos: "DEL",
+    ovr: 82,
+    flag: "🇳🇱",
+    nationality: "Países Bajos",
+    natCode: "NED"
+  },
   { name: "Adrien Rabiot", age: 30, pos: "MED", ovr: 83, flag: "🇫🇷", nationality: "Francia", natCode: "FRA" },
   { name: "Mats Hummels", age: 36, pos: "DEF", ovr: 82, flag: "🇩🇪", nationality: "Alemania", natCode: "GER" },
   { name: "Alexis Sánchez", age: 36, pos: "DEL", ovr: 79, flag: "🇨🇱", nationality: "Chile", natCode: "CHI" },
   { name: "Dele Alli", age: 29, pos: "MED", ovr: 76, flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", nationality: "Inglaterra", natCode: "ENG" },
   { name: "Mario Hermoso", age: 30, pos: "DEF", ovr: 80, flag: "🇪🇸", nationality: "España", natCode: "ESP" },
-  { name: "Anthony Martial", age: 29, pos: "DEL", ovr: 78, flag: "🇫🇷", nationality: "Francia", natCode: "FRA" },
-  { name: "Wissam Ben Yedder", age: 34, pos: "DEL", ovr: 80, flag: "🇫🇷", nationality: "Francia", natCode: "FRA" },
+  {
+    name: "Anthony Martial",
+    age: 29,
+    pos: "DEL",
+    ovr: 78,
+    flag: "🇫🇷",
+    nationality: "Francia",
+    natCode: "FRA"
+  },
+  {
+    name: "Wissam Ben Yedder",
+    age: 34,
+    pos: "DEL",
+    ovr: 80,
+    flag: "🇫🇷",
+    nationality: "Francia",
+    natCode: "FRA"
+  },
   { name: "Iker Muniain", age: 32, pos: "MED", ovr: 78, flag: "🇪🇸", nationality: "España", natCode: "ESP" },
-  { name: "Mariano Díaz", age: 31, pos: "DEL", ovr: 75, flag: "🇩🇴", nationality: "Rep. Dominicana", natCode: "DOM" },
-  { name: "Cédric Soares", age: 33, pos: "DEF", ovr: 75, flag: "🇵🇹", nationality: "Portugal", natCode: "POR" },
+  {
+    name: "Mariano Díaz",
+    age: 31,
+    pos: "DEL",
+    ovr: 75,
+    flag: "🇩🇴",
+    nationality: "Rep. Dominicana",
+    natCode: "DOM"
+  },
+  {
+    name: "Cédric Soares",
+    age: 33,
+    pos: "DEF",
+    ovr: 75,
+    flag: "🇵🇹",
+    nationality: "Portugal",
+    natCode: "POR"
+  },
   { name: "Loris Karius", age: 31, pos: "POR", ovr: 75, flag: "🇩🇪", nationality: "Alemania", natCode: "GER" },
-  { name: "Rafinha Alcântara", age: 32, pos: "MED", ovr: 77, flag: "🇧🇷", nationality: "Brasil", natCode: "BRA" },
-  { name: "Brandon Williams", age: 24, pos: "DEF", ovr: 74, flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", nationality: "Inglaterra", natCode: "ENG" }
+  {
+    name: "Rafinha Alcântara",
+    age: 32,
+    pos: "MED",
+    ovr: 77,
+    flag: "🇧🇷",
+    nationality: "Brasil",
+    natCode: "BRA"
+  },
+  {
+    name: "Brandon Williams",
+    age: 24,
+    pos: "DEF",
+    ovr: 74,
+    flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    nationality: "Inglaterra",
+    natCode: "ENG"
+  }
 ];
 
 export const DEVELOPMENT_FOCUSES = {
@@ -29,7 +101,9 @@ export const DEVELOPMENT_FOCUSES = {
 
 export function ensureFreeAgentsPool() {
   const state = store.get();
-  const existingFree = Object.values(state.players || {}).filter(p => p.clubId === "free_agent" && !p.isWorldIcon);
+  const existingFree = Object.values(state.players || {}).filter(
+    p => p.clubId === "free_agent" && !p.isWorldIcon
+  );
   if (existingFree.length >= 6) return;
 
   store.update(["players"], draft => {

@@ -2,23 +2,100 @@ import { store } from "../core/state.js";
 
 export const PLAYER_ROLES = {
   POR: [
-    { id: "gk_classic", name: "Portero Clásico", desc: "+3 paradas bajo palos", xShift: 0, atkBonus: 0, defBonus: 3 },
-    { id: "gk_sweeper", name: "Portero Líbero", desc: "Juega adelantado y corta balones largos", xShift: 0.04, atkBonus: 2, defBonus: 1 }
+    {
+      id: "gk_classic",
+      name: "Portero Clásico",
+      desc: "+3 paradas bajo palos",
+      xShift: 0,
+      atkBonus: 0,
+      defBonus: 3
+    },
+    {
+      id: "gk_sweeper",
+      name: "Portero Líbero",
+      desc: "Juega adelantado y corta balones largos",
+      xShift: 0.04,
+      atkBonus: 2,
+      defBonus: 1
+    }
   ],
   DEF: [
-    { id: "def_stopper", name: "Central Marcador", desc: "+3 solidez defensiva en el área", xShift: -0.02, atkBonus: -1, defBonus: 3 },
-    { id: "def_ballplay", name: "Central con Salida", desc: "+2 construcción desde atrás", xShift: 0.02, atkBonus: 2, defBonus: 1 },
-    { id: "def_wingback", name: "Lateral Carrilero", desc: "Sube constantemente al ataque por banda", xShift: 0.11, atkBonus: 4, defBonus: -2 }
+    {
+      id: "def_stopper",
+      name: "Central Marcador",
+      desc: "+3 solidez defensiva en el área",
+      xShift: -0.02,
+      atkBonus: -1,
+      defBonus: 3
+    },
+    {
+      id: "def_ballplay",
+      name: "Central con Salida",
+      desc: "+2 construcción desde atrás",
+      xShift: 0.02,
+      atkBonus: 2,
+      defBonus: 1
+    },
+    {
+      id: "def_wingback",
+      name: "Lateral Carrilero",
+      desc: "Sube constantemente al ataque por banda",
+      xShift: 0.11,
+      atkBonus: 4,
+      defBonus: -2
+    }
   ],
   MED: [
-    { id: "mid_anchor", name: "Pivote Defensivo", desc: "Protege a los centrales (+3 DEF)", xShift: -0.08, atkBonus: -1, defBonus: 3 },
-    { id: "mid_box2box", name: "Todoterreno (Box-to-Box)", desc: "Equilibrio total ida y vuelta (+2/+2)", xShift: 0.01, atkBonus: 2, defBonus: 2 },
-    { id: "mid_playmaker", name: "Organizador Adelantado", desc: "Filtra pases de gol entre líneas (+4 ATK)", xShift: 0.09, atkBonus: 4, defBonus: -1 }
+    {
+      id: "mid_anchor",
+      name: "Pivote Defensivo",
+      desc: "Protege a los centrales (+3 DEF)",
+      xShift: -0.08,
+      atkBonus: -1,
+      defBonus: 3
+    },
+    {
+      id: "mid_box2box",
+      name: "Todoterreno (Box-to-Box)",
+      desc: "Equilibrio total ida y vuelta (+2/+2)",
+      xShift: 0.01,
+      atkBonus: 2,
+      defBonus: 2
+    },
+    {
+      id: "mid_playmaker",
+      name: "Organizador Adelantado",
+      desc: "Filtra pases de gol entre líneas (+4 ATK)",
+      xShift: 0.09,
+      atkBonus: 4,
+      defBonus: -1
+    }
   ],
   DEL: [
-    { id: "fwd_poacher", name: "Cazagoles / Área", desc: "Fija centrales y remata todo (+4 ATK)", xShift: 0.04, atkBonus: 4, defBonus: -1 },
-    { id: "fwd_false9", name: "Falso 9", desc: "Baja a recibir y genera superioridad", xShift: -0.08, atkBonus: 3, defBonus: 1 },
-    { id: "fwd_winger", name: "Extremo Desbordador", desc: "Abre el campo y busca el 1vs1 (+3 ATK)", xShift: 0.02, atkBonus: 3, defBonus: 0 }
+    {
+      id: "fwd_poacher",
+      name: "Cazagoles / Área",
+      desc: "Fija centrales y remata todo (+4 ATK)",
+      xShift: 0.04,
+      atkBonus: 4,
+      defBonus: -1
+    },
+    {
+      id: "fwd_false9",
+      name: "Falso 9",
+      desc: "Baja a recibir y genera superioridad",
+      xShift: -0.08,
+      atkBonus: 3,
+      defBonus: 1
+    },
+    {
+      id: "fwd_winger",
+      name: "Extremo Desbordador",
+      desc: "Abre el campo y busca el 1vs1 (+3 ATK)",
+      xShift: 0.02,
+      atkBonus: 3,
+      defBonus: 0
+    }
   ]
 };
 

@@ -4,9 +4,15 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const memStorage = {};
 globalThis.localStorage = {
   getItem: key => memStorage[key] ?? null,
-  setItem: (key, val) => { memStorage[key] = String(val); },
-  removeItem: key => { delete memStorage[key]; },
-  clear: () => { Object.keys(memStorage).forEach(k => delete memStorage[k]); }
+  setItem: (key, val) => {
+    memStorage[key] = String(val);
+  },
+  removeItem: key => {
+    delete memStorage[key];
+  },
+  clear: () => {
+    Object.keys(memStorage).forEach(k => delete memStorage[k]);
+  }
 };
 
 import { store } from "../src/core/state.js";

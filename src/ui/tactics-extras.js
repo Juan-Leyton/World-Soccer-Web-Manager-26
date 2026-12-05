@@ -10,6 +10,7 @@ import {
   triggerTouchlineShout
 } from "../engine/tactics-roles.js";
 import { showToast } from "./toast.js";
+import { escapeHtml } from "./utils/sanitize.js";
 
 export function renderTacticsExtrasUI() {
   const state = store.get();
@@ -29,32 +30,42 @@ export function renderTacticsExtrasUI() {
 
       const wrapper = document.createElement("section");
       wrapper.id = "wfm-tactics-extras-panel";
-      wrapper.style.cssText = "margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;";
+      wrapper.style.cssText =
+        "margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;";
 
-      const rolesRows = assigned.map((entry, idx) => {
-        const pos = entry.slot.pos;
-        const pName = entry.player?.name || `Slot ${idx + 1}`;
-        const currentRole = slotRoles[idx] || getDefaultRoleForPos(pos);
-        const options = (PLAYER_ROLES[pos] || PLAYER_ROLES.MED).map(r =>
-          `<option value="${r.id}" ${r.id === currentRole ? "selected" : ""}>${r.name} (${r.desc})</option>`
-        ).join("");
+      const rolesRows = assigned
+        .map((entry, idx) => {
+          const pos = entry.slot.pos;
+          const pName = entry.player?.name || `Slot ${idx + 1}`;
+          const currentRole = slotRoles[idx] || getDefaultRoleForPos(pos);
+          const options = (PLAYER_ROLES[pos] || PLAYER_ROLES.MED)
+            .map(
+              r =>
+                `<option value="${escapeHtml(r.id)}" ${r.id === currentRole ? "selected" : ""}>${escapeHtml(r.name)} (${escapeHtml(r.desc)})</option>`
+            )
+            .join("");
 
-        return `
+          return `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.16);border-radius:8px;">
             <div style="min-width:120px;">
-              <span style="font-size:11px;font-weight:700;color:#38bdf8;margin-right:5px;">${pos}</span>
-              <span style="font-size:12px;font-weight:600;color:#f1f5f9;">${pName.split(" ").pop()}</span>
+              <span style="font-size:11px;font-weight:700;color:#38bdf8;margin-right:5px;">${escapeHtml(pos)}</span>
+              <span style="font-size:12px;font-weight:600;color:#f1f5f9;">${escapeHtml(pName.split(" ").pop())}</span>
             </div>
             <select data-role-slot="${idx}" style="flex:1;max-width:230px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px 7px;font-size:11px;">
               ${options}
             </select>
           </div>
         `;
-      }).join("");
+        })
+        .join("");
 
-      const makeTakerOptions = (selectedId) => starters.map(p =>
-        `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${p.name} (${p.pos} • OVR ${p.ovr})</option>`
-      ).join("");
+      const makeTakerOptions = selectedId =>
+        starters
+          .map(
+            p =>
+              `<option value="${escapeHtml(p.id)}" ${p.id === selectedId ? "selected" : ""}>${escapeHtml(p.name)} (${escapeHtml(p.pos)} • OVR ${p.ovr})</option>`
+          )
+          .join("");
 
       wrapper.innerHTML = `
         <div class="fm-card" style="margin:0;">
@@ -127,13 +138,16 @@ export function renderTacticsExtrasUI() {
       if (!bar) {
         bar = document.createElement("div");
         bar.id = "wfm-live-shouts-bar";
-        bar.style.cssText = "margin-top:10px;padding:10px 12px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.3);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;text-align:left;";
+        bar.style.cssText =
+          "margin-top:10px;padding:10px 12px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.3);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;text-align:left;";
 
-        const btns = TOUCHLINE_SHOUTS.map(s => `
-          <button type="button" data-shout-id="${s.id}" title="${s.desc}" class="fm-btn fm-btn-ghost" style="padding:5px 10px;font-size:11.5px;font-weight:700;">
-            ${s.label}
+        const btns = TOUCHLINE_SHOUTS.map(
+          s => `
+          <button type="button" data-shout-id="${escapeHtml(s.id)}" title="${escapeHtml(s.desc)}" class="fm-btn fm-btn-ghost" style="padding:5px 10px;font-size:11.5px;font-weight:700;">
+            ${escapeHtml(s.label)}
           </button>
-        `).join("");
+        `
+        ).join("");
 
         bar.innerHTML = `
           <div id="wfm-shout-status"></div>
@@ -153,7 +167,7 @@ export function renderTacticsExtrasUI() {
       const statusEl = document.getElementById("wfm-shout-status");
       if (statusEl) {
         statusEl.innerHTML = lm.activeShout
-          ? `<span style="font-size:11.5px;color:#fbbf24;font-weight:800;">🔥 Activo: ${lm.activeShout.label} (hasta ${lm.activeShout.expiresAt}')</span>`
+          ? `<span style="font-size:11.5px;color:#fbbf24;font-weight:800;">🔥 Activo: ${escapeHtml(lm.activeShout.label)} (hasta ${lm.activeShout.expiresAt}')</span>`
           : `<span style="font-size:11.5px;color:#94a3b8;font-weight:700;">🗣️ Gritos desde la banda (10 min):</span>`;
       }
     }

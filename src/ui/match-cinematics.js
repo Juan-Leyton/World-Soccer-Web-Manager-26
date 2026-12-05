@@ -1,3 +1,5 @@
+import { escapeHtml } from "./utils/sanitize.js";
+
 let lastAnnouncedScoreKey = "";
 
 export function checkAndTriggerLiveGoalBanner(liveMatch, clubs) {
@@ -50,13 +52,13 @@ export function showGoalBroadcastBanner(teamName, accentColor, scoreText, minute
       ⚽ ¡GOOOOOL! • MINUTO ${minute}'
     </div>
     <div style="font-size:26px; font-weight:900; color:#ffffff; letter-spacing:-0.01em; margin-bottom:4px;">
-      ${teamName.toUpperCase()}
+      ${escapeHtml((teamName || "").toUpperCase())}
     </div>
     <div style="display:inline-block; background:rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.2); padding:4px 16px; border-radius:99px; font-size:20px; font-weight:900; color:#34d399; margin-bottom:6px;">
-      ${scoreText}
+      ${escapeHtml(scoreText)}
     </div>
     <div style="font-size:12px; color:#cbd5e1; max-width:340px; margin:0 auto;">
-      ${detailText.replace(/<[^>]*>/g, "")}
+      ${escapeHtml(detailText.replace(/<[^>]*>/g, ""))}
     </div>
   `;
 
@@ -85,7 +87,7 @@ export function playAnimatedQuickSim(homeClub, awayClub, finalGh, finalGa, onCom
 
       <div style="display:flex; justify-content:space-around; align-items:center; gap:12px; margin-bottom:16px;">
         <div style="flex:1;">
-          <div style="font-size:16px; font-weight:900; color:#fff;">${homeClub?.name || "Local"}</div>
+          <div style="font-size:16px; font-weight:900; color:#fff;">${escapeHtml(homeClub?.name || "Local")}</div>
           <small style="color:#94a3b8;">OVR ${homeClub?.ovr || 75}</small>
         </div>
 
@@ -95,7 +97,7 @@ export function playAnimatedQuickSim(homeClub, awayClub, finalGh, finalGa, onCom
         </div>
 
         <div style="flex:1;">
-          <div style="font-size:16px; font-weight:900; color:#fff;">${awayClub?.name || "Visitante"}</div>
+          <div style="font-size:16px; font-weight:900; color:#fff;">${escapeHtml(awayClub?.name || "Visitante")}</div>
           <small style="color:#94a3b8;">OVR ${awayClub?.ovr || 75}</small>
         </div>
       </div>
@@ -125,10 +127,12 @@ export function playAnimatedQuickSim(homeClub, awayClub, finalGh, finalGa, onCom
       const g = goalTimeline[goalIdx];
       if (g.side === "home") {
         curGh++;
-        document.getElementById("qs-feed").innerHTML = `<b style="color:#34d399;">⚽ ${g.min}' ¡GOL DE ${(homeClub?.name || "LOCAL").toUpperCase()}!</b>`;
+        document.getElementById("qs-feed").innerHTML =
+          `<b style="color:#34d399;">⚽ ${g.min}' ¡GOL DE ${escapeHtml((homeClub?.name || "LOCAL").toUpperCase())}!</b>`;
       } else {
         curGa++;
-        document.getElementById("qs-feed").innerHTML = `<b style="color:#fbbf24;">⚽ ${g.min}' ¡GOL DE ${(awayClub?.name || "VISITANTE").toUpperCase()}!</b>`;
+        document.getElementById("qs-feed").innerHTML =
+          `<b style="color:#fbbf24;">⚽ ${g.min}' ¡GOL DE ${escapeHtml((awayClub?.name || "VISITANTE").toUpperCase())}!</b>`;
       }
       goalIdx++;
     }

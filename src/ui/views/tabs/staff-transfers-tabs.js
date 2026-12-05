@@ -36,22 +36,28 @@ export function renderStaffTab(state) {
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin-bottom:16px;">
-        ${SCOUTING_REGIONS.map(reg => `
-          <button class="btn-scout-region fm-btn fm-btn-ghost" data-region="${escapeHtml(reg.id)}" style="text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; border-color:${state.lastScoutRegion === reg.id ? '#3b82f6' : 'var(--panel-border)'};">
+        ${SCOUTING_REGIONS.map(
+          reg => `
+          <button class="btn-scout-region fm-btn fm-btn-ghost" data-region="${escapeHtml(reg.id)}" style="text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; border-color:${state.lastScoutRegion === reg.id ? "#3b82f6" : "var(--panel-border)"};">
             <div style="display: flex; justify-content:space-between; width: 100%; font-weight:800; font-size:13px;">
               <span>${escapeHtml(reg.flag)} ${escapeHtml(reg.name)}</span>
               <span style="color:#34d399;">${(reg.cost / 1e6).toFixed(2)}M</span>
             </div>
             <small style="color:var(--text-muted); font-size:11px;">${escapeHtml(reg.specialty)}</small>
           </button>
-        `).join("")}
+        `
+        ).join("")}
       </div>
 
-      ${youthReports.length > 0 ? `
+      ${
+        youthReports.length > 0
+          ? `
         <div style="background:rgba(6,9,19,0.72); border:1px solid rgba(59,130,246,0.35); border-radius:12px; padding: 12px; margin-bottom:14px;">
           <div style="font-size: 11.5px; font-weight:800; color:#60a5fa; text-transform:uppercase; margin-bottom:10px;">📋 Informe Actual de Ojeadores (Fichar para Academia)</div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
-            ${youthReports.map(rep => `
+            ${youthReports
+              .map(
+                rep => `
               <div style="background:rgba(15,23,42,0.9); border:1px solid var(--panel-border); border-radius:10px; padding:10px; display: flex; flex-direction:column; justify-content:space-between; gap:8px;">
                 <div>
                   <div style="display: flex; justify-content:space-between; align-items:center;">
@@ -66,16 +72,24 @@ export function renderStaffTab(state) {
                   Fichar Beca (${(rep.signFee / 1e6).toFixed(2)} M€)
                 </button>
               </div>
-            `).join("")}
+            `
+              )
+              .join("")}
           </div>
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${youthAcademy.length > 0 ? `
+      ${
+        youthAcademy.length > 0
+          ? `
         <div style="background:rgba(6,9,19,0.72); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding: 12px; margin-bottom:12px;">
           <div style="font-size: 11.5px; font-weight:800; color:#34d399; text-transform:uppercase; margin-bottom: 10px;">🎓 Plantilla Juvenil Sub-18 en Formación</div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
-            ${youthAcademy.map(ac => `
+            ${youthAcademy
+              .map(
+                ac => `
               <div style="background:rgba(15,23,42,0.9); border:1px solid var(--panel-border); border-radius: 10px; padding:10px;">
                 <div style="display: flex; justify-content:space-between; align-items:center;">
                   <b>${escapeHtml(ac.countryFlag)} ${escapeHtml(ac.name)}</b>
@@ -93,15 +107,19 @@ export function renderStaffTab(state) {
                   </button>
                 </div>
               </div>
-            `).join("")}
+            `
+              )
+              .join("")}
           </div>
         </div>
-      ` : ""}
+      `
+          : ""
+      }
 
       <div style="padding-top:10px; border-top: 1px solid var(--panel-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span style="font-size:12px; color:var(--text-muted);">Promoción directa rápida de cantera local (1 por temporada):</span>
         <button id="btn-promote-youth" class="fm-btn fm-btn-ghost" ${youthPromotedThisSeason ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ""} style="font-size:12px; padding:6px 12px;">
-          ${youthPromotedThisSeason ? '✓ Promoción directa usada esta temporada' : '⚡ Promoción Directa Rápida (1.50 M€)'}
+          ${youthPromotedThisSeason ? "✓ Promoción directa usada esta temporada" : "⚡ Promoción Directa Rápida (1.50 M€)"}
         </button>
       </div>
     </div>
@@ -110,17 +128,19 @@ export function renderStaffTab(state) {
       <h3>Plan de Entrenamiento Semanal</h3>
       <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Selecciona el enfoque de trabajo de esta semana para moldear el desarrollo y físico de tu plantilla:</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
-        ${Object.values(TRAINING_PLANS).map(plan => {
-          const isSelected = activePlan === plan.key;
-          return `
-            <button class="btn-training-plan" data-plan="${escapeHtml(plan.key)}" style="text-align: left; background: ${isSelected ? 'linear-gradient(135deg, rgba(59,130,246,0.22), rgba(30,41,59,0.85))' : 'rgba(6,9,19,0.75)'}; border: 2px solid ${isSelected ? 'var(--primary)' : 'var(--panel-border)'}; border-radius: 12px; padding: 14px; color: #fff; cursor: pointer; transition: all 0.15s ease;">
-              <div style="font-weight: 800; margin-bottom: 6px; color: ${isSelected ? '#60a5fa' : '#fff'};">
-                ${isSelected ? '✓ ' : ''}${escapeHtml(plan.name)}
+        ${Object.values(TRAINING_PLANS)
+          .map(plan => {
+            const isSelected = activePlan === plan.key;
+            return `
+            <button class="btn-training-plan" data-plan="${escapeHtml(plan.key)}" style="text-align: left; background: ${isSelected ? "linear-gradient(135deg, rgba(59,130,246,0.22), rgba(30,41,59,0.85))" : "rgba(6,9,19,0.75)"}; border: 2px solid ${isSelected ? "var(--primary)" : "var(--panel-border)"}; border-radius: 12px; padding: 14px; color: #fff; cursor: pointer; transition: all 0.15s ease;">
+              <div style="font-weight: 800; margin-bottom: 6px; color: ${isSelected ? "#60a5fa" : "#fff"};">
+                ${isSelected ? "✓ " : ""}${escapeHtml(plan.name)}
               </div>
               <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">${escapeHtml(plan.desc)}</div>
             </button>
           `;
-        }).join("")}
+          })
+          .join("")}
       </div>
     </div>
 
@@ -130,11 +150,12 @@ export function renderStaffTab(state) {
         <span>Presupuesto: <b style="color: var(--success);">${((state.budget || 0) / 1e6).toFixed(2)} M€</b></span>
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-        ${Object.values(STAFF_CATALOG).map(item => {
-          const lvl = staff[item.key] || 1;
-          const cost = getStaffUpgradeCost(item.key, lvl);
-          const canAfford = cost && (state.budget || 0) >= cost;
-          return `
+        ${Object.values(STAFF_CATALOG)
+          .map(item => {
+            const lvl = staff[item.key] || 1;
+            const cost = getStaffUpgradeCost(item.key, lvl);
+            const canAfford = cost && (state.budget || 0) >= cost;
+            return `
             <div style="background: rgba(6,9,19,0.75); border: 1px solid var(--panel-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -145,14 +166,19 @@ export function renderStaffTab(state) {
                 </div>
                 <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">${escapeHtml(item.desc)}</p>
               </div>
-              ${cost ? `
-                <button class="btn-upgrade-staff fm-btn ${canAfford ? 'fm-btn-primary' : ''}" data-key="${escapeHtml(item.key)}" ${!canAfford ? 'disabled' : ''} style="width: 100%; ${!canAfford ? 'background:#334155; opacity:0.5; cursor:not-allowed;' : ''}">
+              ${
+                cost
+                  ? `
+                <button class="btn-upgrade-staff fm-btn ${canAfford ? "fm-btn-primary" : ""}" data-key="${escapeHtml(item.key)}" ${!canAfford ? "disabled" : ""} style="width: 100%; ${!canAfford ? "background:#334155; opacity:0.5; cursor:not-allowed;" : ""}">
                   Mejorar (${(cost / 1e6).toFixed(2)} M€)
                 </button>
-              ` : `<button class="fm-btn" disabled style="width: 100%; background: rgba(16,185,129,0.2); color: var(--success);">✓ Nivel Máximo</button>`}
+              `
+                  : `<button class="fm-btn" disabled style="width: 100%; background: rgba(16,185,129,0.2); color: var(--success);">✓ Nivel Máximo</button>`
+              }
             </div>
           `;
-        }).join("")}
+          })
+          .join("")}
       </div>
     </div>
   `;
@@ -182,7 +208,8 @@ export function renderTransfersTab(state) {
     if (ageFilter === "VET" && p.age < 29) return false;
     if (minOvrFilter > 0 && p.ovr < minOvrFilter) return false;
     if (queryLower) {
-      const cName = p.clubId === "free_agent" ? "agente libre" : (state.clubs[p.clubId]?.name || "").toLowerCase();
+      const cName =
+        p.clubId === "free_agent" ? "agente libre" : (state.clubs[p.clubId]?.name || "").toLowerCase();
       if (!p.name.toLowerCase().includes(queryLower) && !cName.includes(queryLower)) return false;
     }
     return true;
@@ -199,13 +226,15 @@ export function renderTransfersTab(state) {
           <small style="color: var(--text-muted);">Descuento Ojeador Nvl ${scoutLvl}: <b>-${(scoutLvl - 1) * 6}%</b> · Haz clic en un jugador para abrir su ficha</small>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-          <button class="btn-filter-league fm-btn ${leagueFilter === 'ALL' ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-league="ALL" style="padding: 5px 9px; font-size: 11px;">Todas</button>
-          <button class="btn-filter-league fm-btn ${leagueFilter === 'FREE' ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-league="FREE" style="padding: 5px 9px; font-size: 11px; border-color:rgba(16,185,129,0.5); color:#34d399;">🆓 Libres</button>
-          ${LEAGUES_CATALOG.map(l => `
-            <button class="btn-filter-league fm-btn ${leagueFilter === l.id ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-league="${escapeHtml(l.id)}" style="padding: 5px 9px; font-size: 11px;">
+          <button class="btn-filter-league fm-btn ${leagueFilter === "ALL" ? "fm-btn-primary" : "fm-btn-ghost"}" data-league="ALL" style="padding: 5px 9px; font-size: 11px;">Todas</button>
+          <button class="btn-filter-league fm-btn ${leagueFilter === "FREE" ? "fm-btn-primary" : "fm-btn-ghost"}" data-league="FREE" style="padding: 5px 9px; font-size: 11px; border-color:rgba(16,185,129,0.5); color:#34d399;">🆓 Libres</button>
+          ${LEAGUES_CATALOG.map(
+            l => `
+            <button class="btn-filter-league fm-btn ${leagueFilter === l.id ? "fm-btn-primary" : "fm-btn-ghost"}" data-league="${escapeHtml(l.id)}" style="padding: 5px 9px; font-size: 11px;">
               ${escapeHtml(l.flag)} ${escapeHtml(l.country)}
             </button>
-          `).join("")}
+          `
+          ).join("")}
         </div>
       </div>
 
@@ -236,17 +265,29 @@ export function renderTransfersTab(state) {
 
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px;">
         <div style="display: flex; gap: 6px;">
-          ${["ALL", "POR", "DEF", "MED", "DEL"].map(pos => `
-            <button class="btn-filter-pos fm-btn ${posFilter === pos ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-pos="${pos}" style="padding: 5px 10px; font-size: 12px;">
+          ${["ALL", "POR", "DEF", "MED", "DEL"]
+            .map(
+              pos => `
+            <button class="btn-filter-pos fm-btn ${posFilter === pos ? "fm-btn-primary" : "fm-btn-ghost"}" data-pos="${pos}" style="padding: 5px 10px; font-size: 12px;">
               ${pos === "ALL" ? "Todas las Posiciones" : pos}
             </button>
-          `).join("")}
+          `
+            )
+            .join("")}
         </div>
-        ${(posFilter !== "ALL" || leagueFilter !== "ALL" || ageFilter !== "ALL" || minOvrFilter > 0 || searchQuery) ? `
+        ${
+          posFilter !== "ALL" ||
+          leagueFilter !== "ALL" ||
+          ageFilter !== "ALL" ||
+          minOvrFilter > 0 ||
+          searchQuery
+            ? `
           <button id="btn-clear-market-filters" class="fm-btn fm-btn-ghost" style="padding: 5px 10px; font-size: 11.5px; color: #fca5a5;">
             ✕ Limpiar Filtros
           </button>
-        ` : ""}
+        `
+            : ""
+        }
       </div>
 
       <div style="overflow-x:auto;">
@@ -263,29 +304,35 @@ export function renderTransfersTab(state) {
             </tr>
           </thead>
           <tbody>
-            ${marketPlayers.length === 0 ? `
+            ${
+              marketPlayers.length === 0
+                ? `
               <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">No hay futbolistas que coincidan con esos filtros.</td></tr>
-            ` : marketPlayers.map(p => {
-              const baseAttrs = getPlayerAttributes(p);
-              const boosts = p.customBoosts || {};
-              const attrs = {
-                RIT: Math.min(99, baseAttrs.RIT + (boosts.RIT || 0)),
-                TIR: Math.min(99, baseAttrs.TIR + (boosts.TIR || 0)),
-                PAS: Math.min(99, baseAttrs.PAS + (boosts.PAS || 0)),
-                DEF: Math.min(99, baseAttrs.DEF + (boosts.DEF || 0))
-              };
-              const isFree = p.clubId === "free_agent";
-              const breakdown = isFree ? null : getDynamicValuationBreakdown(p, scoutLvl, state);
-              const val = isFree ? getFreeAgentSignBonus(p) : (breakdown?.finalPrice ?? calculateMarketValue(p, scoutLvl));
-              const lowVal = Math.round(val * 0.82);
-              const loanVal = Math.max(400000, Math.round(val * 0.25));
-              const canBuy = (state.budget || 0) >= val;
-              const canLow = !isFree && (state.budget || 0) >= lowVal;
-              const canLoan = !isFree && (state.budget || 0) >= loanVal && !p.isLoaned;
-              const c = state.clubs[p.clubId];
-              const friendOwner = humanManagers.find(m => m.clubId === p.clubId);
+            `
+                : marketPlayers
+                    .map(p => {
+                      const baseAttrs = getPlayerAttributes(p);
+                      const boosts = p.customBoosts || {};
+                      const attrs = {
+                        RIT: Math.min(99, baseAttrs.RIT + (boosts.RIT || 0)),
+                        TIR: Math.min(99, baseAttrs.TIR + (boosts.TIR || 0)),
+                        PAS: Math.min(99, baseAttrs.PAS + (boosts.PAS || 0)),
+                        DEF: Math.min(99, baseAttrs.DEF + (boosts.DEF || 0))
+                      };
+                      const isFree = p.clubId === "free_agent";
+                      const breakdown = isFree ? null : getDynamicValuationBreakdown(p, scoutLvl, state);
+                      const val = isFree
+                        ? getFreeAgentSignBonus(p)
+                        : (breakdown?.finalPrice ?? calculateMarketValue(p, scoutLvl));
+                      const lowVal = Math.round(val * 0.82);
+                      const loanVal = Math.max(400000, Math.round(val * 0.25));
+                      const canBuy = (state.budget || 0) >= val;
+                      const canLow = !isFree && (state.budget || 0) >= lowVal;
+                      const canLoan = !isFree && (state.budget || 0) >= loanVal && !p.isLoaned;
+                      const c = state.clubs[p.clubId];
+                      const friendOwner = humanManagers.find(m => m.clubId === p.clubId);
 
-              return `
+                      return `
                 <tr>
                   <td>
                     <span class="btn-inspect-player" data-pid="${escapeHtml(p.id)}" style="cursor: pointer; font-weight: 800; text-decoration: underline; text-decoration-color: rgba(96,165,250,0.5);">${escapeHtml(p.name)}</span>
@@ -298,9 +345,11 @@ export function renderTransfersTab(state) {
                     </div>
                   </td>
                   <td style="color: var(--text-muted);">
-                    ${isFree
-                      ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">🆓 Agente Libre</span>`
-                      : `${renderClubBadge(c, 20)} <b>${escapeHtml(c?.name || "-")}</b> ${friendOwner ? `<span style="background:rgba(249,115,22,0.22); color:#fdba74; font-size: 10px; padding:1px 6px; border-radius:4px; font-weight:800;">👤 ${escapeHtml(friendOwner.name)}</span>` : `<small>(${escapeHtml(c?.flag || "")})</small>`}`}
+                    ${
+                      isFree
+                        ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:800;">🆓 Agente Libre</span>`
+                        : `${renderClubBadge(c, 20)} <b>${escapeHtml(c?.name || "-")}</b> ${friendOwner ? `<span style="background:rgba(249,115,22,0.22); color:#fdba74; font-size: 10px; padding:1px 6px; border-radius:4px; font-weight:800;">👤 ${escapeHtml(friendOwner.name)}</span>` : `<small>(${escapeHtml(c?.flag || "")})</small>`}`
+                    }
                   </td>
                   <td><span class="fm-badge-pos">${escapeHtml(p.pos)}</span></td>
                   <td>${p.age}a</td>
@@ -309,35 +358,48 @@ export function renderTransfersTab(state) {
                     <b>${(val / 1e6).toFixed(2)} M€</b>
                     ${isFree ? `<small style="color:#34d399; display:block; font-size: 10px;">Prima firma</small>` : ""}
                     <div>
-                      ${breakdown?.modifiers?.slice(0, 2).map(m => `
+                      ${
+                        breakdown?.modifiers
+                          ?.slice(0, 2)
+                          .map(
+                            m => `
                         <span style="display:inline-block; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:4px; margin-top:2px; background:${m.tone === "down" ? "rgba(16,185,129,0.18)" : "rgba(245,158,11,0.18)"}; color:${m.tone === "down" ? "#34d399" : "#fbbf24"};">
                           ${escapeHtml(m.label)} ${escapeHtml(m.pct)}
                         </span>
-                      `).join(" ") || ""}
+                      `
+                          )
+                          .join(" ") || ""
+                      }
                     </div>
                   </td>
                   <td>
-                    ${isFree ? `
-                      <button class="btn-sign-free-agent fm-btn ${canBuy ? 'fm-btn-primary' : ''}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? 'disabled' : ''} style="padding: 5px 11px; font-size: 11px; ${!canBuy ? 'background:#334155; opacity:0.45; cursor:not-allowed;' : ''}">
+                    ${
+                      isFree
+                        ? `
+                      <button class="btn-sign-free-agent fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? "disabled" : ""} style="padding: 5px 11px; font-size: 11px; ${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
                         🆓 Fichar Libre
                       </button>
-                    ` : `
+                    `
+                        : `
                       <div style="display: flex; flex-wrap:wrap; gap:5px;">
-                        <button class="btn-buy-player fm-btn ${canBuy ? 'fm-btn-primary' : ''}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? 'disabled' : ''} title="Compra inmediata" style="padding: 5px 9px; font-size: 11px; ${!canBuy ? 'background:#334155; opacity:0.45; cursor:not-allowed;' : ''}">
+                        <button class="btn-buy-player fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? "disabled" : ""} title="Compra inmediata" style="padding: 5px 9px; font-size: 11px; ${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
                           Fichar
                         </button>
-                        <button class="btn-lowball-player fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLow ? 'disabled' : ''} title="Oferta a la baja (-18%)" style="padding: 5px 8px; font-size: 11px; border-color: rgba(245, 158, 11, 0.45); color: #fde047; ${!canLow ? 'opacity:0.4; cursor:not-allowed;' : ''}">
+                        <button class="btn-lowball-player fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLow ? "disabled" : ""} title="Oferta a la baja (-18%)" style="padding: 5px 8px; font-size: 11px; border-color: rgba(245, 158, 11, 0.45); color: #fde047; ${!canLow ? "opacity:0.4; cursor:not-allowed;" : ""}">
                           ${(lowVal / 1e6).toFixed(1)}M
                         </button>
-                        <button class="btn-loan-player fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLoan ? 'disabled' : ''} title="Cesión 1 temporada (25%)" style="padding: 5px 8px; font-size: 11px; border-color: rgba(168,85,247,0.45); color: #d8b4fe; ${!canLoan ? 'opacity:0.4; cursor:not-allowed;' : ''}">
+                        <button class="btn-loan-player fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLoan ? "disabled" : ""} title="Cesión 1 temporada (25%)" style="padding: 5px 8px; font-size: 11px; border-color: rgba(168,85,247,0.45); color: #d8b4fe; ${!canLoan ? "opacity:0.4; cursor:not-allowed;" : ""}">
                           Ceder (${(loanVal / 1e6).toFixed(1)}M)
                         </button>
                       </div>
-                    `}
+                    `
+                    }
                   </td>
                 </tr>
               `;
-            }).join("")}
+                    })
+                    .join("")
+            }
           </tbody>
         </table>
       </div>

@@ -72,17 +72,16 @@ export function processRoundProgression(wasUserHome = true) {
 
     // Gastos semanales realistas: salarios + mantenimiento de instalaciones/staff
     const weeklyWages = myPlayers.reduce((sum, p) => sum + getRealisticWeeklyWage(p), 0);
-    const staffUpkeep = ((fitnessLvl + (draft.staff?.scout || 1) + youthLvl + stadiumLvl) - 4) * 55000;
+    const staffUpkeep = (fitnessLvl + (draft.staff?.scout || 1) + youthLvl + stadiumLvl - 4) * 55000;
     const totalExpenses = weeklyWages + staffUpkeep;
 
     // Ingresos semanales: taquilla escalada por estadio + patrocinador + bonus por victoria
     const confidenceBonus = 1 + ((draft.boardConfidence || 85) - 50) / 100;
     const stadiumMult = 1 + (stadiumLvl - 1) * 0.28;
-    const ticketRevenue = wasUserHome
-      ? Math.round(1350000 * confidenceBonus * stadiumMult)
-      : 320000;
+    const ticketRevenue = wasUserHome ? Math.round(1350000 * confidenceBonus * stadiumMult) : 320000;
 
-    const sponsor = SPONSORS_CATALOG.find(s => s.id === (userClub?.sponsorId || "sp_local")) || SPONSORS_CATALOG[0];
+    const sponsor =
+      SPONSORS_CATALOG.find(s => s.id === (userClub?.sponsorId || "sp_local")) || SPONSORS_CATALOG[0];
     const sponsorIncome = sponsor.weekly + (draft.lastMatchWon ? sponsor.winBonus : 0);
 
     const totalIncome = ticketRevenue + sponsorIncome;
@@ -141,7 +140,7 @@ export function advanceSeason() {
     const league = draft.competitions.league_1;
     const sorted = Object.entries(league.standings)
       .map(([clubId, s]) => ({ clubId, ...s }))
-      .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+      .sort((a, b) => b.pts - a.pts || b.gf - b.ga - (a.gf - a.ga));
 
     const userRank = sorted.findIndex(t => t.clubId === draft.userClubId) + 1;
     const prizeMoney = userRank === 1 ? 30000000 : userRank <= 4 ? 22000000 : 15000000;
@@ -153,7 +152,9 @@ export function advanceSeason() {
     draft.season = (draft.season || 1) + 1;
     draft.budget = (draft.budget || 0) + prizeMoney;
 
-    const otherClubIds = Object.keys(draft.clubs).filter(id => id !== draft.userClubId && !id.startsWith("ext_"));
+    const otherClubIds = Object.keys(draft.clubs).filter(
+      id => id !== draft.userClubId && !id.startsWith("ext_")
+    );
     const expiredNames = [];
 
     Object.values(draft.players).forEach(p => {
@@ -187,9 +188,10 @@ export function advanceSeason() {
 
     draft.competitions = nextComps;
 
-    const expiredNotice = expiredNames.length > 0
-      ? ` ⚠️ Fin de contrato: ${expiredNames.join(", ")} dejaron el club libres.`
-      : "";
+    const expiredNotice =
+      expiredNames.length > 0
+        ? ` ⚠️ Fin de contrato: ${expiredNames.join(", ")} dejaron el club libres.`
+        : "";
 
     draft.inbox.unshift({
       id: `season_${draft.season}`,

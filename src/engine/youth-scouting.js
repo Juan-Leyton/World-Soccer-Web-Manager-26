@@ -7,8 +7,34 @@ export const SCOUTING_REGIONS = [
     flag: "🇪🇸",
     cost: 600000,
     specialty: "Técnica y Posesión",
-    firstNames: ["Iker", "Unai", "Gavi", "Lamine", "Pau", "Marc", "Hugo", "Dani", "Álvaro", "Yeray", "Nico", "Xavi"],
-    lastNames: ["Navarro", "Serrano", "Méndez", "Valverde", "Oyarzabal", "Zubimendi", "Cubarsí", "Fermín", "Soler", "Garrido", "Pino", "Ruiz"]
+    firstNames: [
+      "Iker",
+      "Unai",
+      "Gavi",
+      "Lamine",
+      "Pau",
+      "Marc",
+      "Hugo",
+      "Dani",
+      "Álvaro",
+      "Yeray",
+      "Nico",
+      "Xavi"
+    ],
+    lastNames: [
+      "Navarro",
+      "Serrano",
+      "Méndez",
+      "Valverde",
+      "Oyarzabal",
+      "Zubimendi",
+      "Cubarsí",
+      "Fermín",
+      "Soler",
+      "Garrido",
+      "Pino",
+      "Ruiz"
+    ]
   },
   {
     id: "bra",
@@ -16,8 +42,34 @@ export const SCOUTING_REGIONS = [
     flag: "🇧🇷",
     cost: 750000,
     specialty: "Regate y Desequilibrio",
-    firstNames: ["Endrick", "Estêvão", "Kauã", "Vitor", "João", "Matheus", "Gabriel", "Lucas", "Arthur", "Caio", "Rafael", "Thiago"],
-    lastNames: ["Silva", "Santos", "Oliveira", "Roque", "Gomes", "Almeida", "Ribeiro", "Costa", "Nunes", "Teixeira", "Pereira", "Lopes"]
+    firstNames: [
+      "Endrick",
+      "Estêvão",
+      "Kauã",
+      "Vitor",
+      "João",
+      "Matheus",
+      "Gabriel",
+      "Lucas",
+      "Arthur",
+      "Caio",
+      "Rafael",
+      "Thiago"
+    ],
+    lastNames: [
+      "Silva",
+      "Santos",
+      "Oliveira",
+      "Roque",
+      "Gomes",
+      "Almeida",
+      "Ribeiro",
+      "Costa",
+      "Nunes",
+      "Teixeira",
+      "Pereira",
+      "Lopes"
+    ]
   },
   {
     id: "arg",
@@ -25,8 +77,34 @@ export const SCOUTING_REGIONS = [
     flag: "🇦🇷",
     cost: 700000,
     specialty: "Garra y Visión",
-    firstNames: ["Franco", "Claudio", "Valentín", "Thiago", "Mateo", "Enzo", "Julián", "Alejo", "Bautista", "Lautaro", "Facundo", "Benjamín"],
-    lastNames: ["Mastantuono", "Echeverri", "Barco", "Almada", "Paz", "Garnacho", "Redondo", "Véliz", "Romero", "Medina", "Sosa", "Acuña"]
+    firstNames: [
+      "Franco",
+      "Claudio",
+      "Valentín",
+      "Thiago",
+      "Mateo",
+      "Enzo",
+      "Julián",
+      "Alejo",
+      "Bautista",
+      "Lautaro",
+      "Facundo",
+      "Benjamín"
+    ],
+    lastNames: [
+      "Mastantuono",
+      "Echeverri",
+      "Barco",
+      "Almada",
+      "Paz",
+      "Garnacho",
+      "Redondo",
+      "Véliz",
+      "Romero",
+      "Medina",
+      "Sosa",
+      "Acuña"
+    ]
   },
   {
     id: "eng",
@@ -34,8 +112,34 @@ export const SCOUTING_REGIONS = [
     flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
     cost: 650000,
     specialty: "Ritmo y Potencia",
-    firstNames: ["Jude", "Kobbie", "Ethan", "Cole", "Bukayo", "Myles", "Archie", "Jarell", "Adam", "Harvey", "Lewis", "Rico"],
-    lastNames: ["Mainoo", "Nwaneri", "Gray", "Wharton", "Palmer", "Lewis", "Hall", "Elliott", "Quansah", "Gordon", "Bellingham", "Foden"]
+    firstNames: [
+      "Jude",
+      "Kobbie",
+      "Ethan",
+      "Cole",
+      "Bukayo",
+      "Myles",
+      "Archie",
+      "Jarell",
+      "Adam",
+      "Harvey",
+      "Lewis",
+      "Rico"
+    ],
+    lastNames: [
+      "Mainoo",
+      "Nwaneri",
+      "Gray",
+      "Wharton",
+      "Palmer",
+      "Lewis",
+      "Hall",
+      "Elliott",
+      "Quansah",
+      "Gordon",
+      "Bellingham",
+      "Foden"
+    ]
   },
   {
     id: "ita",
@@ -43,8 +147,34 @@ export const SCOUTING_REGIONS = [
     flag: "🇮🇹",
     cost: 600000,
     specialty: "Táctica y Defensa",
-    firstNames: ["Francesco", "Giorgio", "Simone", "Lorenzo", "Mattia", "Niccolò", "Riccardo", "Davide", "Alessandro", "Federico", "Andrea", "Marco"],
-    lastNames: ["Camarda", "Scalvini", "Calafiori", "Ricci", "Baldanzi", "Fagioli", "Casadei", "Bastoni", "Tonali", "Maldini", "Raspadori", "Frattesi"]
+    firstNames: [
+      "Francesco",
+      "Giorgio",
+      "Simone",
+      "Lorenzo",
+      "Mattia",
+      "Niccolò",
+      "Riccardo",
+      "Davide",
+      "Alessandro",
+      "Federico",
+      "Andrea",
+      "Marco"
+    ],
+    lastNames: [
+      "Camarda",
+      "Scalvini",
+      "Calafiori",
+      "Ricci",
+      "Baldanzi",
+      "Fagioli",
+      "Casadei",
+      "Bastoni",
+      "Tonali",
+      "Maldini",
+      "Raspadori",
+      "Frattesi"
+    ]
   },
   {
     id: "ger",
@@ -52,8 +182,34 @@ export const SCOUTING_REGIONS = [
     flag: "🇩🇪",
     cost: 650000,
     specialty: "Físico y Presión",
-    firstNames: ["Florian", "Jamal", "Aleksandar", "Paul", "Tom", "Youssoufa", "Brajan", "Maximilian", "karim", "Lennart", "Noah", "Felix"],
-    lastNames: ["Wirtz", "Pavlovic", "Wanner", "Bischof", "Gruda", "Beier", "Adeyemi", "Stiller", "Moukoko", "Bisseck", "Kimmich", "Havertz"]
+    firstNames: [
+      "Florian",
+      "Jamal",
+      "Aleksandar",
+      "Paul",
+      "Tom",
+      "Youssoufa",
+      "Brajan",
+      "Maximilian",
+      "karim",
+      "Lennart",
+      "Noah",
+      "Felix"
+    ],
+    lastNames: [
+      "Wirtz",
+      "Pavlovic",
+      "Wanner",
+      "Bischof",
+      "Gruda",
+      "Beier",
+      "Adeyemi",
+      "Stiller",
+      "Moukoko",
+      "Bisseck",
+      "Kimmich",
+      "Havertz"
+    ]
   }
 ];
 
@@ -121,11 +277,17 @@ export function signProspectToAcademy(reportId) {
 
   const academy = state.youthAcademy || [];
   if (academy.length >= 8) {
-    return { ok: false, msg: "Tu Academia Sub-18 está llena (máximo 8 canteranos). Promueve o libera alguno primero." };
+    return {
+      ok: false,
+      msg: "Tu Academia Sub-18 está llena (máximo 8 canteranos). Promueve o libera alguno primero."
+    };
   }
 
   if ((state.budget || 0) < prospect.signFee) {
-    return { ok: false, msg: `Necesitas ${(prospect.signFee / 1e6).toFixed(2)} M€ para firmar su beca juvenil.` };
+    return {
+      ok: false,
+      msg: `Necesitas ${(prospect.signFee / 1e6).toFixed(2)} M€ para firmar su beca juvenil.`
+    };
   }
 
   store.update(["budget", "youthReports", "youthAcademy"], draft => {
@@ -156,7 +318,10 @@ export function promoteAcademyPlayerToFirstTeam(academyId) {
 
   const squadCount = Object.values(state.players || {}).filter(p => p.clubId === uid).length;
   if (squadCount >= 28) {
-    return { ok: false, msg: "Tu primer equipo ya tiene 28 jugadores. Vende alguno antes de ascender canteranos." };
+    return {
+      ok: false,
+      msg: "Tu primer equipo ya tiene 28 jugadores. Vende alguno antes de ascender canteranos."
+    };
   }
 
   const newPlayerId = `youth_pro_${Date.now()}_${Math.floor(Math.random() * 999)}`;

@@ -51,3 +51,4 @@ Dado un partido en curso que actualiza liveMatch cada 35 ms
 Cuando transcurren múltiples ticks de simulación en vivo
 
 Entonces el estado en RAM refleja el minuto y marcador actual sin ejecutar operaciones de escritura en IndexedDB hasta el cierre del encuentro
+```

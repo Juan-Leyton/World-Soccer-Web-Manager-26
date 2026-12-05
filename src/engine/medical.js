@@ -69,7 +69,9 @@ export function applyPostMatchMedicalAndCards(liveMatch) {
           const injName = INJURY_TYPES[Math.floor(Math.random() * INJURY_TYPES.length)];
           p.injuredMatches = gamesOut;
           p.starter = false;
-          reports.push(`🏥 ${p.name} sufrió ${injName.toLowerCase()} (${gamesOut} ${gamesOut === 1 ? "jornada" : "jornadas"} de baja).`);
+          reports.push(
+            `🏥 ${p.name} sufrió ${injName.toLowerCase()} (${gamesOut} ${gamesOut === 1 ? "jornada" : "jornadas"} de baja).`
+          );
         }
       }
     });

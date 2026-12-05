@@ -2,15 +2,7 @@
 import { getClubStadium } from "../../engine/stadium.js";
 import { renderClubBadge } from "../badges.js";
 import { renderJerseySvg, renderOvrBadge } from "../components/ui-helpers.js";
-
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "../utils/sanitize.js";
 
 export function renderClubSelection(state, lobbyState) {
   const { setupMode, selectedPreviewLeague, mpDraftSlots, joinRoomCodeInput, fetchedOnlineRoom } = lobbyState;
@@ -59,41 +51,59 @@ export function renderClubSelection(state, lobbyState) {
         </p>
 
         <div style="display: flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <button type="button" class="btn-setup-mode fm-btn ${setupMode === 'solo' ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-mode="solo" style="padding: 9px 16px; font-size: 13px;">
+          <button type="button" class="btn-setup-mode fm-btn ${setupMode === "solo" ? "fm-btn-primary" : "fm-btn-ghost"}" data-mode="solo" style="padding: 9px 16px; font-size: 13px;">
             🏆 Carrera Individual
           </button>
-          <button type="button" class="btn-setup-mode fm-btn ${setupMode === 'mp' ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-mode="mp" style="padding: 9px 16px; font-size: 13px; border-color:rgba(59,130,246,0.5);">
+          <button type="button" class="btn-setup-mode fm-btn ${setupMode === "mp" ? "fm-btn-primary" : "fm-btn-ghost"}" data-mode="mp" style="padding: 9px 16px; font-size: 13px; border-color:rgba(59,130,246,0.5);">
             👥 Crear Sala Amigos (2-6)
           </button>
-          <button type="button" class="btn-setup-mode fm-btn ${setupMode === 'join_online' ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-mode="join_online" style="padding: 9px 16px; font-size: 13px; border-color:rgba(16,185,129,0.5); color:${setupMode === 'join_online' ? '#fff' : '#34d399'};">
+          <button type="button" class="btn-setup-mode fm-btn ${setupMode === "join_online" ? "fm-btn-primary" : "fm-btn-ghost"}" data-mode="join_online" style="padding: 9px 16px; font-size: 13px; border-color:rgba(16,185,129,0.5); color:${setupMode === "join_online" ? "#fff" : "#34d399"};">
             🌐 Unirse a Sala Online
           </button>
         </div>
 
-        ${setupMode === "solo" ? `
+        ${
+          setupMode === "solo"
+            ? `
           <div style="display: flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            ${euroLeagues.map(l => `
-              <button type="button" class="btn-preview-league fm-btn ${activeLeague === l.id ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-lid="${l.id}" style="padding: 8px 15px; font-size: 13px;">
-                ${l.flag} ${l.name}
+            ${euroLeagues
+              .map(
+                l => `
+              <button type="button" class="btn-preview-league fm-btn ${activeLeague === l.id ? "fm-btn-primary" : "fm-btn-ghost"}" data-lid="${escapeHtml(l.id)}" style="padding: 8px 15px; font-size: 13px;">
+                ${escapeHtml(l.flag)} ${escapeHtml(l.name)}
               </button>
-            `).join("")}
+            `
+              )
+              .join("")}
           </div>
-          ${saLeagues.length > 0 ? `
+          ${
+            saLeagues.length > 0
+              ? `
             <div style="font-size:11px; font-weight:800; color:#34d399; letter-spacing:0.06em; margin:8px 0 6px; text-transform:uppercase;">
               Ligas Sudamericanas
             </div>
             <div style="display: flex; justify-content:center; flex-wrap:wrap; gap:8px;">
-              ${saLeagues.map(l => `
-                <button type="button" class="btn-preview-league fm-btn ${activeLeague === l.id ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-lid="${l.id}" style="padding: 8px 15px; font-size: 13px;">
-                  ${l.flag} ${l.name}
+              ${saLeagues
+                .map(
+                  l => `
+                <button type="button" class="btn-preview-league fm-btn ${activeLeague === l.id ? "fm-btn-primary" : "fm-btn-ghost"}" data-lid="${escapeHtml(l.id)}" style="padding: 8px 15px; font-size: 13px;">
+                  ${escapeHtml(l.flag)} ${escapeHtml(l.name)}
                 </button>
-              `).join("")}
+              `
+                )
+                .join("")}
             </div>
-          ` : ""}
-        ` : ""}
+          `
+              : ""
+          }
+        `
+            : ""
+        }
       </div>
 
-      ${setupMode === "join_online" ? `
+      ${
+        setupMode === "join_online"
+          ? `
         <div class="fm-card" style="max-width: 560px; margin:0 auto;">
           <h3 style="margin-bottom: 6px;">🌐 Unirse a una Sala Online por Código</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
@@ -106,69 +116,98 @@ export function renderClubSelection(state, lobbyState) {
             </button>
           </div>
 
-          ${fetchedOnlineRoom ? `
+          ${
+            fetchedOnlineRoom
+              ? `
             <div style="background:rgba(6,9,19,0.8); border:1px solid rgba(16,185,129,0.45); border-radius: 12px; padding:14px;">
               <div style="font-size:12px; color:#34d399; font-weight:800; margin-bottom:10px;">
                 ✓ Sala ${escapeHtml(fetchedOnlineRoom.room_code)} encontrada (Temporada ${escapeHtml(fetchedOnlineRoom.season)} · Jornada ${escapeHtml(fetchedOnlineRoom.round)}) · Selecciona quién eres:
               </div>
               <div style="display:grid; gap:8px;">
-                ${(fetchedOnlineRoom.state_json?.mpManagers || []).map(m => {
-                  const c = fetchedOnlineRoom.state_json?.clubs?.[m.clubId];
-                  return `
+                ${(fetchedOnlineRoom.state_json?.mpManagers || [])
+                  .map(m => {
+                    const c = fetchedOnlineRoom.state_json?.clubs?.[m.clubId];
+                    return `
                     <button type="button" class="btn-join-as-manager fm-btn fm-btn-ghost" data-mgrid="${escapeHtml(m.id)}" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding: 10px 12px; text-align:left; border-color:rgba(59,130,246,0.4);">
                       <span>👤 <b>${escapeHtml(m.name)}</b> · ${escapeHtml(c?.name || m.clubId)}</span>
                       <span style="color:#60a5fa; font-weight:800; font-size:12px;">Entrar →</span>
                     </button>
                   `;
-                }).join("")}
+                  })
+                  .join("")}
               </div>
             </div>
-          ` : ""}
+          `
+              : ""
+          }
         </div>
-      ` : setupMode === "mp" ? `
+      `
+          : setupMode === "mp"
+            ? `
         <div class="fm-card" style="max-width: 740px; margin:0 auto;">
           <div style="display: flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom: 14px;">
             <div>
               <h3 style="margin:0;">👥 Configurar Sala de Amigos (${mpDraftSlots.length}/6 Mánagers)</h3>
               <small style="color:var(--text-muted);">Cada amigo elige su nombre y club. Una vez dentro podrás publicar la sala online para que entren desde sus dispositivos.</small>
             </div>
-            ${mpDraftSlots.length < 6 ? `
+            ${
+              mpDraftSlots.length < 6
+                ? `
               <button type="button" id="btn-mp-add-slot" class="fm-btn fm-btn-ghost" style="font-size: 12px; padding:6px 12px; border-color:rgba(59,130,246,0.5); color:#93c5fd;">
                 + Añadir Amigo
               </button>
-            ` : ""}
+            `
+                : ""
+            }
           </div>
 
           <div style="display:grid; gap:10px; margin-bottom:16px;">
-            ${mpDraftSlots.map((slot, idx) => `
+            ${mpDraftSlots
+              .map(
+                (slot, idx) => `
               <div style="display:grid; grid-template-columns: 1fr 1.5fr auto; gap:10px; align-items:center; background:rgba(6,9,19,0.75); padding: 10px 12px; border-radius:12px; border:1px solid var(--panel-border);">
                 <input class="mp-slot-name" data-idx="${idx}" type="text" value="${escapeHtml(slot.name)}" placeholder="Nombre Mánager ${idx + 1}" style="background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; font-size:13px; font-weight:700;">
                 <select class="mp-slot-club" data-idx="${idx}" style="background:#0f172a; color:#fff; border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; font-size:13px;">
-                  ${allClubsSorted.map(c => `
+                  ${allClubsSorted
+                    .map(
+                      c => `
                     <option value="${escapeHtml(c.id)}" ${slot.clubId === c.id ? "selected" : ""}>
-                      ${c.flag || ""} ${escapeHtml(c.name)} (OVR ${c.ovr} · ${escapeHtml(c.leagueName)})
+                      ${escapeHtml(c.flag || "")} ${escapeHtml(c.name)} (OVR ${c.ovr} · ${escapeHtml(c.leagueName)})
                     </option>
-                  `).join("")}
+                  `
+                    )
+                    .join("")}
                 </select>
-                ${mpDraftSlots.length > 2 ? `
+                ${
+                  mpDraftSlots.length > 2
+                    ? `
                   <button type="button" class="btn-mp-remove-slot fm-btn fm-btn-ghost" data-idx="${idx}" style="padding:7px 10px; color:#fca5a5;">×</button>
-                ` : `<span></span>`}
+                `
+                    : `<span></span>`
+                }
               </div>
-            `).join("")}
+            `
+              )
+              .join("")}
           </div>
 
           <button type="button" id="btn-start-mp-career" class="fm-btn fm-btn-play" style="width:100%;">
             Iniciar Carrera Multijugador (${mpDraftSlots.length} Mánagers)
           </button>
         </div>
-      ` : `
+      `
+            : `
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 14px;">
-          ${clubs.map(c => {
-            const stadium = getClubStadium(c, 1);
-            const tier = c.ovr >= 83 ? { label: "Favorito al Título", color: "#fde047" }
-              : c.ovr >= 79 ? { label: "Aspirante Continental", color: "#38bdf8" }
-              : { label: "Proyecto / Reto", color: "#34d399" };
-            return `
+          ${clubs
+            .map(c => {
+              const stadium = getClubStadium(c, 1);
+              const tier =
+                c.ovr >= 83
+                  ? { label: "Favorito al Título", color: "#fde047" }
+                  : c.ovr >= 79
+                    ? { label: "Aspirante Continental", color: "#38bdf8" }
+                    : { label: "Proyecto / Reto", color: "#34d399" };
+              return `
               <button type="button" class="fm-club-card-pick btn-select-club" data-id="${escapeHtml(c.id)}"
                       style="background: linear-gradient(150deg, ${c.colors[0]}26, rgba(15, 23, 42, 0.94) 65%); border-top: 2px solid ${c.colors[0]};">
                 <div style="display: flex; justify-content:space-between; align-items:center; width:100%;">
@@ -194,9 +233,11 @@ export function renderClubSelection(state, lobbyState) {
                 </div>
               </button>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
-      `}
+      `
+      }
     </div>
   `;
 }

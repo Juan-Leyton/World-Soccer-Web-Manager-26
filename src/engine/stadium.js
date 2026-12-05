@@ -27,7 +27,12 @@ export function getClubStadium(club, staffStadiumLvl = 1) {
   };
 }
 
-export function calculateMatchAttendance(homeClub, boardConfidence = 80, compId = "league_1", staffStadiumLvl = 1) {
+export function calculateMatchAttendance(
+  homeClub,
+  boardConfidence = 80,
+  compId = "league_1",
+  staffStadiumLvl = 1
+) {
   const stadium = getClubStadium(homeClub, staffStadiumLvl);
   const compBoost = compId === "cont_1" ? 0.14 : compId === "cup_1" ? 0.08 : 0;
   const moodFactor = 0.62 + (Math.max(20, Math.min(100, boardConfidence)) / 100) * 0.34 + compBoost;

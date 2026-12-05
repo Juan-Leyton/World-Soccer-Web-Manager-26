@@ -30,8 +30,8 @@ export function showToast(message, type = "info", duration = 3200) {
   const palette = {
     success: { bg: "rgba(6, 78, 59, 0.96)", border: "#10b981", icon: "✅" },
     warning: { bg: "rgba(120, 53, 15, 0.96)", border: "#f59e0b", icon: "⚠️" },
-    error:   { bg: "rgba(127, 29, 29, 0.96)", border: "#ef4444", icon: "❌" },
-    info:    { bg: "rgba(15, 23, 42, 0.96)", border: "#3b82f6", icon: "ℹ️" }
+    error: { bg: "rgba(127, 29, 29, 0.96)", border: "#ef4444", icon: "❌" },
+    info: { bg: "rgba(15, 23, 42, 0.96)", border: "#3b82f6", icon: "ℹ️" }
   };
 
   const theme = palette[type] || palette.info;

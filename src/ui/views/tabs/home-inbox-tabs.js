@@ -40,15 +40,21 @@ export function renderHomeTab(state) {
         <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
           Esperando a que jueguen su turno: <b style="color:#fff;">${pendingMgrs.map(m => `${escapeHtml(m.name)} (${escapeHtml(state.clubs[m.clubId]?.name)})`).join(", ")}</b>
         </p>
-        ${isOnline ? `
+        ${
+          isOnline
+            ? `
           <button id="btn-home-check-sync" class="fm-btn fm-btn-primary">
             🔄 Comprobar si ya jugaron
           </button>
-        ` : pendingMgrs[0] ? `
+        `
+            : pendingMgrs[0]
+              ? `
           <button class="btn-switch-manager fm-btn fm-btn-primary" data-midx="${state.mpManagers.findIndex(x => x.id === pendingMgrs[0].id)}">
             Pasar Turno a ${escapeHtml(pendingMgrs[0].name)}
           </button>
-        ` : ""}
+        `
+              : ""
+        }
       </div>
     `;
   } else if (nextEvent && nextEvent.match) {
@@ -64,9 +70,9 @@ export function renderHomeTab(state) {
     const isPvpDuel = Boolean(homeMgr && awayMgr);
     const attInfo = calculateMatchAttendance(
       home,
-      isUserHome ? (state.boardConfidence || 80) : 82,
+      isUserHome ? state.boardConfidence || 80 : 82,
       nextEvent.compId,
-      isUserHome ? (state.staff?.stadium || 1) : 1
+      isUserHome ? state.staff?.stadium || 1 : 1
     );
 
     matchTitle = escapeHtml(nextEvent.compName);
@@ -112,16 +118,20 @@ export function renderHomeTab(state) {
       <div class="fm-card">
         <h3>${matchTitle}</h3>
         ${matchCard}
-        ${fin ? `
+        ${
+          fin
+            ? `
           <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--panel-border); font-size: 12px;">
             <div style="color: var(--text-muted); margin-bottom: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Balance Última Jornada</div>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(6,9,19,0.65); padding: 9px 11px; border-radius: 10px;">
               <div>Taquilla<br><b style="color: var(--success); font-size: 13px;">+${(fin.ticketRevenue / 1e6).toFixed(2)}M</b></div>
               <div>Salarios<br><b style="color: var(--danger); font-size: 13px;">-${(fin.weeklyWages / 1e6).toFixed(2)}M</b></div>
-              <div>Neto<br><b style="color: ${fin.netBalance >= 0 ? 'var(--success)' : 'var(--danger)'}; font-size: 13px;">${fin.netBalance >= 0 ? '+' : ''}${(fin.netBalance / 1e6).toFixed(2)}M</b></div>
+              <div>Neto<br><b style="color: ${fin.netBalance >= 0 ? "var(--success)" : "var(--danger)"}; font-size: 13px;">${fin.netBalance >= 0 ? "+" : ""}${(fin.netBalance / 1e6).toFixed(2)}M</b></div>
             </div>
           </div>
-        ` : ""}
+        `
+            : ""
+        }
       </div>
 
       <div class="fm-card">
@@ -135,21 +145,25 @@ export function renderHomeTab(state) {
         <div style="display: flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px;">
           <span>Titulares Disponibles:</span>
           <div style="display: flex; align-items:center; gap:8px;">
-            <b style="color: ${startersCount === 11 ? 'var(--success)' : 'var(--danger)'};">${startersCount} / 11 ${startersCount === 11 ? '' : '⚠️'}</b>
+            <b style="color: ${startersCount === 11 ? "var(--success)" : "var(--danger)"};">${startersCount} / 11 ${startersCount === 11 ? "" : "⚠️"}</b>
             ${startersCount !== 11 ? `<button class="btn-auto-best-xi fm-btn fm-btn-primary" style="padding:3px 8px; font-size: 11px;">⚡ Mejor XI</button>` : ""}
           </div>
         </div>
         <div style="display: flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:8px;">
           <span>Enfermería / Sancionados:</span>
-          <b style="color: ${unavailableCount > 0 ? '#f59e0b' : 'var(--text-muted)'};">${unavailableCount} ${unavailableCount === 1 ? 'baja' : 'bajas'}</b>
+          <b style="color: ${unavailableCount > 0 ? "#f59e0b" : "var(--text-muted)"};">${unavailableCount} ${unavailableCount === 1 ? "baja" : "bajas"}</b>
         </div>
         <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--panel-border);">
           <small style="color: var(--text-muted); display: block; margin-bottom: 8px; font-weight: 700; text-transform: uppercase;">Vitrina de Trofeos (${trophies.length})</small>
-          ${trophies.length === 0 ? `<small style="color: #64748b;">Aún no has conquistado títulos oficiales.</small>` : `
+          ${
+            trophies.length === 0
+              ? `<small style="color: #64748b;">Aún no has conquistado títulos oficiales.</small>`
+              : `
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
               ${trophies.map(t => `<span style="background: linear-gradient(135deg, rgba(245,158,11,0.24), rgba(217,119,6,0.12)); border: 1px solid rgba(251,191,36,0.35); color: #fde047; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;">🏆 ${escapeHtml(t.title)} (T${t.season})</span>`).join("")}
             </div>
-          `}
+          `
+          }
         </div>
       </div>
     </div>
@@ -158,39 +172,43 @@ export function renderHomeTab(state) {
       <div class="fm-card">
         <h3>🎯 Objetivos de Directiva (Temporada ${season})</h3>
         <div style="display:grid; gap:10px;">
-          ${objectives.map(obj => {
-            const progText = obj.type === "league_rank"
-              ? `Meta: Top ${obj.target}`
-              : `${Math.min(obj.target, obj.current || 0)} / ${obj.target}`;
-            return `
-              <div style="background:rgba(6,9,19,0.75); border:1px solid ${obj.completed ? 'rgba(16,185,129,0.45)' : 'var(--panel-border)'}; border-radius: 11px; padding:11px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          ${objectives
+            .map(obj => {
+              const progText =
+                obj.type === "league_rank"
+                  ? `Meta: Top ${obj.target}`
+                  : `${Math.min(obj.target, obj.current || 0)} / ${obj.target}`;
+              return `
+              <div style="background:rgba(6,9,19,0.75); border:1px solid ${obj.completed ? "rgba(16,185,129,0.45)" : "var(--panel-border)"}; border-radius: 11px; padding:11px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
                 <div>
-                  <div style="font-size: 13px; font-weight:800; color:${obj.completed ? '#34d399' : '#f8fafc'};">
-                    ${obj.completed ? '✅ ' : ''}${escapeHtml(obj.title)}
+                  <div style="font-size: 13px; font-weight:800; color:${obj.completed ? "#34d399" : "#f8fafc"};">
+                    ${obj.completed ? "✅ " : ""}${escapeHtml(obj.title)}
                   </div>
                   <small style="color:var(--text-muted);">Recompensa: <b style="color:#34d399;">+${(obj.rewardCash / 1e6).toFixed(1)}M€</b> • <b style="color:#60a5fa;">+${obj.rewardXp} XP</b></small>
                 </div>
-                <span style="font-size: 11.5px; font-weight:800; padding:4px 9px; border-radius:7px; background:${obj.completed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(30, 41, 59, 0.9)'}; color:${obj.completed ? '#34d399' : '#cbd5e1'}; white-space:nowrap;">
-                  ${obj.completed ? 'Cumplido' : escapeHtml(progText)}
+                <span style="font-size: 11.5px; font-weight:800; padding:4px 9px; border-radius:7px; background:${obj.completed ? "rgba(16, 185, 129, 0.2)" : "rgba(30, 41, 59, 0.9)"}; color:${obj.completed ? "#34d399" : "#cbd5e1"}; white-space:nowrap;">
+                  ${obj.completed ? "Cumplido" : escapeHtml(progText)}
                 </span>
               </div>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
       </div>
 
       <div class="fm-card">
         <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <h3 style="margin:0;">🎖️ Perks de Mánager (Nivel ${mp.level})</h3>
-          <span style="background:${(mp.skillPoints || 0) > 0 ? 'rgba(250, 204, 21, 0.22)' : 'rgba(30, 41, 59, 0.85)'}; color:${(mp.skillPoints || 0) > 0 ? '#fde047' : 'var(--text-muted)'}; border:1px solid ${(mp.skillPoints || 0) > 0 ? 'rgba(250,204,21,0.5)' : 'var(--panel-border)'}; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">
+          <span style="background:${(mp.skillPoints || 0) > 0 ? "rgba(250, 204, 21, 0.22)" : "rgba(30, 41, 59, 0.85)"}; color:${(mp.skillPoints || 0) > 0 ? "#fde047" : "var(--text-muted)"}; border:1px solid ${(mp.skillPoints || 0) > 0 ? "rgba(250,204,21,0.5)" : "var(--panel-border)"}; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:800;">
             ${mp.skillPoints || 0} Puntos disp.
           </span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:9px;">
-          ${Object.values(MANAGER_PERKS).map(pk => {
-            const cur = mp.perks?.[pk.key] || 0;
-            const canUnlock = (mp.skillPoints || 0) > 0 && cur < pk.maxLevel;
-            return `
+          ${Object.values(MANAGER_PERKS)
+            .map(pk => {
+              const cur = mp.perks?.[pk.key] || 0;
+              const canUnlock = (mp.skillPoints || 0) > 0 && cur < pk.maxLevel;
+              return `
               <div style="background:rgba(6,9,19,0.75); border:1px solid var(--panel-border); border-radius:10px; padding: 10px; display: flex; flex-direction:column; justify-content:space-between; gap:7px;">
                 <div>
                   <div style="display: flex; justify-content:space-between; font-size:12.5px; font-weight:800;">
@@ -199,12 +217,13 @@ export function renderHomeTab(state) {
                   </div>
                   <small style="color:var(--text-muted); font-size: 11px; line-height:1.35; display:block; margin-top:3px;">${escapeHtml(pk.desc)}</small>
                 </div>
-                <button class="btn-unlock-perk fm-btn ${canUnlock ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-perk="${escapeHtml(pk.key)}" ${!canUnlock ? 'disabled' : ''} style="padding:5px 8px; font-size:11px; ${!canUnlock ? 'opacity:0.48; cursor:not-allowed;' : ''}">
-                  ${cur >= pk.maxLevel ? '✓ Al Máximo' : '+ Mejorar (1 pt)'}
+                <button class="btn-unlock-perk fm-btn ${canUnlock ? "fm-btn-primary" : "fm-btn-ghost"}" data-perk="${escapeHtml(pk.key)}" ${!canUnlock ? "disabled" : ""} style="padding:5px 8px; font-size:11px; ${!canUnlock ? "opacity:0.48; cursor:not-allowed;" : ""}">
+                  ${cur >= pk.maxLevel ? "✓ Al Máximo" : "+ Mejorar (1 pt)"}
                 </button>
               </div>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
       </div>
     </div>
@@ -223,24 +242,38 @@ export function renderInboxTab(state) {
       </div>
       ${messages.length === 0 ? `<p style="color: var(--text-muted);">No hay mensajes nuevos. Juega un partido o genera un evento.</p>` : ""}
       <div style="display: grid; gap: 14px;">
-        ${messages.map(m => `
+        ${messages
+          .map(
+            m => `
           <div class="fm-event-item">
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
               <b>${escapeHtml(m.title)}</b>
               <small style="color: var(--text-muted);">${escapeHtml(m.date)}</small>
             </div>
             <p style="margin-bottom: 12px; color: #cbd5e1; line-height: 1.55;">${escapeHtml(m.body)}</p>
-            ${m.choices && m.choices.length > 0 && !m.resolved ? `
+            ${
+              m.choices && m.choices.length > 0 && !m.resolved
+                ? `
               <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                ${m.choices.map((c, idx) => `
-                  <button class="btn-event-choice fm-btn fm-btn-primary" data-evid="${escapeHtml(m.id)}" data-type="${escapeHtml(m.type || 'narrative')}" data-idx="${idx}" style="font-size: 13px;">
+                ${m.choices
+                  .map(
+                    (c, idx) => `
+                  <button class="btn-event-choice fm-btn fm-btn-primary" data-evid="${escapeHtml(m.id)}" data-type="${escapeHtml(m.type || "narrative")}" data-idx="${idx}" style="font-size: 13px;">
                     ${escapeHtml(c.label)}
                   </button>
-                `).join("")}
+                `
+                  )
+                  .join("")}
               </div>
-            ` : m.chosenLabel ? `<small style="color: var(--success); font-weight: 600;">✓ Decisión tomada: ${escapeHtml(m.chosenLabel)}</small>` : ""}
+            `
+                : m.chosenLabel
+                  ? `<small style="color: var(--success); font-weight: 600;">✓ Decisión tomada: ${escapeHtml(m.chosenLabel)}</small>`
+                  : ""
+            }
           </div>
-        `).join("")}
+        `
+          )
+          .join("")}
       </div>
     </div>
   `;
