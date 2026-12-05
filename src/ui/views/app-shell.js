@@ -43,11 +43,15 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
       <aside class="fm-sidebar">
         <div>
           <div class="fm-sidebar-club" style="--club-accent: ${escapeHtml(userClub.colors[0])}; background: linear-gradient(165deg, ${escapeHtml(userClub.colors[0])}38, rgba(9,13,22,0.96) 65%);">
-            ${isMp && activeMgr ? `
+            ${
+              isMp && activeMgr
+                ? `
               <div style="background:rgba(59,130,246,0.22); border:1px solid rgba(59,130,246,0.45); color:#93c5fd; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:99px; margin-bottom:8px;">
                 ${isOnline ? "🌐" : "🎮"} ${escapeHtml(activeMgr.name.toUpperCase())}
               </div>
-            ` : ""}
+            `
+                : ""
+            }
             <div style="margin: 0 auto 8px; display: flex; justify-content:center; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65));">
               ${renderClubBadge(userClub, 56)}
             </div>
@@ -59,9 +63,13 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
             ${renderMiniBar(boardConf, confColor)}
           </div>
 
-          ${isMp ? `
+          ${
+            isMp
+              ? `
             <div style="background:rgba(6,9,19,0.75); border:1px solid var(--panel-border); border-radius:12px; padding:8px; margin-bottom:10px;">
-              ${isOnline ? `
+              ${
+                isOnline
+                  ? `
                 <div style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); border-radius:8px; padding:6px 8px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center;">
                   <div>
                     <div style="font-size:9.5px; color:#6ee7b7; font-weight:800; text-transform:uppercase;">Sala Online Activa</div>
@@ -72,23 +80,26 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
                     <button id="btn-manual-sync-online" class="fm-btn fm-btn-ghost" title="Sincronizar ahora" style="padding:4px 7px; font-size:11px;">🔄</button>
                   </div>
                 </div>
-              ` : `
+              `
+                  : `
                 <button id="btn-publish-online-room" class="fm-btn fm-btn-ghost" style="width:100%; padding:6px 8px; font-size:11px; margin-bottom:7px; border-color:rgba(16,185,129,0.5); color:#34d399; font-weight:800;">
                   🌐 Publicar Sala Online
                 </button>
-              `}
+              `
+              }
 
               <div style="font-size:10px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; padding:0 4px;">
                 Mánagers (${state.mpManagers.length})
               </div>
               <div style="display:grid; gap:4px; margin-bottom:${isOnline ? "2px" : "7px"};">
-                ${state.mpManagers.map((m, i) => {
-                  const mClub = state.clubs[m.clubId];
-                  const mLg = getClubLeagueObj(state.competitions, m.clubId);
-                  const doneRound = Boolean(mLg?.playedThisRound?.[m.clubId]);
-                  const isCurrent = i === activeMgrIdx;
-                  const shortClub = escapeHtml(mClub?.name?.split(" ")[0] || "");
-                  return `
+                ${state.mpManagers
+                  .map((m, i) => {
+                    const mClub = state.clubs[m.clubId];
+                    const mLg = getClubLeagueObj(state.competitions, m.clubId);
+                    const doneRound = Boolean(mLg?.playedThisRound?.[m.clubId]);
+                    const isCurrent = i === activeMgrIdx;
+                    const shortClub = escapeHtml(mClub?.name?.split(" ")[0] || "");
+                    return `
                     <button class="btn-switch-manager" data-midx="${i}" ${isOnline ? "disabled" : ""} style="display:flex; justify-content:space-between; align-items:center; background:${isCurrent ? "rgba(59,130,246,0.22)" : "rgba(15,23,42,0.85)"}; border:1px solid ${isCurrent ? "#3b82f6" : "rgba(255,255,255,0.07)"}; color:#fff; padding:5px 8px; border-radius:8px; font-size:11.5px; cursor:${isOnline ? "default" : "pointer"}; text-align:left;">
                       <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                         <b>${escapeHtml(m.name)}</b> <small style="color:var(--text-muted);">(${shortClub})</small>
@@ -96,15 +107,22 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
                       <span style="font-weight:800; color:${doneRound ? "#34d399" : "#fbbf24"};">${doneRound ? "✓" : "⏳"}</span>
                     </button>
                   `;
-                }).join("")}
+                  })
+                  .join("")}
               </div>
-              ${!isOnline ? `
+              ${
+                !isOnline
+                  ? `
                 <button id="btn-next-manager-turn" class="fm-btn fm-btn-primary" style="width:100%; padding:6px 8px; font-size:11px;">
                   🔄 Pasar Turno → ${escapeHtml(nextMgr?.name || "")}
                 </button>
-              ` : ""}
+              `
+                  : ""
+              }
             </div>
-          ` : ""}
+          `
+              : ""
+          }
 
           <nav class="fm-sidebar-nav">
             ${renderTabBtn("home", "🏟️ Centro del Club", activeTab, userClub.colors[0], mp.skillPoints || 0)}
@@ -118,14 +136,18 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
         </div>
 
         <div style="display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--panel-border);">
-          ${nextEvent && !nextEvent.waitingForOthers ? `
+          ${
+            nextEvent && !nextEvent.waitingForOthers
+              ? `
             <button id="btn-sidebar-play" class="fm-btn fm-btn-play" style="padding: 10px 12px; font-size: 12.5px;">
               ⚽ Jugar en Vivo
             </button>
             <button id="btn-sidebar-quicksim" class="fm-btn fm-btn-ghost" style="padding: 8px 10px; font-size: 11.5px; border-color: rgba(56,189,248,0.4); color: #7dd3fc;">
               ⚡ Simular Partido
             </button>
-          ` : ""}
+          `
+              : ""
+          }
           <button id="btn-reset" class="fm-btn fm-btn-ghost" style="width: 100%; font-size: 11.5px; padding: 7px 10px;">
             Nueva Partida
           </button>
@@ -135,7 +157,9 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
       <main class="fm-workspace">
         <header class="fm-topbar">
           <div class="fm-kpi-group">
-            ${isMp && activeMgr ? `
+            ${
+              isMp && activeMgr
+                ? `
               <div class="fm-kpi-pill" style="border-color:rgba(59,130,246,0.45);">
                 <span>${isOnline ? "🌐" : "🎮"}</span>
                 <div>
@@ -143,7 +167,9 @@ export function renderAppShell(state, { selectedStandingsView, inspectedPlayerId
                   <b style="color: #93c5fd;">${escapeHtml(activeMgr.name)}</b>
                 </div>
               </div>
-            ` : ""}
+            `
+                : ""
+            }
             <div class="fm-kpi-pill">
               <span>💰</span>
               <div>

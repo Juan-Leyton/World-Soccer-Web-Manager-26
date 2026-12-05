@@ -100,7 +100,7 @@ function render() {
   if (state.liveMatch) {
     const m = state.liveMatch;
     const isUserHome = m.homeId === state.userClubId;
-    const activeTactic = isUserHome ? (m.homeTactic || "Equilibrado") : (m.awayTactic || "Equilibrado");
+    const activeTactic = isUserHome ? m.homeTactic || "Equilibrado" : m.awayTactic || "Equilibrado";
     const layoutKey = `${m.homeId}_${m.awayId}_${m.paused}_${m.finished}_${activeTactic}_${m.subsUsed || 0}_${Boolean(m.shootout)}`;
 
     if (layoutKey !== lastLiveLayoutKey || !document.getElementById("pitch-canvas")) {
@@ -145,7 +145,11 @@ function handleSeasonEndHooks(seasonNum) {
   ensureCareerHooksState();
   syncCurrentManagerSnapshot();
   syncOnlineIfActive();
-  showToast(`🏆 ¡Temporada ${seasonNum} Finalizada! Revisa Despacho y Prensa (Gala y Regens) y Salón de la Fama.`, "success", 5800);
+  showToast(
+    `🏆 ¡Temporada ${seasonNum} Finalizada! Revisa Despacho y Prensa (Gala y Regens) y Salón de la Fama.`,
+    "success",
+    5800
+  );
 }
 
 function runQuickSimulationFlow() {
@@ -154,7 +158,10 @@ function runQuickSimulationFlow() {
   const res = simulateQuickMatch();
   if (!res.ok) {
     showToast(res.msg, "warning");
-    if (res.needsLineup) store.update(["activeTab"], draft => { draft.activeTab = "squad"; });
+    if (res.needsLineup)
+      store.update(["activeTab"], draft => {
+        draft.activeTab = "squad";
+      });
     return;
   }
   const stAfter = store.get();
@@ -165,8 +172,8 @@ function runQuickSimulationFlow() {
   syncOnlineIfActive();
 
   const scoreMatch = res.msg.match(/(\d+)\s*-\s*(\d+)/);
-  const gh = scoreMatch ? Number(scoreMatch[1]) : (won ? 2 : 1);
-  const ga = scoreMatch ? Number(scoreMatch[2]) : (won ? 1 : 2);
+  const gh = scoreMatch ? Number(scoreMatch[1]) : won ? 2 : 1;
+  const ga = scoreMatch ? Number(scoreMatch[2]) : won ? 1 : 2;
   const homeClub = nextEv?.match ? stAfter.clubs[nextEv.match[0]] : stAfter.clubs[stAfter.userClubId];
   const awayClub = nextEv?.match ? stAfter.clubs[nextEv.match[1]] : { name: "Rival", ovr: 76 };
 
@@ -201,7 +208,10 @@ function bindEvents(state) {
 
   document.getElementById("btn-manual-sync-online")?.addEventListener("click", async () => {
     const updated = await pullOnlineWorldState();
-    showToast(updated ? "✅ Sala sincronizada con los últimos movimientos." : "✔️ Tu sala ya está al día.", "info");
+    showToast(
+      updated ? "✅ Sala sincronizada con los últimos movimientos." : "✔️ Tu sala ya está al día.",
+      "info"
+    );
   });
 
   document.getElementById("btn-home-check-sync")?.addEventListener("click", async () => {
@@ -211,7 +221,9 @@ function bindEvents(state) {
 
   document.querySelectorAll(".nav-tab").forEach(btn => {
     btn.addEventListener("click", () => {
-      store.update(["activeTab"], draft => { draft.activeTab = btn.dataset.tab; });
+      store.update(["activeTab"], draft => {
+        draft.activeTab = btn.dataset.tab;
+      });
     });
   });
 
@@ -237,12 +249,19 @@ function bindEvents(state) {
       const userSquad = Object.values(state.players || {}).filter(p => p.clubId === state.userClubId);
       const validStarters = userSquad.filter(p => p.starter && !isPlayerUnavailable(p)).length;
       if (validStarters !== 11) {
-        showToast(`Necesitas 11 titulares disponibles (tienes ${validStarters}). Usa "Mejor XI" o ajusta tu plantilla.`, "warning");
-        store.update(["activeTab"], draft => { draft.activeTab = "squad"; });
+        showToast(
+          `Necesitas 11 titulares disponibles (tienes ${validStarters}). Usa "Mejor XI" o ajusta tu plantilla.`,
+          "warning"
+        );
+        store.update(["activeTab"], draft => {
+          draft.activeTab = "squad";
+        });
         return;
       }
       const isKnockout = nextEvent.compId === "cup_1" || nextEvent.compId === "cont_1";
-      store.update(["activeCompId"], draft => { draft.activeCompId = nextEvent.compId; });
+      store.update(["activeCompId"], draft => {
+        draft.activeCompId = nextEvent.compId;
+      });
       startLiveMatch(nextEvent.match[0], nextEvent.match[1], null, isKnockout);
     }
   };
@@ -372,39 +391,52 @@ function bindEvents(state) {
 
   document.querySelectorAll(".btn-filter-pos").forEach(btn => {
     btn.addEventListener("click", () => {
-      store.update(["marketPosFilter"], draft => { draft.marketPosFilter = btn.dataset.pos; });
+      store.update(["marketPosFilter"], draft => {
+        draft.marketPosFilter = btn.dataset.pos;
+      });
     });
   });
 
   document.querySelectorAll(".btn-filter-league").forEach(btn => {
     btn.addEventListener("click", () => {
-      store.update(["marketLeagueFilter"], draft => { draft.marketLeagueFilter = btn.dataset.league; });
+      store.update(["marketLeagueFilter"], draft => {
+        draft.marketLeagueFilter = btn.dataset.league;
+      });
     });
   });
 
   document.getElementById("market-search-input")?.addEventListener("input", e => {
     const val = e.target.value;
-    store.update(["marketSearchQuery"], draft => { draft.marketSearchQuery = val; });
+    store.update(["marketSearchQuery"], draft => {
+      draft.marketSearchQuery = val;
+    });
   });
 
   document.getElementById("market-age-select")?.addEventListener("change", e => {
     const val = e.target.value;
-    store.update(["marketAgeFilter"], draft => { draft.marketAgeFilter = val; });
+    store.update(["marketAgeFilter"], draft => {
+      draft.marketAgeFilter = val;
+    });
   });
 
   document.getElementById("market-ovr-select")?.addEventListener("change", e => {
     const val = Number(e.target.value);
-    store.update(["marketMinOvr"], draft => { draft.marketMinOvr = val; });
+    store.update(["marketMinOvr"], draft => {
+      draft.marketMinOvr = val;
+    });
   });
 
   document.getElementById("btn-clear-market-filters")?.addEventListener("click", () => {
-    store.update(["marketPosFilter", "marketLeagueFilter", "marketAgeFilter", "marketMinOvr", "marketSearchQuery"], draft => {
-      draft.marketPosFilter = "ALL";
-      draft.marketLeagueFilter = "ALL";
-      draft.marketAgeFilter = "ALL";
-      draft.marketMinOvr = 0;
-      draft.marketSearchQuery = "";
-    });
+    store.update(
+      ["marketPosFilter", "marketLeagueFilter", "marketAgeFilter", "marketMinOvr", "marketSearchQuery"],
+      draft => {
+        draft.marketPosFilter = "ALL";
+        draft.marketLeagueFilter = "ALL";
+        draft.marketAgeFilter = "ALL";
+        draft.marketMinOvr = 0;
+        draft.marketSearchQuery = "";
+      }
+    );
   });
 
   document.querySelectorAll(".btn-select-standings").forEach(btn => {

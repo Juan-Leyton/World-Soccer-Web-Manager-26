@@ -6,7 +6,7 @@ export default [
     ignores: ["dist/**", "node_modules/**", "coverage/**"]
   },
   {
-    files: ["src/**/*.js", "tests/**/*.js", "sw.js"],
+    files: ["src/**/*.js", "tests/**/*.js", "public/sw.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

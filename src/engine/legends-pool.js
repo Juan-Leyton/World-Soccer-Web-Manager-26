@@ -8,9 +8,7 @@ import { calculateMarketValue } from "./transfers.js";
 import { getRealisticWeeklyWage } from "./economy-market.js";
 
 export function getLockedWorldIcons(state) {
-  return Object.values(state.players || {}).filter(
-    p => p.isWorldIcon && p.clubId === "legend_vault"
-  );
+  return Object.values(state.players || {}).filter(p => p.isWorldIcon && p.clubId === "legend_vault");
 }
 
 /**
@@ -22,11 +20,7 @@ export function grantTitleLegendReward(trophyTitle) {
   if (locked.length === 0) return null;
 
   // Evitar duplicar oferta si ya hay una subasta/recompensa pendiente por esa leyenda
-  const pendingIds = new Set(
-    (state.inbox || [])
-      .filter(m => !m.resolved && m.legendId)
-      .map(m => m.legendId)
-  );
+  const pendingIds = new Set((state.inbox || []).filter(m => !m.resolved && m.legendId).map(m => m.legendId));
   const candidates = locked.filter(ic => !pendingIds.has(ic.id));
   if (candidates.length === 0) return null;
 
@@ -69,11 +63,7 @@ export function maybeTriggerSecretLegendAuction() {
   if (!hasFinancialMuscle && !hasPrestige) return false;
   if (Math.random() > 0.14) return false;
 
-  const pendingIds = new Set(
-    (state.inbox || [])
-      .filter(m => !m.resolved && m.legendId)
-      .map(m => m.legendId)
-  );
+  const pendingIds = new Set((state.inbox || []).filter(m => !m.resolved && m.legendId).map(m => m.legendId));
   const candidates = locked.filter(ic => !pendingIds.has(ic.id));
   if (candidates.length === 0) return false;
 
@@ -127,7 +117,9 @@ export function resolveLegendUnlockChoice(eventId, choiceIdx) {
     const price = ev.price || 0;
     if ((state.budget || 0) < price) {
       if (typeof alert === "function") {
-        alert(`Presupuesto insuficiente: necesitas ${(price / 1e6).toFixed(1)} M€ para adjudicarte a ${legend.name}.`);
+        alert(
+          `Presupuesto insuficiente: necesitas ${(price / 1e6).toFixed(1)} M€ para adjudicarte a ${legend.name}.`
+        );
       }
       return { ok: false, msg: `Necesitas ${(price / 1e6).toFixed(1)} M€.` };
     }
@@ -135,7 +127,9 @@ export function resolveLegendUnlockChoice(eventId, choiceIdx) {
     const squadSize = Object.values(state.players || {}).filter(p => p.clubId === state.userClubId).length;
     if (squadSize >= 28) {
       if (typeof alert === "function") {
-        alert("Plantilla completa (28 jugadores). Vende o libera a un jugador antes de incorporar a la leyenda.");
+        alert(
+          "Plantilla completa (28 jugadores). Vende o libera a un jugador antes de incorporar a la leyenda."
+        );
       }
       return { ok: false, msg: "Plantilla completa (máximo 28 jugadores)." };
     }
@@ -152,9 +146,10 @@ export function resolveLegendUnlockChoice(eventId, choiceIdx) {
       const item = draft.inbox.find(m => m.id === eventId);
       if (item) {
         item.resolved = true;
-        item.chosenLabel = price > 0
-          ? `👑 Fichado en Subasta (-${(price / 1e6).toFixed(1)} M€)`
-          : `👑 Incorporado como Recompensa de Campeón`;
+        item.chosenLabel =
+          price > 0
+            ? `👑 Fichado en Subasta (-${(price / 1e6).toFixed(1)} M€)`
+            : `👑 Incorporado como Recompensa de Campeón`;
       }
     });
 
@@ -169,9 +164,8 @@ export function resolveLegendUnlockChoice(eventId, choiceIdx) {
     const item = draft.inbox.find(m => m.id === eventId);
     if (item) {
       item.resolved = true;
-      item.chosenLabel = ev.cashAlt > 0
-        ? `💰 Bono cobrado (+${(ev.cashAlt / 1e6).toFixed(0)} M€)`
-        : "Subasta declinada";
+      item.chosenLabel =
+        ev.cashAlt > 0 ? `💰 Bono cobrado (+${(ev.cashAlt / 1e6).toFixed(0)} M€)` : "Subasta declinada";
     }
   });
 
@@ -190,9 +184,10 @@ export function spawnEliteLegendRegen(preferUserClub = false) {
   const allClubIds = Object.keys(state.clubs || {}).filter(id => !id.startsWith("ext_"));
   if (allClubIds.length === 0) return null;
 
-  const targetClubId = (preferUserClub && state.userClubId)
-    ? state.userClubId
-    : allClubIds[Math.floor(Math.random() * allClubIds.length)];
+  const targetClubId =
+    preferUserClub && state.userClubId
+      ? state.userClubId
+      : allClubIds[Math.floor(Math.random() * allClubIds.length)];
 
   const regenId = `regen_${templateIcon.id}_s${state.season || 1}_${Date.now()}`;
   const lastName = templateIcon.name.split(" ").pop();

@@ -22,6 +22,12 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Ejecutar linter (ESLint)
+        run: npm run lint
+
+      - name: Verificar formato (Prettier)
+        run: npx prettier --check .
+
       - name: Ejecutar pruebas unitarias (Vitest)
         run: npm test
 

@@ -73,8 +73,8 @@ export function evaluateClubLineupStrength(state, clubId) {
     count++;
   });
 
-  const atkOvr = count > 0 ? totalAtk / count : (club?.ovr || 75);
-  const defOvr = count > 0 ? totalDef / count : (club?.ovr || 75);
+  const atkOvr = count > 0 ? totalAtk / count : club?.ovr || 75;
+  const defOvr = count > 0 ? totalDef / count : club?.ovr || 75;
   return {
     atkOvr,
     defOvr,
@@ -113,11 +113,17 @@ export function computeQuickMatchOutcome(state, nextEvent, rng = Math.random) {
   const homeStrength = evaluateClubLineupStrength(state, homeId);
   const awayStrength = evaluateClubLineupStrength(state, awayId);
 
-  const homeAtkEdge = (homeStrength.atkOvr + 2.2) - awayStrength.defOvr;
+  const homeAtkEdge = homeStrength.atkOvr + 2.2 - awayStrength.defOvr;
   const awayAtkEdge = awayStrength.atkOvr - (homeStrength.defOvr + 1.8);
 
-  const homeLambda = Math.max(0.35, 1.38 + homeAtkEdge * 0.065 + (isUserHome ? mentalityBoost : -mentalityBoost * 0.5));
-  const awayLambda = Math.max(0.35, 1.15 + awayAtkEdge * 0.055 + (!isUserHome ? mentalityBoost : -mentalityBoost * 0.5));
+  const homeLambda = Math.max(
+    0.35,
+    1.38 + homeAtkEdge * 0.065 + (isUserHome ? mentalityBoost : -mentalityBoost * 0.5)
+  );
+  const awayLambda = Math.max(
+    0.35,
+    1.15 + awayAtkEdge * 0.055 + (!isUserHome ? mentalityBoost : -mentalityBoost * 0.5)
+  );
 
   let gh = samplePoissonGoals(homeLambda, rng);
   let ga = samplePoissonGoals(awayLambda, rng);

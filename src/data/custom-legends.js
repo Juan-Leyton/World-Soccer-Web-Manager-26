@@ -80,35 +80,235 @@ export const CUSTOM_FRIENDS_ROSTER = [
 
 export const WORLD_COUNTRY_LEGENDS = [
   // Colombia
-  { id: "icon_col_valderrama", name: "Carlos Valderrama", age: 27, pos: "MED", ovr: 90, nationality: "Colombia", natCode: "COL", flag: "🇨🇴", customBoosts: { RIT: 2, TIR: 5, PAS: 9, DEF: 2 } },
-  { id: "icon_col_falcao", name: "Radamel Falcao", age: 26, pos: "DEL", ovr: 90, nationality: "Colombia", natCode: "COL", flag: "🇨🇴", customBoosts: { RIT: 5, TIR: 9, PAS: 4, DEF: 1 } },
+  {
+    id: "icon_col_valderrama",
+    name: "Carlos Valderrama",
+    age: 27,
+    pos: "MED",
+    ovr: 90,
+    nationality: "Colombia",
+    natCode: "COL",
+    flag: "🇨🇴",
+    customBoosts: { RIT: 2, TIR: 5, PAS: 9, DEF: 2 }
+  },
+  {
+    id: "icon_col_falcao",
+    name: "Radamel Falcao",
+    age: 26,
+    pos: "DEL",
+    ovr: 90,
+    nationality: "Colombia",
+    natCode: "COL",
+    flag: "🇨🇴",
+    customBoosts: { RIT: 5, TIR: 9, PAS: 4, DEF: 1 }
+  },
   // Argentina
-  { id: "icon_arg_maradona", name: "Diego Maradona", age: 26, pos: "MED", ovr: 94, nationality: "Argentina", natCode: "ARG", flag: "🇦🇷", customBoosts: { RIT: 8, TIR: 9, PAS: 9, DEF: 2 } },
-  { id: "icon_arg_batistuta", name: "Gabriel Batistuta", age: 27, pos: "DEL", ovr: 91, nationality: "Argentina", natCode: "ARG", flag: "🇦🇷", customBoosts: { RIT: 6, TIR: 9, PAS: 4, DEF: 1 } },
+  {
+    id: "icon_arg_maradona",
+    name: "Diego Maradona",
+    age: 26,
+    pos: "MED",
+    ovr: 94,
+    nationality: "Argentina",
+    natCode: "ARG",
+    flag: "🇦🇷",
+    customBoosts: { RIT: 8, TIR: 9, PAS: 9, DEF: 2 }
+  },
+  {
+    id: "icon_arg_batistuta",
+    name: "Gabriel Batistuta",
+    age: 27,
+    pos: "DEL",
+    ovr: 91,
+    nationality: "Argentina",
+    natCode: "ARG",
+    flag: "🇦🇷",
+    customBoosts: { RIT: 6, TIR: 9, PAS: 4, DEF: 1 }
+  },
   // Brasil
-  { id: "icon_bra_pele", name: "Edson Arantes Pelé", age: 25, pos: "DEL", ovr: 95, nationality: "Brasil", natCode: "BRA", flag: "🇧🇷", customBoosts: { RIT: 9, TIR: 9, PAS: 8, DEF: 2 } },
-  { id: "icon_bra_ronaldo", name: "Ronaldo Nazário", age: 24, pos: "DEL", ovr: 93, nationality: "Brasil", natCode: "BRA", flag: "🇧🇷", customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 0 } },
+  {
+    id: "icon_bra_pele",
+    name: "Edson Arantes Pelé",
+    age: 25,
+    pos: "DEL",
+    ovr: 95,
+    nationality: "Brasil",
+    natCode: "BRA",
+    flag: "🇧🇷",
+    customBoosts: { RIT: 9, TIR: 9, PAS: 8, DEF: 2 }
+  },
+  {
+    id: "icon_bra_ronaldo",
+    name: "Ronaldo Nazário",
+    age: 24,
+    pos: "DEL",
+    ovr: 93,
+    nationality: "Brasil",
+    natCode: "BRA",
+    flag: "🇧🇷",
+    customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 0 }
+  },
   // España
-  { id: "icon_esp_iniesta", name: "Andrés Iniesta", age: 27, pos: "MED", ovr: 92, nationality: "España", natCode: "ESP", flag: "🇪🇸", customBoosts: { RIT: 5, TIR: 6, PAS: 9, DEF: 4 } },
-  { id: "icon_esp_casillas", name: "Iker Casillas", age: 26, pos: "POR", ovr: 91, nationality: "España", natCode: "ESP", flag: "🇪🇸", customBoosts: { RIT: 6, TIR: 0, PAS: 5, DEF: 9 } },
+  {
+    id: "icon_esp_iniesta",
+    name: "Andrés Iniesta",
+    age: 27,
+    pos: "MED",
+    ovr: 92,
+    nationality: "España",
+    natCode: "ESP",
+    flag: "🇪🇸",
+    customBoosts: { RIT: 5, TIR: 6, PAS: 9, DEF: 4 }
+  },
+  {
+    id: "icon_esp_casillas",
+    name: "Iker Casillas",
+    age: 26,
+    pos: "POR",
+    ovr: 91,
+    nationality: "España",
+    natCode: "ESP",
+    flag: "🇪🇸",
+    customBoosts: { RIT: 6, TIR: 0, PAS: 5, DEF: 9 }
+  },
   // Francia
-  { id: "icon_fra_zidane", name: "Zinedine Zidane", age: 27, pos: "MED", ovr: 93, nationality: "Francia", natCode: "FRA", flag: "🇫🇷", customBoosts: { RIT: 5, TIR: 8, PAS: 9, DEF: 4 } },
-  { id: "icon_fra_henry", name: "Thierry Henry", age: 26, pos: "DEL", ovr: 92, nationality: "Francia", natCode: "FRA", flag: "🇫🇷", customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 1 } },
+  {
+    id: "icon_fra_zidane",
+    name: "Zinedine Zidane",
+    age: 27,
+    pos: "MED",
+    ovr: 93,
+    nationality: "Francia",
+    natCode: "FRA",
+    flag: "🇫🇷",
+    customBoosts: { RIT: 5, TIR: 8, PAS: 9, DEF: 4 }
+  },
+  {
+    id: "icon_fra_henry",
+    name: "Thierry Henry",
+    age: 26,
+    pos: "DEL",
+    ovr: 92,
+    nationality: "Francia",
+    natCode: "FRA",
+    flag: "🇫🇷",
+    customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 1 }
+  },
   // Portugal
-  { id: "icon_por_eusebio", name: "Eusébio da Silva", age: 25, pos: "DEL", ovr: 92, nationality: "Portugal", natCode: "POR", flag: "🇵🇹", customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 1 } },
-  { id: "icon_por_figo", name: "Luís Figo", age: 27, pos: "MED", ovr: 90, nationality: "Portugal", natCode: "POR", flag: "🇵🇹", customBoosts: { RIT: 7, TIR: 7, PAS: 8, DEF: 3 } },
+  {
+    id: "icon_por_eusebio",
+    name: "Eusébio da Silva",
+    age: 25,
+    pos: "DEL",
+    ovr: 92,
+    nationality: "Portugal",
+    natCode: "POR",
+    flag: "🇵🇹",
+    customBoosts: { RIT: 9, TIR: 9, PAS: 6, DEF: 1 }
+  },
+  {
+    id: "icon_por_figo",
+    name: "Luís Figo",
+    age: 27,
+    pos: "MED",
+    ovr: 90,
+    nationality: "Portugal",
+    natCode: "POR",
+    flag: "🇵🇹",
+    customBoosts: { RIT: 7, TIR: 7, PAS: 8, DEF: 3 }
+  },
   // Países Bajos
-  { id: "icon_ned_cruyff", name: "Johan Cruyff", age: 26, pos: "DEL", ovr: 94, nationality: "Países Bajos", natCode: "NED", flag: "🇳🇱", customBoosts: { RIT: 8, TIR: 8, PAS: 9, DEF: 3 } },
-  { id: "icon_ned_vanbasten", name: "Marco van Basten", age: 26, pos: "DEL", ovr: 92, nationality: "Países Bajos", natCode: "NED", flag: "🇳🇱", customBoosts: { RIT: 7, TIR: 9, PAS: 6, DEF: 1 } },
+  {
+    id: "icon_ned_cruyff",
+    name: "Johan Cruyff",
+    age: 26,
+    pos: "DEL",
+    ovr: 94,
+    nationality: "Países Bajos",
+    natCode: "NED",
+    flag: "🇳🇱",
+    customBoosts: { RIT: 8, TIR: 8, PAS: 9, DEF: 3 }
+  },
+  {
+    id: "icon_ned_vanbasten",
+    name: "Marco van Basten",
+    age: 26,
+    pos: "DEL",
+    ovr: 92,
+    nationality: "Países Bajos",
+    natCode: "NED",
+    flag: "🇳🇱",
+    customBoosts: { RIT: 7, TIR: 9, PAS: 6, DEF: 1 }
+  },
   // Inglaterra
-  { id: "icon_eng_charlton", name: "Bobby Charlton", age: 27, pos: "MED", ovr: 91, nationality: "Inglaterra", natCode: "ENG", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", customBoosts: { RIT: 6, TIR: 9, PAS: 8, DEF: 4 } },
-  { id: "icon_eng_rooney", name: "Wayne Rooney", age: 25, pos: "DEL", ovr: 90, nationality: "Inglaterra", natCode: "ENG", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", customBoosts: { RIT: 7, TIR: 8, PAS: 7, DEF: 4 } },
+  {
+    id: "icon_eng_charlton",
+    name: "Bobby Charlton",
+    age: 27,
+    pos: "MED",
+    ovr: 91,
+    nationality: "Inglaterra",
+    natCode: "ENG",
+    flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    customBoosts: { RIT: 6, TIR: 9, PAS: 8, DEF: 4 }
+  },
+  {
+    id: "icon_eng_rooney",
+    name: "Wayne Rooney",
+    age: 25,
+    pos: "DEL",
+    ovr: 90,
+    nationality: "Inglaterra",
+    natCode: "ENG",
+    flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    customBoosts: { RIT: 7, TIR: 8, PAS: 7, DEF: 4 }
+  },
   // Italia
-  { id: "icon_ita_maldini", name: "Paolo Maldini", age: 27, pos: "DEF", ovr: 93, nationality: "Italia", natCode: "ITA", flag: "🇮🇹", customBoosts: { RIT: 7, TIR: 2, PAS: 6, DEF: 9 } },
-  { id: "icon_ita_buffon", name: "Gianluigi Buffon", age: 28, pos: "POR", ovr: 92, nationality: "Italia", natCode: "ITA", flag: "🇮🇹", customBoosts: { RIT: 4, TIR: 0, PAS: 5, DEF: 9 } },
+  {
+    id: "icon_ita_maldini",
+    name: "Paolo Maldini",
+    age: 27,
+    pos: "DEF",
+    ovr: 93,
+    nationality: "Italia",
+    natCode: "ITA",
+    flag: "🇮🇹",
+    customBoosts: { RIT: 7, TIR: 2, PAS: 6, DEF: 9 }
+  },
+  {
+    id: "icon_ita_buffon",
+    name: "Gianluigi Buffon",
+    age: 28,
+    pos: "POR",
+    ovr: 92,
+    nationality: "Italia",
+    natCode: "ITA",
+    flag: "🇮🇹",
+    customBoosts: { RIT: 4, TIR: 0, PAS: 5, DEF: 9 }
+  },
   // Alemania
-  { id: "icon_ger_beckenbauer", name: "Franz Beckenbauer", age: 27, pos: "DEF", ovr: 93, nationality: "Alemania", natCode: "GER", flag: "🇩🇪", customBoosts: { RIT: 6, TIR: 5, PAS: 8, DEF: 9 } },
-  { id: "icon_ger_gmuller", name: "Gerd Müller", age: 26, pos: "DEL", ovr: 92, nationality: "Alemania", natCode: "GER", flag: "🇩🇪", customBoosts: { RIT: 7, TIR: 9, PAS: 5, DEF: 1 } }
+  {
+    id: "icon_ger_beckenbauer",
+    name: "Franz Beckenbauer",
+    age: 27,
+    pos: "DEF",
+    ovr: 93,
+    nationality: "Alemania",
+    natCode: "GER",
+    flag: "🇩🇪",
+    customBoosts: { RIT: 6, TIR: 5, PAS: 8, DEF: 9 }
+  },
+  {
+    id: "icon_ger_gmuller",
+    name: "Gerd Müller",
+    age: 26,
+    pos: "DEL",
+    ovr: 92,
+    nationality: "Alemania",
+    natCode: "GER",
+    flag: "🇩🇪",
+    customBoosts: { RIT: 7, TIR: 9, PAS: 5, DEF: 1 }
+  }
 ];
 
 function resolveTargetClubId(clubs, spec) {

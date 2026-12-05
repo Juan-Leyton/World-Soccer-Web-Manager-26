@@ -145,9 +145,27 @@ function selectContinentalTiers(clubsMap, isConmebol, preferredClubId = null) {
     .filter(c => {
       if (c.tier === 2) return false;
       if (isConmebol) {
-        return isSouthAmericanClub(c) || ["penarol_mvd", "nacional_mvd", "colo_colo", "ldu_quito"].includes(c.id);
+        return (
+          isSouthAmericanClub(c) || ["penarol_mvd", "nacional_mvd", "colo_colo", "ldu_quito"].includes(c.id)
+        );
       }
-      return !isSouthAmericanClub(c) && !["penarol_mvd", "nacional_mvd", "colo_colo", "ldu_quito", "inter_miami", "la_galaxy", "club_america", "monterrey_cf", "tigres_uanl", "al_hilal_riy", "al_nassr_riy", "al_ahly_cai"].includes(c.id);
+      return (
+        !isSouthAmericanClub(c) &&
+        ![
+          "penarol_mvd",
+          "nacional_mvd",
+          "colo_colo",
+          "ldu_quito",
+          "inter_miami",
+          "la_galaxy",
+          "club_america",
+          "monterrey_cf",
+          "tigres_uanl",
+          "al_hilal_riy",
+          "al_nassr_riy",
+          "al_ahly_cai"
+        ].includes(c.id)
+      );
     })
     .sort((a, b) => b.ovr - a.ovr);
 
@@ -203,7 +221,12 @@ export function initLeagueCoefficients() {
   };
 }
 
-export function initCompetitions(clubsMap, userClubId = null, existingCoefficients = null, rng = Math.random) {
+export function initCompetitions(
+  clubsMap,
+  userClubId = null,
+  existingCoefficients = null,
+  rng = Math.random
+) {
   const allClubs = Object.values(clubsMap || {});
   const leaguesMap = {};
 
@@ -276,14 +299,30 @@ export function initCompetitions(clubsMap, userClubId = null, existingCoefficien
   const conmebolTiers = selectContinentalTiers(clubsMap, true, userIsSA ? userClubId : null);
 
   const uefaElite = buildGroupAndKnockoutTournament("uefa_elite", "UEFA Champions Élite", uefaTiers.eliteIds);
-  const uefaChallenge = buildGroupAndKnockoutTournament("uefa_challenge", "UEFA Europa Challenge", uefaTiers.challengeIds);
-  const conmebolElite = buildGroupAndKnockoutTournament("conmebol_elite", "CONMEBOL Copa Libertadores", conmebolTiers.eliteIds);
-  const conmebolChallenge = buildGroupAndKnockoutTournament("conmebol_challenge", "CONMEBOL Copa Sudamericana", conmebolTiers.challengeIds);
+  const uefaChallenge = buildGroupAndKnockoutTournament(
+    "uefa_challenge",
+    "UEFA Europa Challenge",
+    uefaTiers.challengeIds
+  );
+  const conmebolElite = buildGroupAndKnockoutTournament(
+    "conmebol_elite",
+    "CONMEBOL Copa Libertadores",
+    conmebolTiers.eliteIds
+  );
+  const conmebolChallenge = buildGroupAndKnockoutTournament(
+    "conmebol_challenge",
+    "CONMEBOL Copa Sudamericana",
+    conmebolTiers.challengeIds
+  );
 
   const cont_1 = userIsSA ? { ...conmebolElite, id: "cont_1" } : { ...uefaElite, id: "cont_1" };
-  const cont_challenge = userIsSA ? { ...conmebolChallenge, id: "cont_challenge" } : { ...uefaChallenge, id: "cont_challenge" };
+  const cont_challenge = userIsSA
+    ? { ...conmebolChallenge, id: "cont_challenge" }
+    : { ...uefaChallenge, id: "cont_challenge" };
   const cont_2 = userIsSA ? { ...uefaElite, id: "cont_2" } : { ...conmebolElite, id: "cont_2" };
-  const cont_2_challenge = userIsSA ? { ...uefaChallenge, id: "cont_2_challenge" } : { ...conmebolChallenge, id: "cont_2_challenge" };
+  const cont_2_challenge = userIsSA
+    ? { ...uefaChallenge, id: "cont_2_challenge" }
+    : { ...conmebolChallenge, id: "cont_2_challenge" };
 
   return {
     league_1,
@@ -420,7 +459,7 @@ export function simulateAiMatchScore(homeClub, awayClub, simContext = null, rng 
     ? evaluateClubLineupStrength(simContext, aId)
     : { atkOvr: awayClub?.ovr || 75, defOvr: awayClub?.ovr || 75 };
 
-  const homeAtkEdge = (homeStrength.atkOvr + 2.1) - awayStrength.defOvr;
+  const homeAtkEdge = homeStrength.atkOvr + 2.1 - awayStrength.defOvr;
   const awayAtkEdge = awayStrength.atkOvr - (homeStrength.defOvr + 1.7);
 
   const homeLambda = Math.max(0.32, 1.36 + homeAtkEdge * 0.062);
@@ -562,7 +601,7 @@ function advanceGroupAndKnockoutStep(tourney, simContext, userMatchOverride = nu
       tourney.groups.forEach(grp => {
         const sorted = Object.entries(grp.standings)
           .map(([cid, st]) => ({ cid, ...st }))
-          .sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+          .sort((a, b) => b.pts - a.pts || b.gf - b.ga - (a.gf - a.ga));
         qualifiers.push(sorted[0]?.cid, sorted[1]?.cid);
       });
 
@@ -609,13 +648,7 @@ function trySimulateClubWorldCupFinalFour(comps, simContext, userClubId, draft, 
 
   const simFinal = simulateAiMatchScore(clubsMap[fin1], clubsMap[fin2], simContext, rng);
   const winnerId =
-    simFinal.gh > simFinal.ga
-      ? fin1
-      : simFinal.ga > simFinal.gh
-      ? fin2
-      : chance(0.5, rng)
-      ? fin1
-      : fin2;
+    simFinal.gh > simFinal.ga ? fin1 : simFinal.ga > simFinal.gh ? fin2 : chance(0.5, rng) ? fin1 : fin2;
 
   comps.clubWorldCup = {
     semis: [
@@ -726,7 +759,10 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
         if (!t || t.championId) return;
         const alreadyPlayed = userLeague.playedThisRound?.[`${cKey}_${userClubId}`];
         if (alreadyPlayed) return;
-        if ((t.phase === "groups" && t.groupRound === contStepIdx) || (t.phase === "knockout" && t.currentStage === contStepIdx - 6)) {
+        if (
+          (t.phase === "groups" && t.groupRound === contStepIdx) ||
+          (t.phase === "knockout" && t.currentStage === contStepIdx - 6)
+        ) {
           advanceGroupAndKnockoutStep(t, simContext, null, rng);
         }
       });
@@ -737,7 +773,11 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
     if (cup1 && !cup1.championId) {
       const cupRounds = getNationalCupScheduleRounds(totalRounds, cup1.stageNames.length);
       const cupStage = cupRounds.indexOf(rIdx);
-      if (cupStage !== -1 && cup1.currentStage === cupStage && !userLeague.playedThisRound?.[`cup_${userClubId}`]) {
+      if (
+        cupStage !== -1 &&
+        cup1.currentStage === cupStage &&
+        !userLeague.playedThisRound?.[`cup_${userClubId}`]
+      ) {
         advanceKnockoutRound(cup1, simContext, null, rng);
       }
     }

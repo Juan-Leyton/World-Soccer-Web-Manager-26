@@ -39,7 +39,7 @@ export function getDynamicValuationBreakdown(player, scoutLevel = 1, state = nul
     mult *= 0.74;
     modifiers.push({ label: "📄 Contrato por expirar", pct: "-26%", tone: "down" });
   } else if (years >= 4 && player.clubId !== "free_agent") {
-    mult *= 1.10;
+    mult *= 1.1;
     modifiers.push({ label: "🔒 Blindado (4+ años)", pct: "+10%", tone: "up" });
   }
 
@@ -58,7 +58,7 @@ export function getDynamicValuationBreakdown(player, scoutLevel = 1, state = nul
     mult *= 0.78;
     modifiers.push({ label: `🚑 Lesionado (${player.injuredMatches}j)`, pct: "-22%", tone: "down" });
   } else if ((player.stamina ?? 95) < 60) {
-    mult *= 0.90;
+    mult *= 0.9;
     modifiers.push({ label: "🔋 Baja forma física", pct: "-10%", tone: "down" });
   }
 
@@ -72,8 +72,12 @@ export function getDynamicValuationBreakdown(player, scoutLevel = 1, state = nul
   // 6. Descuento de Red de Ojeadores
   if (scoutLevel > 1) {
     const disc = (scoutLevel - 1) * 0.06;
-    mult *= (1 - disc);
-    modifiers.push({ label: `🔭 Ojeador Nvl ${scoutLevel}`, pct: `-${Math.round(disc * 100)}%`, tone: "down" });
+    mult *= 1 - disc;
+    modifiers.push({
+      label: `🔭 Ojeador Nvl ${scoutLevel}`,
+      pct: `-${Math.round(disc * 100)}%`,
+      tone: "down"
+    });
   }
 
   const raw = baseValue * mult;
@@ -99,7 +103,10 @@ export function evaluateBuyOffer(state, playerId, forceOverpay = false, rng = Ma
   const scoutLevel = state.staff?.scout || 1;
   if (!player) return { ok: false, msg: "Jugador no encontrado." };
   if (player.clubId === "legend_vault") {
-    return { ok: false, msg: "Las leyendas históricas solo se obtienen mediante títulos, subastas secretas o regens élite." };
+    return {
+      ok: false,
+      msg: "Las leyendas históricas solo se obtienen mediante títulos, subastas secretas o regens élite."
+    };
   }
 
   const basePrice = calculateMarketValue(player, scoutLevel, state);
@@ -195,7 +202,9 @@ export function buildIncomingOfferPayload(state, { rng = Math.random, now = Date
   if (mySquad.length <= 13) return null;
 
   const target = pickRandom(mySquad, rng);
-  const otherClubs = Object.keys(state.clubs || {}).filter(id => id !== state.userClubId && !id.startsWith("ext_"));
+  const otherClubs = Object.keys(state.clubs || {}).filter(
+    id => id !== state.userClubId && !id.startsWith("ext_")
+  );
   if (!target || otherClubs.length === 0) return null;
 
   const buyerId = pickRandom(otherClubs, rng);

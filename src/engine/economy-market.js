@@ -2,10 +2,38 @@ import { store } from "../core/state.js";
 import { calculateMarketValue } from "./transfers.js";
 
 export const SPONSORS_CATALOG = [
-  { id: "sp_local", name: "Banco Regional", weekly: 350000, winBonus: 120000, minOvr: 0, desc: "Ingreso fijo seguro cada jornada." },
-  { id: "sp_aero", name: "SkyFly Airlines", weekly: 650000, winBonus: 250000, minOvr: 76, desc: "Patrocinio continental con buena prima por victoria." },
-  { id: "sp_tech", name: "NovaTech Global", weekly: 1050000, winBonus: 420000, minOvr: 81, desc: "Contrato élite para clubes aspirantes al título." },
-  { id: "sp_titan", name: "Apex Sovereign Energy", weekly: 1550000, winBonus: 650000, minOvr: 85, desc: "Megacontrato exclusivo para potencias mundiales." }
+  {
+    id: "sp_local",
+    name: "Banco Regional",
+    weekly: 350000,
+    winBonus: 120000,
+    minOvr: 0,
+    desc: "Ingreso fijo seguro cada jornada."
+  },
+  {
+    id: "sp_aero",
+    name: "SkyFly Airlines",
+    weekly: 650000,
+    winBonus: 250000,
+    minOvr: 76,
+    desc: "Patrocinio continental con buena prima por victoria."
+  },
+  {
+    id: "sp_tech",
+    name: "NovaTech Global",
+    weekly: 1050000,
+    winBonus: 420000,
+    minOvr: 81,
+    desc: "Contrato élite para clubes aspirantes al título."
+  },
+  {
+    id: "sp_titan",
+    name: "Apex Sovereign Energy",
+    weekly: 1550000,
+    winBonus: 650000,
+    minOvr: 85,
+    desc: "Megacontrato exclusivo para potencias mundiales."
+  }
 ];
 
 // Salario semanal realista según OVR y edad (acorde a escala exponencial de mercado)
@@ -22,8 +50,8 @@ export function getRealisticWeeklyWage(player) {
 // Cláusula de rescisión realista (1.45x a 2.1x valor de mercado según edad y contrato)
 export function getReleaseClause(player) {
   const baseVal = calculateMarketValue(player, 1);
-  const youthMult = player.age <= 22 ? 1.85 : player.age <= 27 ? 1.60 : 1.35;
-  const contractMult = 1 + ((player.contractYears || 2) * 0.08);
+  const youthMult = player.age <= 22 ? 1.85 : player.age <= 27 ? 1.6 : 1.35;
+  const contractMult = 1 + (player.contractYears || 2) * 0.08;
   return Math.round((baseVal * youthMult * contractMult) / 100000) * 100000;
 }
 
@@ -62,14 +90,14 @@ export function getClubFinancialBreakdown(state) {
   const squad = Object.values(state.players || {}).filter(p => p.clubId === club.id);
   const totalWeeklyWages = squad.reduce((sum, p) => sum + getRealisticWeeklyWage(p), 0);
   const staff = state.staff || { fitness: 1, scout: 1, youth: 1, stadium: 1 };
-  const staffUpkeep = ((staff.fitness + staff.scout + staff.youth + staff.stadium) - 4) * 55000;
+  const staffUpkeep = (staff.fitness + staff.scout + staff.youth + staff.stadium - 4) * 55000;
 
   const sponsorId = club.sponsorId || "sp_local";
   const sponsor = SPONSORS_CATALOG.find(s => s.id === sponsorId) || SPONSORS_CATALOG[0];
 
   const stadiumLvl = staff.stadium || 1;
   const estTicketAvg = Math.round((28000 + stadiumLvl * 9500) * (14 + (club.ovr - 70) * 0.9) * 0.45);
-  const projectedWeeklyNet = (sponsor.weekly + estTicketAvg) - (totalWeeklyWages + staffUpkeep);
+  const projectedWeeklyNet = sponsor.weekly + estTicketAvg - (totalWeeklyWages + staffUpkeep);
 
   return {
     squadCount: squad.length,
@@ -93,7 +121,10 @@ export function selectClubSponsor(sponsorId) {
   store.update(["clubs"], draft => {
     draft.clubs[club.id].sponsorId = sp.id;
   });
-  return { ok: true, msg: `🤝 Nuevo patrocinador firmado: ${sp.name} (+${(sp.weekly / 1e6).toFixed(2)} M€/sem).` };
+  return {
+    ok: true,
+    msg: `🤝 Nuevo patrocinador firmado: ${sp.name} (+${(sp.weekly / 1e6).toFixed(2)} M€/sem).`
+  };
 }
 
 // Pagar cláusula de rescisión (fichaje directo sin que el club rival pueda negarse)
@@ -101,7 +132,13 @@ export function payReleaseClause(targetPlayerId) {
   const state = store.get();
   const target = state.players?.[targetPlayerId];
   const userClub = state.clubs?.[state.userClubId];
-  if (!target || !userClub || target.clubId === userClub.id || target.clubId === "free_agent" || target.clubId === "legend_vault") {
+  if (
+    !target ||
+    !userClub ||
+    target.clubId === userClub.id ||
+    target.clubId === "free_agent" ||
+    target.clubId === "legend_vault"
+  ) {
     return { ok: false, msg: "Este jugador no tiene cláusula activa." };
   }
 
@@ -146,15 +183,18 @@ export function proposePlayerSwap(targetPlayerId, offeredPlayerId, cashOffered) 
   const offered = state.players?.[offeredPlayerId];
   const userClub = state.clubs?.[state.userClubId];
 
-  if (!target || !offered || !userClub) return { ok: false, msg: "Selecciona ambos jugadores para el intercambio." };
+  if (!target || !offered || !userClub)
+    return { ok: false, msg: "Selecciona ambos jugadores para el intercambio." };
   if (target.clubId === userClub.id || target.clubId === "free_agent" || target.clubId === "legend_vault") {
     return { ok: false, msg: "El jugador objetivo no pertenece a un club negociable." };
   }
-  if (offered.clubId !== userClub.id) return { ok: false, msg: "El jugador ofrecido debe pertenecer a tu plantilla." };
+  if (offered.clubId !== userClub.id)
+    return { ok: false, msg: "El jugador ofrecido debe pertenecer a tu plantilla." };
   if (offered.isLoaned) return { ok: false, msg: "No puedes incluir un jugador cedido en un trueque." };
 
   const cash = Math.max(0, Number(cashOffered) || 0);
-  if ((state.budget || 0) < cash) return { ok: false, msg: "No tienes suficiente presupuesto para el efectivo incluido." };
+  if ((state.budget || 0) < cash)
+    return { ok: false, msg: "No tienes suficiente presupuesto para el efectivo incluido." };
 
   const scoutLvl = state.staff?.scout || 1;
   const winStatus = getTransferWindowStatus(state);
@@ -166,7 +206,7 @@ export function proposePlayerSwap(targetPlayerId, offeredPlayerId, cashOffered) 
   const samePosCount = sellerSquad.filter(p => p.pos === offered.pos).length;
   const posNeedBonus = samePosCount <= 3 ? 1.12 : 0.95;
 
-  const totalPackageValue = (offeredVal * posNeedBonus) + cash;
+  const totalPackageValue = offeredVal * posNeedBonus + cash;
   const ratio = totalPackageValue / Math.max(1, targetVal);
 
   if (ratio < 0.94) {

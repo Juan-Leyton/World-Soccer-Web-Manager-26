@@ -1,6 +1,6 @@
 const CACHE_VERSION = "v2";
 const CACHE_NAME = `wswm26-${CACHE_VERSION}`;
-const SHELL_ASSETS = ["./", "./index.html", "./manifest.json"];
+const SHELL_ASSETS = ["./", "./index.html"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
@@ -9,9 +9,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -24,9 +22,7 @@ self.addEventListener("fetch", e => {
   if (url.origin !== self.location.origin) return;
 
   const isHtmlNavigation =
-    req.mode === "navigate" ||
-    url.pathname.endsWith("/") ||
-    url.pathname.endsWith("/index.html");
+    req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
 
   if (isHtmlNavigation) {
     e.respondWith(

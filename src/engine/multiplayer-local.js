@@ -70,7 +70,11 @@ export function startMultiplayerCareer(managersList) {
       draft.managerProfile = JSON.parse(JSON.stringify(first.managerProfile));
       draft.careerStats = { ...first.careerStats };
       draft.trophies = [];
-      draft.competitions = initCompetitions(draft.clubs, primaryClubId, mpManagers.map(m => m.clubId));
+      draft.competitions = initCompetitions(
+        draft.clubs,
+        primaryClubId,
+        mpManagers.map(m => m.clubId)
+      );
       draft.activeCompId = "league_1";
       draft.activeTab = "home";
     }
@@ -144,7 +148,9 @@ export function switchActiveManager(targetIndex) {
           }
         )
       );
-      draft.careerStats = { ...(nextMgr.careerStats || { played: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0 }) };
+      draft.careerStats = {
+        ...(nextMgr.careerStats || { played: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0 })
+      };
       draft.trophies = [...(nextMgr.trophies || [])];
       draft.activeTab = "home";
     }

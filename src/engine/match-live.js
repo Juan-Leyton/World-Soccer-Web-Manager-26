@@ -1,23 +1,26 @@
 import { store } from "../core/state.js";
+import { chance, createSeededRng, pickRandom, randomFloat } from "../core/rng.js";
 import { playGoalSound, playWhistleSound } from "./audio.js";
 import { isPlayerUnavailable } from "./medical.js";
 
+const defaultRng = createSeededRng();
+
 export const FORMATIONS = {
   "4-3-3": [
-    { pos: "POR", x: 0.045, y: 0.50 },
+    { pos: "POR", x: 0.045, y: 0.5 },
     { pos: "DEF", x: 0.22, y: 0.12 },
     { pos: "DEF", x: 0.18, y: 0.37 },
     { pos: "DEF", x: 0.18, y: 0.63 },
     { pos: "DEF", x: 0.22, y: 0.88 },
     { pos: "MED", x: 0.37, y: 0.24 },
-    { pos: "MED", x: 0.34, y: 0.50 },
+    { pos: "MED", x: 0.34, y: 0.5 },
     { pos: "MED", x: 0.37, y: 0.76 },
     { pos: "DEL", x: 0.54, y: 0.14 },
-    { pos: "DEL", x: 0.56, y: 0.50 },
+    { pos: "DEL", x: 0.56, y: 0.5 },
     { pos: "DEL", x: 0.54, y: 0.86 }
   ],
   "4-4-2": [
-    { pos: "POR", x: 0.045, y: 0.50 },
+    { pos: "POR", x: 0.045, y: 0.5 },
     { pos: "DEF", x: 0.22, y: 0.12 },
     { pos: "DEF", x: 0.18, y: 0.37 },
     { pos: "DEF", x: 0.18, y: 0.63 },
@@ -30,20 +33,20 @@ export const FORMATIONS = {
     { pos: "DEL", x: 0.55, y: 0.64 }
   ],
   "3-5-2": [
-    { pos: "POR", x: 0.045, y: 0.50 },
+    { pos: "POR", x: 0.045, y: 0.5 },
     { pos: "DEF", x: 0.18, y: 0.24 },
-    { pos: "DEF", x: 0.17, y: 0.50 },
+    { pos: "DEF", x: 0.17, y: 0.5 },
     { pos: "DEF", x: 0.18, y: 0.76 },
     { pos: "MED", x: 0.36, y: 0.11 },
     { pos: "MED", x: 0.33, y: 0.32 },
-    { pos: "MED", x: 0.35, y: 0.50 },
+    { pos: "MED", x: 0.35, y: 0.5 },
     { pos: "MED", x: 0.33, y: 0.68 },
     { pos: "MED", x: 0.36, y: 0.89 },
     { pos: "DEL", x: 0.55, y: 0.36 },
     { pos: "DEL", x: 0.55, y: 0.64 }
   ],
   "4-2-3-1": [
-    { pos: "POR", x: 0.045, y: 0.50 },
+    { pos: "POR", x: 0.045, y: 0.5 },
     { pos: "DEF", x: 0.22, y: 0.12 },
     { pos: "DEF", x: 0.18, y: 0.37 },
     { pos: "DEF", x: 0.18, y: 0.63 },
@@ -51,9 +54,9 @@ export const FORMATIONS = {
     { pos: "MED", x: 0.31, y: 0.36 },
     { pos: "MED", x: 0.31, y: 0.64 },
     { pos: "MED", x: 0.46, y: 0.16 },
-    { pos: "MED", x: 0.47, y: 0.50 },
+    { pos: "MED", x: 0.47, y: 0.5 },
     { pos: "MED", x: 0.46, y: 0.84 },
-    { pos: "DEL", x: 0.57, y: 0.50 }
+    { pos: "DEL", x: 0.57, y: 0.5 }
   ]
 };
 
@@ -74,7 +77,7 @@ export function assignPlayersToSlots(players, formationKey = "4-3-3") {
   });
 }
 
-function buildTeamAgents(state, clubId, isHome) {
+function buildTeamAgents(state, clubId, isHome, rng = defaultRng) {
   const club = state.clubs[clubId];
   const form = club?.formation || "4-3-3";
   let starters = Object.values(state.players || {}).filter(
@@ -107,7 +110,7 @@ function buildTeamAgents(state, clubId, isHome) {
       homeY,
       x: homeX,
       y: homeY,
-      driftY: (Math.random() - 0.5) * 0.14,
+      driftY: (randomFloat(rng) - 0.5) * 0.14,
       sprintBoost: 0,
       isMoving: false,
       expelled: false,
@@ -117,15 +120,21 @@ function buildTeamAgents(state, clubId, isHome) {
   });
 }
 
-export function startLiveMatch(homeId, awayId, onFinishCallback = null, isKnockout = false) {
+export function startLiveMatch(
+  homeId,
+  awayId,
+  onFinishCallback = null,
+  isKnockout = false,
+  rng = defaultRng
+) {
   if (matchInterval) clearInterval(matchInterval);
 
   const state = store.get();
   const homeClub = state.clubs[homeId];
   const awayClub = state.clubs[awayId];
 
-  const homeAgents = buildTeamAgents(state, homeId, true);
-  const awayAgents = buildTeamAgents(state, awayId, false);
+  const homeAgents = buildTeamAgents(state, homeId, true, rng);
+  const awayAgents = buildTeamAgents(state, awayId, false, rng);
   const kickoffAgent = homeAgents[6] || homeAgents[5] || homeAgents[1];
 
   playWhistleSound();
@@ -182,7 +191,7 @@ export function startLiveMatch(homeId, awayId, onFinishCallback = null, isKnocko
 
   // Mantenemos 35ms (~30 FPS) para fluidez total, pero reducimos las velocidades por frame
   matchInterval = setInterval(() => {
-    stepLiveMatchSimulation(onFinishCallback);
+    stepLiveMatchSimulation(onFinishCallback, rng);
   }, 35);
 }
 
@@ -241,7 +250,7 @@ export function makeLiveSubstitution(outIdx, inPlayerId) {
   return { ok: true, msg: `🔄 ${inPlayer.name} ingresó al terreno de juego.` };
 }
 
-function stepLiveMatchSimulation(onFinishCallback) {
+export function stepLiveMatchSimulation(onFinishCallback, rng = defaultRng) {
   const state = store.get();
   const m = state.liveMatch;
   if (!m || m.paused || m.finished) return;
@@ -257,7 +266,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
     // Variar desmarques cada ~2.2 segundos
     if (lm.tickCount % 64 === 0) {
       [...lm.homeAgents, ...lm.awayAgents].forEach(a => {
-        a.driftY = (Math.random() - 0.5) * 0.22;
+        a.driftY = (randomFloat(rng) - 0.5) * 0.22;
       });
     }
 
@@ -277,7 +286,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
 
     if (lm.minute > 90 && !lm.shootout) {
       if (lm.isKnockout && lm.gh === lm.ga) {
-        resolvePenaltyShootout(lm);
+        resolvePenaltyShootout(lm, rng);
         return;
       }
       lm.finished = true;
@@ -315,7 +324,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
         ball.inFlight = false;
 
         if (ball.isShot) {
-          handleShotArrival(lm, draft, ball);
+          handleShotArrival(lm, draft, ball, rng);
         } else {
           const receiver = allPlayers.find(p => p.agent.agentId === ball.flightReceiverAgentId);
           if (receiver) {
@@ -332,7 +341,10 @@ function stepLiveMatchSimulation(onFinishCallback) {
         ball.x += (dx / dist) * speed;
         ball.y += (dy / dist) * speed;
         if (ball.isHighPass || ball.isShot) {
-          ball.z = Math.max(0, Math.sin((1 - Math.min(1, dist / 0.45)) * Math.PI) * (ball.isHighPass ? 0.85 : 0.35));
+          ball.z = Math.max(
+            0,
+            Math.sin((1 - Math.min(1, dist / 0.45)) * Math.PI) * (ball.isHighPass ? 0.85 : 0.35)
+          );
         } else {
           ball.z = 0;
         }
@@ -372,8 +384,10 @@ function stepLiveMatchSimulation(onFinishCallback) {
         // Portero saca tras pausa breve (12 ticks) para que se vea el saque
         if (carrier.posType === "POR") {
           if (ball.holdTicks >= 12) {
-            const targets = (isHome ? allHome : allAway).filter(m => m.posType === "DEF" || m.posType === "MED");
-            const target = targets[Math.floor(Math.random() * targets.length)];
+            const targets = (isHome ? allHome : allAway).filter(
+              m => m.posType === "DEF" || m.posType === "MED"
+            );
+            const target = pickRandom(targets, rng);
             if (target) {
               executePass(lm, carrier, target, isHome, target.posType === "MED");
             }
@@ -391,7 +405,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
         const dribbleSpeed = (isCounter ? 0.0044 : 0.0033) + (carrier.ovr / 100) * 0.0014;
 
         if (canAdvance) {
-          carrier.x = clamp(carrier.x + attackDir * dribbleSpeed, 0.10, 0.90);
+          carrier.x = clamp(carrier.x + attackDir * dribbleSpeed, 0.1, 0.9);
         }
 
         const inFinalThird = Math.abs(goalX - carrier.x) < 0.35;
@@ -413,9 +427,10 @@ function stepLiveMatchSimulation(onFinishCallback) {
           .sort((a, b) => a.dist - b.dist)[0];
 
         if (nearestDef && nearestDef.dist < 0.032 && ball.cooldown <= 0) {
-          const tackleSuccess = (nearestDef.d.ovr + Math.random() * 25) > (carrier.ovr + Math.random() * 33);
+          const tackleSuccess =
+            nearestDef.d.ovr + randomFloat(rng) * 25 > carrier.ovr + randomFloat(rng) * 33;
           if (tackleSuccess) {
-            if (Math.random() < 0.12) {
+            if (chance(0.12, rng)) {
               if (isHome) lm.stats.awayFouls += 1;
               else lm.stats.homeFouls += 1;
               lm.actionBanner = `⚠️ Falta sobre ${carrier.name}`;
@@ -446,18 +461,18 @@ function stepLiveMatchSimulation(onFinishCallback) {
         const insideBox = distToGoal < 0.24 && Math.abs(carrier.y - 0.5) < 0.25;
         const edgeOfBox = distToGoal < 0.36 && Math.abs(carrier.y - 0.5) < 0.28 && carrier.posType !== "DEF";
 
-        if (insideBox && (ball.holdTicks >= 10 || !canAdvance || Math.random() < 0.12 + tacticShootBonus)) {
-          launchShot(lm, carrier, isHome, goalX);
+        if (insideBox && (ball.holdTicks >= 10 || !canAdvance || chance(0.12 + tacticShootBonus, rng))) {
+          launchShot(lm, carrier, isHome, goalX, rng);
           return;
         }
-        if (edgeOfBox && ball.cooldown <= 0 && Math.random() < 0.055 + tacticShootBonus) {
-          launchShot(lm, carrier, isHome, goalX);
+        if (edgeOfBox && ball.cooldown <= 0 && chance(0.055 + tacticShootBonus, rng)) {
+          launchShot(lm, carrier, isHome, goalX, rng);
           return;
         }
 
         // PASES VERTICALES AL ESPACIO (pausados y legibles)
         const mustPass = ball.holdTicks >= 24 || !canAdvance;
-        if (mustPass || (ball.cooldown <= 0 && ball.holdTicks >= 8 && Math.random() < 0.14)) {
+        if (mustPass || (ball.cooldown <= 0 && ball.holdTicks >= 8 && chance(0.14, rng))) {
           const mates = (isHome ? allHome : allAway).filter(
             m => m.agentId !== carrier.agentId && m.posType !== "POR"
           );
@@ -468,12 +483,19 @@ function stepLiveMatchSimulation(onFinishCallback) {
               const progress = (m.x - carrier.x) * attackDir;
               const widthChange = Math.abs(m.y - carrier.y);
               const dist = Math.hypot(m.x - carrier.x, m.y - carrier.y);
-              const freshnessBonus = recentSet.has(m.agentId) ? -0.45 : 0.30;
-              const verticalBonus = progress > 0.06 ? progress * 2.4 : (progress > -0.05 ? 0.05 : -0.65);
+              const freshnessBonus = recentSet.has(m.agentId) ? -0.45 : 0.3;
+              const verticalBonus = progress > 0.06 ? progress * 2.4 : progress > -0.05 ? 0.05 : -0.65;
               const wideBonus = m.isWide && widthChange > 0.14 ? 0.28 : 0;
               const strikerBonus = m.posType === "DEL" && progress > 0.04 ? 0.32 : 0;
               const cutbackBonus = !canAdvance && Math.abs(m.y - 0.5) < 0.25 ? 0.65 : 0;
-              const score = verticalBonus + wideBonus + strikerBonus + freshnessBonus + cutbackBonus - Math.abs(dist - 0.23) * 0.4 + (Math.random() * 0.28);
+              const score =
+                verticalBonus +
+                wideBonus +
+                strikerBonus +
+                freshnessBonus +
+                cutbackBonus -
+                Math.abs(dist - 0.23) * 0.4 +
+                randomFloat(rng) * 0.28;
               return { m, dist, progress, widthChange, score };
             })
             .filter(c => c.dist > 0.05 && c.dist < 0.58)
@@ -493,7 +515,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
               lm.actionBannerTimer = 50;
             }
           } else {
-            launchShot(lm, carrier, isHome, goalX);
+            launchShot(lm, carrier, isHome, goalX, rng);
           }
         }
       }
@@ -507,7 +529,7 @@ function stepLiveMatchSimulation(onFinishCallback) {
 }
 
 function separateOverlappingPlayers(agents) {
-  const minDist = 0.040;
+  const minDist = 0.04;
   for (let i = 0; i < agents.length; i++) {
     for (let j = i + 1; j < agents.length; j++) {
       const a = agents[i];
@@ -519,9 +541,9 @@ function separateOverlappingPlayers(agents) {
       if (dist < minDist) {
         const angle = dist > 0.0001 ? Math.atan2(dy, dx) : (i + j) * 0.7;
         const push = (minDist - dist) * 0.28;
-        a.x = clamp(a.x - Math.cos(angle) * push, 0.10, 0.90);
+        a.x = clamp(a.x - Math.cos(angle) * push, 0.1, 0.9);
         a.y = clamp(a.y - Math.sin(angle) * push, 0.07, 0.93);
-        b.x = clamp(b.x + Math.cos(angle) * push, 0.10, 0.90);
+        b.x = clamp(b.x + Math.cos(angle) * push, 0.1, 0.9);
         b.y = clamp(b.y + Math.sin(angle) * push, 0.07, 0.93);
       }
     }
@@ -531,7 +553,7 @@ function separateOverlappingPlayers(agents) {
 function executePass(lm, passer, receiver, isHome, isHighPass, isThroughBall = false) {
   const attackDir = isHome ? 1 : -1;
   const leadX = isThroughBall ? 0.075 : 0.04;
-  const targetX = clamp(receiver.x + attackDir * leadX, 0.10, 0.89);
+  const targetX = clamp(receiver.x + attackDir * leadX, 0.1, 0.89);
   const targetY = clamp(receiver.y + (0.5 - receiver.y) * (isThroughBall ? 0.18 : 0.05), 0.08, 0.92);
 
   receiver.runTargetX = targetX;
@@ -600,7 +622,7 @@ function updateTeamMovement(agents, isHome, tactic, ball, isCounter) {
       const counterPush = isCounter ? 0.08 : 0;
       if (a.posType === "DEF" && a.isWide) {
         targetX += attackDir * (0.16 + counterPush);
-        targetY = a.homeY < 0.5 ? 0.10 : 0.90;
+        targetY = a.homeY < 0.5 ? 0.1 : 0.9;
       } else if (a.posType === "DEL") {
         targetX += attackDir * (0.11 + counterPush);
         targetY = clamp(a.homeY + (a.driftY || 0) * 1.4, 0.14, 0.86);
@@ -611,7 +633,7 @@ function updateTeamMovement(agents, isHome, tactic, ball, isCounter) {
 
     targetX = clamp(targetX, 0.11, 0.89);
     targetY = clamp(targetY, 0.08, 0.92);
-    const moveSpeed = a.sprintBoost > 0 ? 0.0054 : 0.0040;
+    const moveSpeed = a.sprintBoost > 0 ? 0.0054 : 0.004;
     moveAgentTowards(a, targetX, targetY, moveSpeed);
   });
 }
@@ -629,11 +651,11 @@ function moveAgentTowards(agent, tx, ty, speed) {
   }
 }
 
-function launchShot(lm, shooter, isHome, goalX) {
+function launchShot(lm, shooter, isHome, goalX, rng = defaultRng) {
   if (isHome) lm.stats.homeShots += 1;
   else lm.stats.awayShots += 1;
 
-  const shotTargetY = 0.5 + (Math.random() - 0.5) * 0.24;
+  const shotTargetY = 0.5 + (randomFloat(rng) - 0.5) * 0.24;
   lm.ball.inFlight = true;
   lm.ball.isShot = true;
   lm.ball.isHighPass = false;
@@ -651,10 +673,11 @@ function launchShot(lm, shooter, isHome, goalX) {
   lm.actionBannerTimer = 52;
 }
 
-function handleShotArrival(lm, draft, ball) {
+function handleShotArrival(lm, draft, ball, rng = defaultRng) {
   const isHome = ball.shooterIsHome;
-  const defendingGK = (isHome ? lm.awayAgents : lm.homeAgents).find(a => a.posType === "POR")
-    || (isHome ? lm.awayAgents[0] : lm.homeAgents[0]);
+  const defendingGK =
+    (isHome ? lm.awayAgents : lm.homeAgents).find(a => a.posType === "POR") ||
+    (isHome ? lm.awayAgents[0] : lm.homeAgents[0]);
   const gkOvr = defendingGK?.ovr || 76;
   const shooterOvr = ball.shooterOvr || 78;
 
@@ -662,14 +685,16 @@ function handleShotArrival(lm, draft, ball) {
   const ovrDiff = clamp(shooterOvr - gkOvr, -10, 12);
   const goalChance = 0.24 + ovrDiff * 0.008;
 
-  if (onTarget && Math.random() < clamp(goalChance, 0.14, 0.36)) {
+  if (onTarget && chance(clamp(goalChance, 0.14, 0.36), rng)) {
     if (isHome) lm.gh += 1;
     else lm.ga += 1;
 
     playGoalSound();
     lm.actionBanner = `⚽ ¡¡¡GOOOOL DE ${ball.shooterName.toUpperCase()}!!!`;
     lm.actionBannerTimer = 100;
-    lm.events.unshift(`⚽ ${lm.minute}' ¡GOOOL de ${ball.shooterName}! (${lm.homeName} ${lm.gh} - ${lm.ga} ${lm.awayName})`);
+    lm.events.unshift(
+      `⚽ ${lm.minute}' ¡GOOOL de ${ball.shooterName}! (${lm.homeName} ${lm.gh} - ${lm.ga} ${lm.awayName})`
+    );
 
     if (draft.players?.[ball.shooterId]) {
       draft.players[ball.shooterId].goals = (draft.players[ball.shooterId].goals || 0) + 1;
@@ -677,8 +702,14 @@ function handleShotArrival(lm, draft, ball) {
 
     const kickoffTeam = isHome ? lm.awayAgents : lm.homeAgents;
     const starter = kickoffTeam[6] || kickoffTeam[5] || kickoffTeam[1];
-    lm.homeAgents.forEach(a => { a.x = a.homeX; a.y = a.homeY; });
-    lm.awayAgents.forEach(a => { a.x = a.homeX; a.y = a.homeY; });
+    lm.homeAgents.forEach(a => {
+      a.x = a.homeX;
+      a.y = a.homeY;
+    });
+    lm.awayAgents.forEach(a => {
+      a.x = a.homeX;
+      a.y = a.homeY;
+    });
     lm.recentPassers = [];
     ball.x = 0.5;
     ball.y = 0.5;
@@ -688,9 +719,13 @@ function handleShotArrival(lm, draft, ball) {
     ball.ownerIsHome = !isHome;
     ball.cooldown = 18;
   } else if (onTarget) {
-    if (Math.random() < 0.22) {
-      const attackers = (isHome ? lm.homeAgents : lm.awayAgents).filter(a => a.posType === "DEL" || a.posType === "MED");
-      const rebounder = attackers.sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y))[0];
+    if (chance(0.22, rng)) {
+      const attackers = (isHome ? lm.homeAgents : lm.awayAgents).filter(
+        a => a.posType === "DEL" || a.posType === "MED"
+      );
+      const rebounder = attackers.sort(
+        (a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y)
+      )[0];
       if (rebounder) {
         lm.actionBanner = `🧤 ¡Rebote suelto para ${rebounder.name}!`;
         lm.actionBannerTimer = 52;
@@ -707,7 +742,9 @@ function handleShotArrival(lm, draft, ball) {
 
     lm.actionBanner = `🧤 ¡PARADÓN DE ${defendingGK?.name || "EL PORTERO"}!`;
     lm.actionBannerTimer = 65;
-    lm.events.unshift(`🧤 ${lm.minute}' ¡Atajada clave de ${defendingGK?.name || "el arquero"} tras remate de ${ball.shooterName}!`);
+    lm.events.unshift(
+      `🧤 ${lm.minute}' ¡Atajada clave de ${defendingGK?.name || "el arquero"} tras remate de ${ball.shooterName}!`
+    );
     ball.ownerAgentId = defendingGK?.agentId || null;
     ball.ownerId = defendingGK?.playerId || null;
     ball.ownerIsHome = !isHome;
@@ -717,7 +754,9 @@ function handleShotArrival(lm, draft, ball) {
     ball.cooldown = 14;
   } else {
     const hitPost = Math.abs(ball.y - 0.5) <= 0.066;
-    lm.actionBanner = hitPost ? `🪵 ¡AL PALO! Se salva ${isHome ? lm.awayName : lm.homeName}` : `💨 ¡Disparo desviado fuera!`;
+    lm.actionBanner = hitPost
+      ? `🪵 ¡AL PALO! Se salva ${isHome ? lm.awayName : lm.homeName}`
+      : `💨 ¡Disparo desviado fuera!`;
     lm.actionBannerTimer = 55;
     if (hitPost) {
       lm.events.unshift(`🪵 ${lm.minute}' ¡Remate al poste de ${ball.shooterName}!`);
@@ -732,16 +771,16 @@ function handleShotArrival(lm, draft, ball) {
   }
 }
 
-function resolvePenaltyShootout(lm) {
+export function resolvePenaltyShootout(lm, rng = defaultRng) {
   let hScore = 0;
   let aScore = 0;
   for (let i = 0; i < 5; i++) {
-    if (Math.random() < 0.78) hScore++;
-    if (Math.random() < 0.78) aScore++;
+    if (chance(0.78, rng)) hScore++;
+    if (chance(0.78, rng)) aScore++;
   }
   while (hScore === aScore) {
-    if (Math.random() < 0.75) hScore++;
-    if (Math.random() < 0.75) aScore++;
+    if (chance(0.75, rng)) hScore++;
+    if (chance(0.75, rng)) aScore++;
   }
   lm.shootout = { homeScore: hScore, awayScore: aScore };
   if (hScore > aScore) lm.gh += 1;

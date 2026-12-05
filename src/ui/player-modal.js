@@ -4,6 +4,7 @@ import { getRealisticWeeklyWage } from "../engine/economy-market.js";
 import { getPlayerStatusBadge } from "../engine/medical.js";
 import { getFreeAgentSignBonus, DEVELOPMENT_FOCUSES } from "../engine/player-development.js";
 import { renderClubBadge } from "./badges.js";
+import { escapeHtml } from "./utils/sanitize.js";
 
 function renderStatRow(label, val, color = "#38bdf8") {
   const pct = Math.max(10, Math.min(99, Math.round(val)));
@@ -27,9 +28,14 @@ export function renderPlayerProfileModal(state, playerId) {
 
   const isFreeAgent = p.clubId === "free_agent";
   const isVault = p.clubId === "legend_vault";
-  const club = (isFreeAgent || isVault)
-    ? { name: p.isWorldIcon ? "Salón de Leyendas" : "Agente Libre", colors: p.isWorldIcon ? ["#eab308", "#0f172a"] : ["#10b981", "#0f172a"], flag: p.isWorldIcon ? "👑" : "🆓" }
-    : (state.clubs?.[p.clubId] || { name: "Sin Club", colors: ["#334155", "#94a3b8"], flag: "⚽" });
+  const club =
+    isFreeAgent || isVault
+      ? {
+          name: p.isWorldIcon ? "Salón de Leyendas" : "Agente Libre",
+          colors: p.isWorldIcon ? ["#eab308", "#0f172a"] : ["#10b981", "#0f172a"],
+          flag: p.isWorldIcon ? "👑" : "🆓"
+        }
+      : state.clubs?.[p.clubId] || { name: "Sin Club", colors: ["#334155", "#94a3b8"], flag: "⚽" };
 
   const isOwn = p.clubId === state.userClubId;
   const baseAttrs = getPlayerAttributes(p);
@@ -51,7 +57,7 @@ export function renderPlayerProfileModal(state, playerId) {
   const agentBonus = Math.round(weeklyWage * 6);
 
   const minOffer = Math.max(500000, Math.round((marketVal * 0.72) / 100000) * 100000);
-  const maxOffer = Math.min(220000000, Math.round((marketVal * 1.30) / 100000) * 100000);
+  const maxOffer = Math.min(220000000, Math.round((marketVal * 1.3) / 100000) * 100000);
   const defaultOffer = Math.round((marketVal * 0.95) / 100000) * 100000;
 
   const canBuy = !isOwn && !isVault && (state.budget || 0) >= marketVal;
@@ -60,8 +66,14 @@ export function renderPlayerProfileModal(state, playerId) {
   const statusBadge = getPlayerStatusBadge(p);
 
   const ovrColor = p.ovr >= 90 ? "#facc15" : p.ovr >= 85 ? "#fde047" : p.ovr >= 78 ? "#7dd3fc" : "#e2e8f0";
-  const roleLabel = p.isWorldIcon ? "Ícono Histórico Mundial" : p.age <= 21 ? "Promesa Sub-21" : p.age <= 28 ? "Plenitud Futbolística" : "Jugador Experimentado";
-  const natDisplay = `${p.flag || "🌍"} ${p.nationality || "Internacional"}`;
+  const roleLabel = p.isWorldIcon
+    ? "Ícono Histórico Mundial"
+    : p.age <= 21
+      ? "Promesa Sub-21"
+      : p.age <= 28
+        ? "Plenitud Futbolística"
+        : "Jugador Experimentado";
+  const natDisplay = `${escapeHtml(p.flag || "🌍")} ${escapeHtml(p.nationality || "Internacional")}`;
 
   return `
     <div id="player-modal-backdrop" style="position:fixed; inset:0; background:rgba(3,7,18,0.84); backdrop-filter:blur(6px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
@@ -74,14 +86,14 @@ export function renderPlayerProfileModal(state, playerId) {
           </div>
           <div style="flex:1;">
             <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <span class="fm-badge-pos">${p.pos}</span>
-              ${p.secondaryPos ? `<span style="font-size:10px; color:#94a3b8; border:1px solid rgba(255,255,255,0.15); padding:1px 6px; border-radius:4px;">Alt: ${p.secondaryPos}</span>` : ""}
-              <span style="font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase;">${club.flag || ""} ${club.name}</span>
+              <span class="fm-badge-pos">${escapeHtml(p.pos)}</span>
+              ${p.secondaryPos ? `<span style="font-size:10px; color:#94a3b8; border:1px solid rgba(255,255,255,0.15); padding:1px 6px; border-radius:4px;">Alt: ${escapeHtml(p.secondaryPos)}</span>` : ""}
+              <span style="font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase;">${escapeHtml(club.flag || "")} ${escapeHtml(club.name)}</span>
               ${p.isWorldIcon ? `<span style="background:rgba(234,179,8,0.22); color:#facc15; border:1px solid rgba(234,179,8,0.45); font-size:10px; padding:2px 7px; border-radius:5px; font-weight:900;">👑 ÍCONO</span>` : ""}
               ${p.isYouth ? `<span style="background:rgba(59,130,246,0.25); color:#60a5fa; font-size:10px; padding:2px 7px; border-radius:5px; font-weight:800;">CANTERA</span>` : ""}
               ${p.isLoaned ? `<span style="background:rgba(168,85,247,0.25); color:#d8b4fe; font-size:10px; padding:2px 7px; border-radius:5px; font-weight:800;">CEDIDO</span>` : ""}
             </div>
-            <h2 style="font-size:21px; font-weight:900; margin:4px 0 2px; letter-spacing:-0.01em;">${p.flag || ""} ${p.name}</h2>
+            <h2 style="font-size:21px; font-weight:900; margin:4px 0 2px; letter-spacing:-0.01em;">${escapeHtml(p.flag || "")} ${escapeHtml(p.name)}</h2>
             <div style="font-size:12px; color:var(--text-muted);">${natDisplay} • ${p.age} años • ${roleLabel} ${p.potential ? `• POT <b style="color:#34d399;">${p.potential}</b>` : ""}</div>
           </div>
           <div style="text-align:center; background:rgba(6,9,19,0.85); border:1px solid rgba(255,255,255,0.14); padding:10px 14px; border-radius:12px;">
@@ -97,11 +109,11 @@ export function renderPlayerProfileModal(state, playerId) {
           </div>
           <div>
             <small style="display:block; font-size:10px; color:var(--text-muted);">FÍSICO</small>
-            <b style="font-size:16px; color:${(p.stamina ?? 95) > 65 ? '#38bdf8' : '#f59e0b'};">${Math.round(p.stamina ?? 95)}%</b>
+            <b style="font-size:16px; color:${(p.stamina ?? 95) > 65 ? "#38bdf8" : "#f59e0b"};">${Math.round(p.stamina ?? 95)}%</b>
           </div>
           <div>
             <small style="display:block; font-size:10px; color:var(--text-muted);">MORAL</small>
-            <b style="font-size:16px; color:${(p.morale ?? 85) < 60 ? '#f87171' : '#e2e8f0'};">${Math.round(p.morale ?? 85)}%</b>
+            <b style="font-size:16px; color:${(p.morale ?? 85) < 60 ? "#f87171" : "#e2e8f0"};">${Math.round(p.morale ?? 85)}%</b>
           </div>
           <div>
             <small style="display:block; font-size:10px; color:var(--text-muted);">SALARIO</small>
@@ -129,95 +141,139 @@ export function renderPlayerProfileModal(state, playerId) {
               <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
                 Contrato: <b style="color:#fff;">${isFreeAgent || isVault ? "Sin club activo" : p.isLoaned ? "Cesión 1 temporada" : `${p.contractYears ?? 2} años`}</b>
               </div>
-              ${!isFreeAgent && breakdown.modifiers.length > 0 ? `
+              ${
+                !isFreeAgent && breakdown.modifiers.length > 0
+                  ? `
                 <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
-                  ${breakdown.modifiers.map(m => `
+                  ${breakdown.modifiers
+                    .map(
+                      m => `
                     <span style="font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:5px; background:${m.tone === "down" ? "rgba(16,185,129,0.18)" : "rgba(245,158,11,0.18)"}; color:${m.tone === "down" ? "#34d399" : "#fbbf24"}; border:1px solid ${m.tone === "down" ? "rgba(16,185,129,0.35)" : "rgba(245,158,11,0.35)"};">
-                      ${m.label} (${m.pct})
+                      ${escapeHtml(m.label)} (${escapeHtml(m.pct)})
                     </span>
-                  `).join("")}
+                  `
+                    )
+                    .join("")}
                 </div>
-              ` : ""}
+              `
+                  : ""
+              }
               <div>${statusBadge}</div>
             </div>
           </div>
         </div>
 
-        ${!isOwn && !isFreeAgent && !isVault ? `
+        ${
+          !isOwn && !isFreeAgent && !isVault
+            ? `
           <div style="background:rgba(6,9,19,0.78); padding:13px; border-radius:12px; border:1px solid rgba(59,130,246,0.35); margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span style="font-size:11.5px; font-weight:800; color:#60a5fa; text-transform:uppercase;">🤝 Sala de Negociación Interactiva</span>
               <span style="font-size:11px; color:var(--text-muted);">Comisión Agente: <b style="color:#fde047;">+${(agentBonus / 1e6).toFixed(2)} M€</b></span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px;">
-              <span>Tu Oferta al ${club.name}:</span>
+              <span>Tu Oferta al ${escapeHtml(club.name)}:</span>
               <b id="neg-offer-display" style="color:#34d399; font-size:15px;">${(defaultOffer / 1e6).toFixed(2)} M€</b>
             </div>
             <input id="neg-offer-slider" type="range" min="${minOffer}" max="${maxOffer}" step="100000" value="${defaultOffer}" style="width:100%; margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <small style="color:var(--text-muted);">Incluye contraoferta del club si la oferta es cercana.</small>
-              <button id="btn-submit-negotiation" class="fm-btn fm-btn-primary" data-pid="${p.id}" style="padding:6px 13px; font-size:12px;">
+              <button id="btn-submit-negotiation" class="fm-btn fm-btn-primary" data-pid="${escapeHtml(p.id)}" style="padding:6px 13px; font-size:12px;">
                 📨 Enviar Oferta Negociada
               </button>
             </div>
           </div>
-        ` : ""}
+        `
+            : ""
+        }
 
-        ${isOwn ? `
+        ${
+          isOwn
+            ? `
           <div style="background:rgba(6,9,19,0.65); padding:12px; border-radius:12px; border:1px solid var(--panel-border); margin-bottom:14px;">
             <div style="font-size:11px; font-weight:800; color:#60a5fa; text-transform:uppercase; margin-bottom:10px;">🏋️ Plan de Desarrollo Individual y Rol FC IQ</div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
               <div>
                 <small style="display:block; color:var(--text-muted); font-size:11px; margin-bottom:5px;">Reconversión de Posición (0.85 M€)</small>
-                ${p.pos === "POR" ? `<span style="font-size:11.5px; color:var(--text-muted);">Los porteros mantienen su rol fijo.</span>` : `
+                ${
+                  p.pos === "POR"
+                    ? `<span style="font-size:11.5px; color:var(--text-muted);">Los porteros mantienen su rol fijo.</span>`
+                    : `
                   <div style="display:flex; gap:6px;">
-                    ${["DEF", "MED", "DEL"].map(targetPos => `
-                      <button class="btn-modal-retrain fm-btn ${p.pos === targetPos ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-pid="${p.id}" data-pos="${targetPos}" ${p.pos === targetPos ? 'disabled' : ''} style="padding:5px 10px; font-size:11.5px;">
+                    ${["DEF", "MED", "DEL"]
+                      .map(
+                        targetPos => `
+                      <button class="btn-modal-retrain fm-btn ${p.pos === targetPos ? "fm-btn-primary" : "fm-btn-ghost"}" data-pid="${escapeHtml(p.id)}" data-pos="${targetPos}" ${p.pos === targetPos ? "disabled" : ""} style="padding:5px 10px; font-size:11.5px;">
                         ${targetPos}
                       </button>
-                    `).join("")}
+                    `
+                      )
+                      .join("")}
                   </div>
-                `}
+                `
+                }
               </div>
               <div>
                 <small style="display:block; color:var(--text-muted); font-size:11px; margin-bottom:5px;">Enfoque Técnico (+4 attrs • 0.50 M€)</small>
                 <div style="display:flex; flex-wrap:wrap; gap:5px;">
-                  ${Object.values(DEVELOPMENT_FOCUSES).map(f => `
-                    <button class="btn-modal-focus fm-btn ${p.devFocus === f.key ? 'fm-btn-primary' : 'fm-btn-ghost'}" data-pid="${p.id}" data-focus="${f.key}" style="padding:4px 8px; font-size:10.5px;">
-                      ${f.name}
+                  ${Object.values(DEVELOPMENT_FOCUSES)
+                    .map(
+                      f => `
+                    <button class="btn-modal-focus fm-btn ${p.devFocus === f.key ? "fm-btn-primary" : "fm-btn-ghost"}" data-pid="${escapeHtml(p.id)}" data-focus="${escapeHtml(f.key)}" style="padding:4px 8px; font-size:10.5px;">
+                      ${escapeHtml(f.name)}
                     </button>
-                  `).join("")}
+                  `
+                    )
+                    .join("")}
                 </div>
               </div>
             </div>
           </div>
-        ` : ""}
+        `
+            : ""
+        }
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; padding-top:12px; border-top:1px solid var(--panel-border);">
-          ${isOwn ? `
-            ${!p.isLoaned && (p.contractYears ?? 2) < 4 ? `
-              <button class="btn-modal-renew fm-btn fm-btn-primary" data-pid="${p.id}">✍️ Renovar Contrato</button>
-            ` : ""}
-            ${!p.isLoaned ? `
-              <button class="btn-modal-sell fm-btn fm-btn-ghost" data-pid="${p.id}">💰 Vender (${(sellVal / 1e6).toFixed(2)} M€)</button>
-            ` : ""}
-          ` : isVault ? `
+          ${
+            isOwn
+              ? `
+            ${
+              !p.isLoaned && (p.contractYears ?? 2) < 4
+                ? `
+              <button class="btn-modal-renew fm-btn fm-btn-primary" data-pid="${escapeHtml(p.id)}">✍️ Renovar Contrato</button>
+            `
+                : ""
+            }
+            ${
+              !p.isLoaned
+                ? `
+              <button class="btn-modal-sell fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}">💰 Vender (${(sellVal / 1e6).toFixed(2)} M€)</button>
+            `
+                : ""
+            }
+          `
+              : isVault
+                ? `
             <span style="font-size:12px; color:#facc15; font-weight:700;">👑 Desbloqueable mediante Títulos Oficiales, Subastas Secretas VIP o Regens Élite.</span>
-          ` : isFreeAgent ? `
-            <button class="btn-modal-free-agent fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${p.id}" ${!canBuy ? "disabled" : ""} style="${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
+          `
+                : isFreeAgent
+                  ? `
+            <button class="btn-modal-free-agent fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? "disabled" : ""} style="${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
               🆓 Fichar Libre (${(marketVal / 1e6).toFixed(2)} M€ prima)
             </button>
-          ` : `
-            <button class="btn-modal-loan fm-btn fm-btn-ghost" data-pid="${p.id}" ${!canLoan ? "disabled" : ""} style="border-color:rgba(168,85,247,0.5); color:#d8b4fe; ${!canLoan ? "opacity:0.45; cursor:not-allowed;" : ""}">
+          `
+                  : `
+            <button class="btn-modal-loan fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLoan ? "disabled" : ""} style="border-color:rgba(168,85,247,0.5); color:#d8b4fe; ${!canLoan ? "opacity:0.45; cursor:not-allowed;" : ""}">
               📋 Pedir Cesión (${(loanVal / 1e6).toFixed(2)} M€)
             </button>
-            <button class="btn-modal-lowball fm-btn fm-btn-ghost" data-pid="${p.id}" ${!canLow ? "disabled" : ""} style="border-color:rgba(245,158,11,0.5); color:#fde047; ${!canLow ? "opacity:0.45; cursor:not-allowed;" : ""}">
+            <button class="btn-modal-lowball fm-btn fm-btn-ghost" data-pid="${escapeHtml(p.id)}" ${!canLow ? "disabled" : ""} style="border-color:rgba(245,158,11,0.5); color:#fde047; ${!canLow ? "opacity:0.45; cursor:not-allowed;" : ""}">
               🤝 Oferta Rápida (${(lowVal / 1e6).toFixed(2)} M€)
             </button>
-            <button class="btn-modal-buy fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${p.id}" ${!canBuy ? "disabled" : ""} style="${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
+            <button class="btn-modal-buy fm-btn ${canBuy ? "fm-btn-primary" : ""}" data-pid="${escapeHtml(p.id)}" ${!canBuy ? "disabled" : ""} style="${!canBuy ? "background:#334155; opacity:0.45; cursor:not-allowed;" : ""}">
               Fichar Directo (${(marketVal / 1e6).toFixed(2)} M€)
             </button>
-          `}
+          `
+          }
         </div>
       </div>
     </div>

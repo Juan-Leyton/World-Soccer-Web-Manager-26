@@ -13,7 +13,7 @@ export function autoPickBestXI() {
 
   const available = Object.values(state.players || {})
     .filter(p => p.clubId === uid && !isPlayerUnavailable(p))
-    .sort((a, b) => (b.ovr + (b.stamina ?? 90) * 0.08) - (a.ovr + (a.stamina ?? 90) * 0.08));
+    .sort((a, b) => b.ovr + (b.stamina ?? 90) * 0.08 - (a.ovr + (a.stamina ?? 90) * 0.08));
 
   if (available.length < 11) {
     return {
