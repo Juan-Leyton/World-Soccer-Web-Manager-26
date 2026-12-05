@@ -9,8 +9,8 @@
                     "preview":  "vite preview",
                     "test":  "vitest run",
                     "test:watch":  "vitest",
-                    "lint":  "eslint src tests sw.js",
-                    "format":  "prettier --write \"src/**/*.js\" \"tests/**/*.js\" sw.js"
+                    "lint":  "eslint src tests public/sw.js",
+                    "format":  "prettier --write \"src/**/*.js\" \"tests/**/*.js\" public/sw.js"
                 },
     "devDependencies":  {
                             "@eslint/js":  "^10.0.1",

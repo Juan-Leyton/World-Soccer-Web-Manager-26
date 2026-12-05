@@ -39,10 +39,46 @@ describe("Determinismo del motor y simulaciones con plantillas reales", () => {
         away: { id: "away", name: "Visitante FC", ovr: 78 }
       },
       players: {
-        h1: { id: "h1", clubId: "home", name: "H1", pos: "POR", ovr: 82, starter: true, stamina: 95, morale: 85 },
-        h2: { id: "h2", clubId: "home", name: "H2", pos: "DEL", ovr: 84, starter: true, stamina: 95, morale: 85 },
-        a1: { id: "a1", clubId: "away", name: "A1", pos: "POR", ovr: 77, starter: true, stamina: 95, morale: 80 },
-        a2: { id: "a2", clubId: "away", name: "A2", pos: "DEL", ovr: 79, starter: true, stamina: 95, morale: 80 }
+        h1: {
+          id: "h1",
+          clubId: "home",
+          name: "H1",
+          pos: "POR",
+          ovr: 82,
+          starter: true,
+          stamina: 95,
+          morale: 85
+        },
+        h2: {
+          id: "h2",
+          clubId: "home",
+          name: "H2",
+          pos: "DEL",
+          ovr: 84,
+          starter: true,
+          stamina: 95,
+          morale: 85
+        },
+        a1: {
+          id: "a1",
+          clubId: "away",
+          name: "A1",
+          pos: "POR",
+          ovr: 77,
+          starter: true,
+          stamina: 95,
+          morale: 80
+        },
+        a2: {
+          id: "a2",
+          clubId: "away",
+          name: "A2",
+          pos: "DEL",
+          ovr: 79,
+          starter: true,
+          stamina: 95,
+          morale: 80
+        }
       }
     };
 
@@ -59,13 +95,41 @@ describe("Determinismo del motor y simulaciones con plantillas reales", () => {
         c2: { id: "c2", name: "Club B", ovr: 80 }
       },
       players: {
-        p1: { id: "p1", clubId: "c1", name: "Estrella A", pos: "DEL", ovr: 89, starter: true, stamina: 98, morale: 90 },
-        p2: { id: "p2", clubId: "c2", name: "Suplente B", pos: "DEL", ovr: 68, starter: true, stamina: 60, morale: 65 }
+        p1: {
+          id: "p1",
+          clubId: "c1",
+          name: "Estrella A",
+          pos: "DEL",
+          ovr: 89,
+          starter: true,
+          stamina: 98,
+          morale: 90
+        },
+        p2: {
+          id: "p2",
+          clubId: "c2",
+          name: "Suplente B",
+          pos: "DEL",
+          ovr: 68,
+          starter: true,
+          stamina: 60,
+          morale: 65
+        }
       }
     };
 
-    const s1 = simulateAiMatchScore(simContext.clubs.c1, simContext.clubs.c2, simContext, createSeededRng(42));
-    const s2 = simulateAiMatchScore(simContext.clubs.c1, simContext.clubs.c2, simContext, createSeededRng(42));
+    const s1 = simulateAiMatchScore(
+      simContext.clubs.c1,
+      simContext.clubs.c2,
+      simContext,
+      createSeededRng(42)
+    );
+    const s2 = simulateAiMatchScore(
+      simContext.clubs.c1,
+      simContext.clubs.c2,
+      simContext,
+      createSeededRng(42)
+    );
 
     expect(s1).toEqual(s2);
   });
@@ -83,6 +147,6 @@ describe("Determinismo del motor y simulaciones con plantillas reales", () => {
     });
 
     expect(valid).not.toBeNull();
-    expect(valid.clubs.esp_mad.name).toBe("&lt;script&gt;Madrid&lt;/script&gt;");
+    expect(valid.clubs.esp_mad.name).toBe("<script>Madrid</script>");
   });
 });

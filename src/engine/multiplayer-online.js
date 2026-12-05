@@ -1,6 +1,5 @@
 import { store } from "../core/state.js";
 import { pickRandom } from "../core/rng.js";
-import { escapeHtml } from "../ui/utils/sanitize.js";
 import { switchActiveManager, syncCurrentManagerSnapshot } from "./multiplayer-local.js";
 
 const SUPABASE_URL = (import.meta.env?.VITE_SUPABASE_URL || "").trim();
@@ -12,8 +11,9 @@ let lastRemoteUpdatedAt = null;
 
 function sanitizeDeep(value, depth = 0) {
   if (depth > 15 || value === null || value === undefined) return value;
-  if (typeof value === "string") return escapeHtml(value);
-  if (typeof value === "number" || typeof value === "boolean") {
+  if (typeof value === "string") return value;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") {
     return Number.isFinite(value) ? value : 0;
   }
   if (Array.isArray(value)) {
@@ -23,7 +23,7 @@ function sanitizeDeep(value, depth = 0) {
     const clean = {};
     for (const [k, v] of Object.entries(value)) {
       if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
-      clean[escapeHtml(k)] = sanitizeDeep(v, depth + 1);
+      clean[k] = sanitizeDeep(v, depth + 1);
     }
     return clean;
   }
@@ -33,9 +33,20 @@ function sanitizeDeep(value, depth = 0) {
 export function sanitizeRemoteWorld(rawWorld) {
   if (!rawWorld || typeof rawWorld !== "object") return null;
   if (!rawWorld.clubs || typeof rawWorld.clubs !== "object" || Array.isArray(rawWorld.clubs)) return null;
-  if (!rawWorld.players || typeof rawWorld.players !== "object" || Array.isArray(rawWorld.players)) return null;
-  if (!Array.isArray(rawWorld.mpManagers) || rawWorld.mpManagers.length === 0 || rawWorld.mpManagers.length > 8) return null;
-  if (!rawWorld.competitions || typeof rawWorld.competitions !== "object" || Array.isArray(rawWorld.competitions)) return null;
+  if (!rawWorld.players || typeof rawWorld.players !== "object" || Array.isArray(rawWorld.players))
+    return null;
+  if (
+    !Array.isArray(rawWorld.mpManagers) ||
+    rawWorld.mpManagers.length === 0 ||
+    rawWorld.mpManagers.length > 8
+  )
+    return null;
+  if (
+    !rawWorld.competitions ||
+    typeof rawWorld.competitions !== "object" ||
+    Array.isArray(rawWorld.competitions)
+  )
+    return null;
 
   const clean = sanitizeDeep(rawWorld);
 
@@ -52,7 +63,8 @@ export function sanitizeRemoteWorld(rawWorld) {
   }
 
   for (const mgr of clean.mpManagers) {
-    if (!mgr || typeof mgr !== "object" || typeof mgr.id !== "string" || typeof mgr.name !== "string") return null;
+    if (!mgr || typeof mgr !== "object" || typeof mgr.id !== "string" || typeof mgr.name !== "string")
+      return null;
     if (typeof mgr.clubId !== "string" || !clean.clubs[mgr.clubId]) return null;
   }
 
@@ -112,7 +124,10 @@ async function supabaseFetch(path, options = {}) {
 
 export async function createOnlineRoom() {
   if (!isOnlineConfigured()) {
-    return { ok: false, msg: "Configura VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en tu archivo .env primero." };
+    return {
+      ok: false,
+      msg: "Configura VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en tu archivo .env primero."
+    };
   }
 
   syncCurrentManagerSnapshot();
@@ -145,7 +160,11 @@ export async function createOnlineRoom() {
     });
 
     startOnlineAutoSync();
-    return { ok: true, code: roomCode, msg: `☁️ Sala Online creada: ${roomCode}. ¡Compártela con tus amigos!` };
+    return {
+      ok: true,
+      code: roomCode,
+      msg: `☁️ Sala Online creada: ${roomCode}. ¡Compártela con tus amigos!`
+    };
   } catch (err) {
     return { ok: false, msg: `Error al crear sala: ${err.message}` };
   }
@@ -167,7 +186,9 @@ export async function fetchOnlineRoom(rawCode) {
       return { ok: false, msg: `No existe ninguna sala con el código ${code}.` };
     }
     const room = { ...rows[0] };
-    if (typeof room.host_name === "string") room.host_name = escapeHtml(room.host_name);
+    if (room.host_name !== undefined && typeof room.host_name !== "string") {
+      room.host_name = "Host";
+    }
     if (room.state_json) {
       const cleanWorld = sanitizeRemoteWorld(room.state_json);
       if (!cleanWorld) {
@@ -263,7 +284,9 @@ export async function pullOnlineWorldState() {
   if (!state.onlineRoomCode || state.liveMatch || !isOnlineConfigured()) return false;
 
   try {
-    const rows = await supabaseFetch(`wfm_rooms?room_code=eq.${encodeURIComponent(state.onlineRoomCode)}&select=*`);
+    const rows = await supabaseFetch(
+      `wfm_rooms?room_code=eq.${encodeURIComponent(state.onlineRoomCode)}&select=*`
+    );
     const room = rows?.[0];
     if (!room || !room.updated_at || room.updated_at === lastRemoteUpdatedAt) return false;
 
@@ -272,7 +295,10 @@ export async function pullOnlineWorldState() {
 
     lastRemoteUpdatedAt = room.updated_at;
     const myId = state.onlineMyManagerId;
-    const mgrIdx = Math.max(0, (world.mpManagers || []).findIndex(m => m.id === myId));
+    const mgrIdx = Math.max(
+      0,
+      (world.mpManagers || []).findIndex(m => m.id === myId)
+    );
     const myMgr = world.mpManagers?.[mgrIdx];
 
     store.update(
