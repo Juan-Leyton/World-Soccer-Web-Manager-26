@@ -32,60 +32,51 @@ describe("Determinismo del motor y simulaciones con plantillas reales", () => {
     expect(res1).toEqual(res2);
   });
 
-  it("reproduce resultados idénticos en simulación rápida con PRNG inyectado", () => {
+  it("reproduce resultados idénticos en simulación rápida con PRNG inyectado y varía con distintas semillas", () => {
+    const buildSquad = (clubId, baseOvr) => {
+      const positions = ["POR", "DEF", "DEF", "DEF", "DEF", "MED", "MED", "MED", "DEL", "DEL", "DEL"];
+      return positions.reduce((acc, pos, idx) => {
+        const id = `${clubId}_${idx + 1}`;
+        acc[id] = {
+          id,
+          clubId,
+          name: `${clubId.toUpperCase()} ${idx + 1}`,
+          pos,
+          ovr: baseOvr,
+          starter: true,
+          stamina: 95,
+          morale: 85
+        };
+        return acc;
+      }, {});
+    };
+
     const context = {
+      userClubId: "home",
       clubs: {
-        home: { id: "home", name: "Local FC", ovr: 82 },
-        away: { id: "away", name: "Visitante FC", ovr: 78 }
+        home: { id: "home", name: "Local FC", ovr: 82, formation: "4-3-3", tactics: { mentality: 55 } },
+        away: { id: "away", name: "Visitante FC", ovr: 78, formation: "4-3-3" }
       },
       players: {
-        h1: {
-          id: "h1",
-          clubId: "home",
-          name: "H1",
-          pos: "POR",
-          ovr: 82,
-          starter: true,
-          stamina: 95,
-          morale: 85
-        },
-        h2: {
-          id: "h2",
-          clubId: "home",
-          name: "H2",
-          pos: "DEL",
-          ovr: 84,
-          starter: true,
-          stamina: 95,
-          morale: 85
-        },
-        a1: {
-          id: "a1",
-          clubId: "away",
-          name: "A1",
-          pos: "POR",
-          ovr: 77,
-          starter: true,
-          stamina: 95,
-          morale: 80
-        },
-        a2: {
-          id: "a2",
-          clubId: "away",
-          name: "A2",
-          pos: "DEL",
-          ovr: 79,
-          starter: true,
-          stamina: 95,
-          morale: 80
-        }
+        ...buildSquad("home", 82),
+        ...buildSquad("away", 78)
       }
     };
 
-    const matchA = computeQuickMatchOutcome(context, "home", "away", { rng: createSeededRng(777) });
-    const matchB = computeQuickMatchOutcome(context, "home", "away", { rng: createSeededRng(777) });
+    const nextEvent = { compId: "league_1", match: ["home", "away"] };
 
+    const matchA = computeQuickMatchOutcome(context, nextEvent, createSeededRng(777));
+    const matchB = computeQuickMatchOutcome(context, nextEvent, createSeededRng(777));
+
+    expect(matchA.ok).toBe(true);
     expect(matchA).toEqual(matchB);
+
+    const match101 = computeQuickMatchOutcome(context, nextEvent, createSeededRng(101));
+    const match99999 = computeQuickMatchOutcome(context, nextEvent, createSeededRng(99999));
+
+    expect(match101.ok).toBe(true);
+    expect(match99999.ok).toBe(true);
+    expect(match101).not.toEqual(match99999);
   });
 
   it("simula partidos entre equipos IA usando titulares reales y PRNG determinista", () => {
