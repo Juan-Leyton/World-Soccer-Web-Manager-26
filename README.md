@@ -55,7 +55,7 @@ El sistema recrea un ecosistema futbolístico internacional vivo, persistente e 
    - Asignación de **Planes de Entrenamiento Semanal** (equilibrado, físico, técnico, táctico o recuperación) y **Enfoque Individual** por futbolista (mejora específica de atributos o reentrenamiento hacia una nueva posición en el campo).
    - Inversión en infraestructura del club: ampliación de estadio, mejora del cuerpo médico (acelera recuperación de lesiones y fatiga), red de ojeadores (reduce costos de traspaso) y academia juvenil.
 
-5. **Director Narrativo Contextual, Vestuario y Carrera (`director.js`, `press-locker-records.js`, `world-longevity.js`, `career-hooks.js`):**
+5. **Director Narrativo Contextual, Vestuario y Carrera (`director.js`, `world-longevity.js`, `career-hooks.js`):**
    - **Sistema de Nivel y Perks del Mánager:** El entrenador acumula experiencia (`XP`) por victorias, empates, ascensos de canteranos y mejoras institucionales, subiendo de nivel y obteniendo puntos de habilidad para desbloquear ventajas pasivas (_perks_).
    - **Objetivos de Directiva y Confianza:** Metas deportivas y financieras asignadas al inicio de cada campaña cuya consecución otorga bonificaciones económicas y mantiene alta la confianza de la junta directiva.
    - **Director Narrativo Contextual (`src/ai/director.js`):** Analiza en tiempo real las finanzas del club, moral del vestuario, rachas de resultados, lesiones y prestigio del entrenador para generar eventos dinámicos relevantes (críticas de prensa, conflictos internos, ofertas de otros banquillos y respaldos institucionales) con consecuencias directas en el estado.
@@ -83,7 +83,7 @@ La meta a mediano y largo plazo de **World Soccer Web Manager** es consolidarse 
 
 - **Versión actual:** `v0.1.0-alpha`
 - **Fase:** `En desarrollo activo — Auditoría Técnica Completada (Seguridad, Determinismo PRNG, Calidad de Código y Economía)`
-- **¿El proyecto está terminado?** **No.** El núcleo del juego es completamente jugable de principio a fin a lo largo de múltiples temporadas (10 ligas europeas y sudamericanas, 120 clubes iniciales, copas nacionales, copa continental, copa intercontinental, mercado dinámico, cantera y multijugador local/online). Se han completado con éxito el saneamiento técnico de **Fase 0**, el motor económico/de mercado de **Fase 1** y la **Auditoría de Seguridad, Determinismo y Calidad de Código**, preparando la base para la expansión internacional y el motor táctico.
+- **¿El proyecto está terminado?** **No.** El núcleo del juego es completamente jugable de principio a fin a lo largo de múltiples temporadas (10 ligas europeas y sudamericanas, 280 clubes iniciales, copas nacionales, copa continental, copa intercontinental, mercado dinámico, cantera y multijugador local/online). Se han completado con éxito el saneamiento técnico de **Fase 0**, el motor económico/de mercado de **Fase 1** y la **Auditoría de Seguridad, Determinismo y Calidad de Código**, preparando la base para la expansión internacional y el motor táctico.
 
 ### Dirección de Desarrollo (Hoja de Ruta por Fases)
 
@@ -107,7 +107,7 @@ Para clonar, modificar, depurar o integrar nuevas funcionalidades en el código 
 ### Requisitos de Software Local (Obligatorios)
 
 - **Sistema Operativo:** Windows 10/11, macOS (12+) o distribuciones Linux modernas (Ubuntu 22.04+, Debian, Fedora).
-- **Node.js:** Versión `20.0.0` LTS o superior (recomendado Node.js `20 LTS` o `22 LTS`). [Descargar Node.js](https://nodejs.org/).
+- **Node.js:** Versión `22.12` o superior (recomendado Node.js `22 LTS`). [Descargar Node.js](https://nodejs.org/).
 - **Gestor de Paquetes:** `npm` v10.0.0 o superior (incluido automáticamente en la instalación de Node.js).
 - **Control de Versiones:** `Git` v2.40+ y/o **GitHub Desktop** configurado con el correo electrónico vinculado a la cuenta de GitHub.
 - **Navegador Web Moderno:** Google Chrome, Microsoft Edge, Mozilla Firefox o Brave con soporte nativo para ES Modules, HTML5 Canvas, IndexedDB y Service Workers, además de DevTools (`F12`) para depuración.
@@ -141,98 +141,212 @@ Al estar desplegado en **Vercel**, cualquier usuario puede abrir y jugar **World
 Si deseas trabajar sobre el código fuente en tu máquina:
 
 1. **Obtener el código y situarse en la rama de desarrollo:**
+
    ```bash
-   git clone [https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git](https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git)
+   git clone https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git
    cd AI-FOOTBALL-MANAGER
    git checkout developer
    ```
 
-Instalar las dependencias definidas en package.json:Bashnpm install
-Configuración de Variables de Entorno (Opcional — Modo Online con Supabase):
-Copia la plantilla .env.example a un archivo .env en la raíz del proyecto (ignorado por Git en .gitignore) y define tus credenciales públicas de Supabase:Bashcp .env.example .env
-Fragmento de códigoVITE_SUPABASE_URL=https://TU_PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=TU_SUPABASE_ANON_KEY
-(Si no se define .env, el modo carrera individual y el multijugador local funcionan sin restricciones; en despliegues de Vercel, configura estas mismas variables en Project Settings → Environment Variables).Ejecutar el servidor de desarrollo local:Bashnpm run dev
-Abre http://localhost:5173 en tu navegador.Análisis estático, pruebas unitarias y compilación para producción (Verificación previa a Merge):Bashnpm run lint
-npm run format
-npm test
-npm run build
-npm run preview 5. Tecnologías Utilizadas y Enlaces de ReferenciaTecnologíaRol en el ProyectoDocumentación OficialJavaScript (ES2024 / ES Modules)Lenguaje principal de toda la lógica de simulación, gestión de estado, algoritmos económicos y control del DOM, sin sobrecarga de frameworks pesados.MDN Web Docs — JavaScriptVite 8 & VitestEmpaquetador de módulos ultrarrápido con soporte nativo para ES Modules, compilación optimizada y runner de pruebas unitarias deterministas.Documentación de Vite / VitestESLint 9 & PrettierAnálisis estático con configuración plana (Flat Config) y formateo automatizado para garantizar calidad y consistencia de código.ESLint Docs / Prettier DocsIndexedDB & LocalStorageAlmacenamiento asíncrono de alto rendimiento para partidas completas y estados transitorios en memoria RAM durante partidos en vivo.MDN — IndexedDB APIHTML5 Canvas & SVG DinámicoRenderizado 2D en tiempo real del terreno de juego, movimiento de jugadores y balón (Canvas), además de generación procedural de escudos y camisetas (SVG).MDN — Canvas APIWeb Audio APISíntesis de efectos de sonido en tiempo real (silbato del árbitro, golpes de balón, celebraciones de gol) sin necesidad de descargar archivos .mp3 externos.MDN — Web Audio APIProgressive Web App (PWA)Configuración mediante manifest.json y sw.js (Service Worker network-first para HTML y caché versionada wswm26-v2) para instalación y uso offline.MDN — Progressive Web AppsSupabasePlataforma Backend-as-a-Service basada en PostgreSQL utilizada para almacenar y sincronizar el estado JSON validado de las salas multijugador online.Documentación de SupabaseVercelPlataforma de alojamiento en la nube y despliegue continuo (CI/CD) integrada con GitHub para servir la aplicación globalmente mediante CDN.Documentación de Vercel6. Arquitectura Detallada del ProyectoEl código fuente de World Soccer Web Manager está estructurado bajo una arquitectura modular separada por responsabilidades dentro del directorio src/, complementada por pruebas unitarias en tests/ y especificaciones técnicas en docs/ (ver también docs/ARCHITECTURE.md):Plaintextworld-soccer-web-manager/
+2. **Instalar las dependencias definidas en `package.json`:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configuración de Variables de Entorno (Opcional — Modo Online con Supabase):**
+   Copia la plantilla `.env.example` a un archivo `.env` en la raíz del proyecto (ignorado por Git en `.gitignore`) y define tus credenciales públicas de Supabase:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```env
+   VITE_SUPABASE_URL=https://TU_PROYECTO.supabase.co
+   VITE_SUPABASE_ANON_KEY=TU_SUPABASE_ANON_KEY
+   ```
+
+   _(Si no se define `.env`, el modo carrera individual y el multijugador local funcionan sin restricciones; en despliegues de Vercel, configura estas mismas variables en `Project Settings → Environment Variables`)._
+
+4. **Ejecutar el servidor de desarrollo local:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Abre `http://localhost:5173` en tu navegador.
+
+5. **Análisis estático, pruebas unitarias y compilación para producción (Verificación previa a Merge):**
+   ```bash
+   npm run lint
+   npm run format
+   npm test
+   npm run build
+   npm run preview
+   ```
+
+---
+
+## 5. Tecnologías Utilizadas y Enlaces de Referencia
+
+| Tecnología                           | Rol en el Proyecto                                                                                                                                                | Documentación Oficial                                                                        |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| **JavaScript (ES2024 / ES Modules)** | Lenguaje principal de toda la lógica de simulación, gestión de estado, algoritmos económicos y control del DOM, sin sobrecarga de frameworks pesados.             | [MDN Web Docs — JavaScript](https://developer.mozilla.org/es/docs/Web/JavaScript)            |
+| **Vite 8 & Vitest**                  | Empaquetador de módulos ultrarrápido con soporte nativo para ES Modules, compilación optimizada y runner de pruebas unitarias deterministas.                      | [Documentación de Vite](https://vite.dev/) / [Vitest](https://vitest.dev/)                   |
+| **ESLint 10 & Prettier**             | Análisis estático con configuración plana (Flat Config) y formateo automatizado para garantizar calidad y consistencia de código.                                 | [ESLint Docs](https://eslint.org/) / [Prettier Docs](https://prettier.io/)                   |
+| **IndexedDB & LocalStorage**         | Almacenamiento asíncrono de alto rendimiento para partidas completas y estados transitorios en memoria RAM durante partidos en vivo.                              | [MDN — IndexedDB API](https://developer.mozilla.org/es/docs/Web/API/IndexedDB_API)           |
+| **HTML5 Canvas & SVG Dinámico**      | Renderizado 2D en tiempo real del terreno de juego, movimiento de jugadores y balón (Canvas), además de generación procedural de escudos y camisetas (SVG).       | [MDN — Canvas API](https://developer.mozilla.org/es/docs/Web/API/Canvas_API)                 |
+| **Web Audio API**                    | Síntesis de efectos de sonido en tiempo real (silbato del árbitro, golpes de balón, celebraciones de gol) sin necesidad de descargar archivos `.mp3` externos.    | [MDN — Web Audio API](https://developer.mozilla.org/es/docs/Web/API/Web_Audio_API)           |
+| **Progressive Web App (PWA)**        | Configuración mediante `manifest.json` y `public/sw.js` (Service Worker _network-first_ para HTML y caché versionada `wswm26-v2`) para instalación y uso offline. | [MDN — Progressive Web Apps](https://developer.mozilla.org/es/docs/Web/Progressive_web_apps) |
+| **Supabase**                         | Plataforma Backend-as-a-Service basada en PostgreSQL utilizada para almacenar y sincronizar el estado JSON validado de las salas multijugador online.             | [Documentación de Supabase](https://supabase.com/docs)                                       |
+| **Vercel**                           | Plataforma de alojamiento en la nube y despliegue continuo (CI/CD) integrada con GitHub para servir la aplicación globalmente mediante CDN.                       | [Documentación de Vercel](https://vercel.com/docs)                                           |
+
+---
+
+## 6. Arquitectura Detallada del Proyecto
+
+El código fuente de **World Soccer Web Manager** está estructurado bajo una arquitectura modular separada por responsabilidades dentro del directorio `src/`, complementada por pruebas unitarias en `tests/` y especificaciones técnicas en `docs/` (ver también `docs/ARCHITECTURE.md`):
+
+```text
+world-soccer-web-manager/
 ├── docs/
-│ ├── ARCHITECTURE.md # Especificación técnica de arquitectura y contratos de estado
-│ └── specs/ # Especificaciones funcionales y reglas de negocio (Spec-Driven Dev)
+│   ├── ARCHITECTURE.md               # Especificación técnica de arquitectura y contratos de estado
+│   └── specs/                        # Especificaciones funcionales y reglas de negocio (Spec-Driven Dev)
+├── public/
+│   └── sw.js                         # Service Worker PWA (network-first para HTML y caché versionada)
 ├── tests/
-│ ├── transfers.test.js # Suite de pruebas unitarias de mercado y traspasos (Vitest)
-│ └── engine-deterministic.test.js # Pruebas de determinismo PRNG, simulación IA y validación Supabase
+│   ├── transfers.test.js             # Suite de pruebas unitarias de mercado y traspasos (Vitest)
+│   └── engine-deterministic.test.js  # Pruebas de determinismo PRNG, simulación IA y validación Supabase
 ├── src/
-│ ├── ai/
-│ │ └── director.js # Motor narrativo contextual: eventos post-partido, vestuario y ofertas
-│ ├── core/
-│ │ ├── rng.js # PRNG determinista Mulberry32 y utilidades estadísticas inyectables
-│ │ ├── state.js # Store central reactivo, suscripciones por slices y conexión IndexedDB singleton
-│ │ └── storage-idb.js # Adaptador de almacenamiento asíncrono en IndexedDB
-│ ├── data/
-│ │ ├── world-database.js # Catálogo maestro de ligas, clubes, colores, estadios y plantillas
-│ │ └── custom-legends.js # Base de datos de futbolistas históricos y leyendas especiales
-│ ├── engine/
-│ │ ├── match-live.js # Simulación tick a tick en vivo, IA rival, tácticas y sustituciones
-│ │ ├── quick-sim.js # Resolución rápida ponderada por los 11 titulares y forma física
-│ │ ├── competitions.js # Generador de calendarios, tablas, copas y simulación IA con XI reales
-│ │ ├── transfers.js # Valoración dinámica exponencial, desglose, compras y ventas
-│ │ ├── market-advanced.js # Sala de negociación interactiva, contraofertas, cesiones y mercado IA
-│ │ ├── economy-market.js # Escala salarial realista, ventanas de fichajes, Deadline Day y sponsors
-│ │ ├── progression.js # Avance de jornada, balance financiero semanal y renovaciones
-│ │ ├── season-transition.js # Cierre de campaña, premios, Salón de la Fama y nueva temporada
-│ │ ├── world-longevity.js # Envejecimiento, retiros por edad y creación de promesas (regens)
-│ │ ├── youth-scouting.js # Ojeo juvenil por regiones y gestión de la Academia Sub-18
-│ │ ├── player-development.js # Pool de agentes libres, cambio de posición y enfoque individual
-│ │ ├── medical.js # Gestión de lesiones, recuperación física y sanciones por tarjetas
-│ │ ├── squad-manager.js # Algoritmo de selección automática del mejor XI disponible
-│ │ ├── tactics-roles.js # Definición de formaciones, coordenadas y penalización fuera de puesto
-│ │ ├── staff.js # Catálogo y mejoras de cuerpo técnico, ojeadores y estadio
-│ │ ├── stadium.js # Cálculo de asistencia al estadio, porcentaje de lleno y taquilla
-│ │ ├── training.js # Planes de entrenamiento semanal y su impacto en físico/progreso
-│ │ ├── career-hooks.js # Progresión del mánager (XP, niveles, perks) y objetivos de directiva
-│ │ ├── multiplayer-local.js # Gestión de turnos e intercambio de estado entre mánagers locales
-│ │ ├── multiplayer-online.js # Sincronización en la nube con Supabase y saneamiento de mundo remoto
-│ │ └── audio.js # Sintetizador de efectos de sonido del partido mediante Web Audio API
-│ └── ui/
-│ ├── dom-manager.js # Controlador principal de navegación, ciclo de render y eventos globales
-│ ├── utils/
-│ │ └── sanitize.js # Utilidades de escape y saneamiento HTML contra XSS en vistas DOM
-│ ├── views/
-│ │ ├── tabs/
-│ │ │ ├── home-inbox-tabs.js # Vistas saneadas de Centro de Mando y Sala de Prensa/Inbox
-│ │ │ ├── squad-tactics-tabs.js # Vistas saneadas de Plantilla, Contratos y Pizarra Táctica
-│ │ │ └── staff-transfers-tabs.js # Vistas saneadas de Academia Sub-18, Staff y Mercado
-│ │ ├── lobby-view.js # Pantalla inicial de selección de club y salas multijugador
-│ │ ├── manager-tabs.js # Barrel de exportación de pestañas operativas del mánager
-│ │ ├── match-view.js # Interfaz de partido en vivo, marcador y controles tácticos
-│ │ └── competitions-view.js # Tablas de clasificación, copas y calendario internacional
-│ ├── components/
-│ │ └── ui-helpers.js # Badges de OVR, barras de progreso, camisetas SVG y pestañas
-│ ├── pitch-renderer.js # Renderizado 2D del campo, líneas, jugadores y balón en Canvas
-│ ├── match-cinematics.js # Banners animados de gol en vivo y animación de simulación rápida
-│ ├── player-modal.js # Ficha detallada del jugador, desglose de precio y sala de negociación
-│ ├── badges.js # Generador vectorial SVG de escudos personalizados por club
-│ ├── tactics-extras.js # Controles complementarios de pizarra e instrucciones tácticas
-│ ├── world-expansion-ui.js # Componentes visuales de ligas internacionales y expansión
-│ └── toast.js # Sistema de notificaciones flotantes no intrusivas
-├── .env.example # Plantilla de variables de entorno públicas para Supabase
-├── .prettierrc # Reglas de formato de código de Prettier
-├── eslint.config.js # Configuración plana de análisis estático ESLint v9
-├── index.html # Documento HTML5 raíz con metadatos PWA
-├── LICENSE # Archivo oficial de Licencia MIT
-├── main.js # Punto de entrada único (hidratación, UI y registro PWA)
-├── manifest.json # Manifiesto de aplicación web instalable (WSWM 26)
-├── package.json # Definición del paquete, dependencias y scripts (Vite, Vitest, ESLint)
-├── README.md # Documentación técnica y funcional completa del proyecto
-└── sw.js # Service Worker PWA (network-first para HTML y caché versionada) 7. Historial de Auditoría y Correcciones TécnicasDurante las fases de saneamiento y auditoría técnica del código base se implementaron las siguientes mejoras estructurales:Saneamiento Anti-XSS y Frontera Segura de Datos (src/ui/utils/sanitize.js, src/engine/multiplayer-online.js): Escape de todas las cadenas dinámicas renderizadas en el DOM mediante escapeHtml y validación estructural estricta (sanitizeRemoteWorld) sobre los mundos descargados desde Supabase.Migración de Credenciales a Variables de Entorno (.env.example, .gitignore, multiplayer-online.js): Extracción de la URL y clave pública de Supabase hacia import.meta.env.VITE_SUPABASE_URL y import.meta.env.VITE_SUPABASE_ANON_KEY, desactivando limpiamente el modo online si no están configuradas.Bootstrap Único y Service Worker Seguro (main.js, index.html, sw.js): Unificación de la inicialización tras hydrationReady y actualización del Service Worker (wswm26-v2) con estrategia network-first para navegaciones HTML y exclusión de orígenes externos.PRNG Determinista e Inyectable (src/core/rng.js, tests/engine-deterministic.test.js): Implementación de Mulberry32 inyectable en fichajes, simulación rápida, partidos IA y director narrativo para habilitar pruebas unitarias 100 % reproducibles.Simulación de Ligas IA con Plantillas Reales (src/engine/competitions.js): Evaluación de los 11 titulares reales (evaluateClubLineupStrength), fatiga y moral en los encuentros disputados entre clubes controlados por la IA.Persistencia Asíncrona sin Bloqueos (src/core/storage-idb.js, src/core/state.js): Guardado principal en IndexedDB con debounce y exclusión del estado efímero liveMatch en memoria RAM durante los partidos en vivo.Director Narrativo Contextual y Calidad de Código (src/ai/director.js, eslint.config.js, .prettierrc): Eventos dinámicos sensibles al estado real del club (finanzas, moral, rachas y lesiones) y verificación continua mediante ESLint v9 y Prettier.8. Guía de Colaboración y Flujo de Trabajo (Git Flow)Las contribuciones de código, reportes de errores y propuestas de diseño son bienvenidas. Para mantener la estabilidad del despliegue continuo en Vercel, todo colaborador debe respetar las siguientes normas:1. Estructura de Ramasmain (Producción): Contiene exclusivamente código estable, probado y libre de errores bloqueantes. Esta rama está conectada directamente al dominio público en Vercel. Están prohibidos los commits directos sobre main.developer (Integración y Pruebas): Rama principal de desarrollo donde se integran y prueban todas las nuevas características antes de promoverlas a main.2. Proceso para DesarrolladoresCrea una rama nueva partiendo siempre desde developer actualizada, utilizando una convención de nombres clara:feat/nombre-de-la-funcion → Para nuevas características (ej. feat/dynamic-market).fix/descripcion-del-bug → Para corrección de errores (ej. fix/transfers-inbox-crash).refactor/nombre-del-modulo → Para limpieza o modularización interna (ej. refactor/split-dom-manager).docs/tema → Para actualizaciones de documentación o especificaciones.Verificación Previa: Antes de abrir un Pull Request hacia developer, verifica localmente que:El análisis estático (npm run lint) finalice con 0 errores y 0 advertencias.Las pruebas unitarias (npm test) pasen al 100 %.La compilación de producción (npm run build) finalice limpiamente sin errores de sintaxis ni importaciones rotas.9. Preguntas Frecuentes (FAQ)¿El juego utiliza Inteligencia Artificial generativa (ChatGPT, Gemini, Claude, etc.) durante las partidas?
-No. Toda la simulación de partidos, decisiones de fichajes de los clubes rivales y eventos narrativos de src/ai/director.js funcionan mediante algoritmos deterministas, probabilidades ponderadas por atributos y evaluación contextual local en el navegador. Esto garantiza que WSWM 26 sea 100 % gratuito, tenga latencia cero y nunca dependa de cuotas o claves de APIs externas.¿Necesito descargar o instalar algún programa para jugar?
-No. Al estar hospedado en Vercel, el juego funciona directamente desde cualquier navegador web moderno. Si lo deseas, puedes instalarlo como Progressive Web App (PWA) para tener un icono en tu escritorio o pantalla de inicio y jugar sin conexión a internet.¿Por qué los nombres de algunos clubes o competiciones son adaptados?
-Para respetar los derechos de propiedad intelectual y marcas registradas de ligas, federaciones y clubes profesionales reales, World Soccer Web Manager utiliza nombres inspirados en ciudades reales, colores históricos y tradiciones futbolísticas sin plagiar marcas comerciales.¿Dónde se guardan mis partidas y cómo evito perder mi progreso?
-En IndexedDB dentro del almacenamiento local de tu navegador web. Si borras los datos del sitio o utilizas el botón "Nueva Partida" dentro del menú lateral, la partida local se reiniciará. En las partidas Multijugador Online, el estado del mundo se respalda en la nube asociado al código de tu sala.¿Puedo jugar con amigos desde distintos celulares o computadoras?
-Sí. Crea una partida en el modo "Crear Sala Amigos (2-6)", asigna los clubes de cada participante y, dentro del juego, pulsa "Publicar Sala Online". Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción "Unirse a Sala Online" en sus propios dispositivos.10. Derechos de Autor y LicenciaCopyright © 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26).Este proyecto es software libre y de código abierto distribuido bajo los términos de la Licencia MIT:PlaintextMIT License
+│   ├── ai/
+│   │   └── director.js               # Motor narrativo contextual: eventos post-partido, vestuario y ofertas
+│   ├── core/
+│   │   ├── rng.js                    # PRNG determinista Mulberry32 y utilidades estadísticas inyectables
+│   │   └── state.js                  # Store central reactivo, suscripciones por slices y conexión IndexedDB singleton
+│   ├── data/
+│   │   ├── world-database.js         # Catálogo maestro de ligas, clubes, colores, estadios y plantillas
+│   │   └── custom-legends.js         # Base de datos de futbolistas históricos y leyendas especiales
+│   ├── engine/
+│   │   ├── match-live.js             # Simulación tick a tick en vivo, IA rival, tácticas y sustituciones
+│   │   ├── quick-sim.js              # Resolución rápida ponderada por los 11 titulares y forma física
+│   │   ├── competitions.js           # Generador de calendarios, tablas, copas y simulación IA con XI reales
+│   │   ├── transfers.js              # Valoración dinámica exponencial, desglose, compras y ventas
+│   │   ├── market-advanced.js        # Sala de negociación interactiva, contraofertas, cesiones y mercado IA
+│   │   ├── economy-market.js         # Escala salarial realista, ventanas de fichajes, Deadline Day y sponsors
+│   │   ├── progression.js            # Avance de jornada, balance financiero semanal y renovaciones
+│   │   ├── season-transition.js      # Cierre de campaña, premios, Salón de la Fama y nueva temporada
+│   │   ├── world-longevity.js        # Envejecimiento, retiros por edad y creación de promesas (regens)
+│   │   ├── youth-scouting.js         # Ojeo juvenil por regiones y gestión de la Academia Sub-18
+│   │   ├── player-development.js     # Pool de agentes libres, cambio de posición y enfoque individual
+│   │   ├── medical.js                # Gestión de lesiones, recuperación física y sanciones por tarjetas
+│   │   ├── squad-manager.js          # Algoritmo de selección automática del mejor XI disponible
+│   │   ├── tactics-roles.js          # Definición de formaciones, coordenadas y penalización fuera de puesto
+│   │   ├── staff.js                  # Catálogo y mejoras de cuerpo técnico, ojeadores y estadio
+│   │   ├── stadium.js                # Cálculo de asistencia al estadio, porcentaje de lleno y taquilla
+│   │   ├── training.js               # Planes de entrenamiento semanal y su impacto en físico/progreso
+│   │   ├── career-hooks.js           # Progresión del mánager (XP, niveles, perks) y objetivos de directiva
+│   │   ├── multiplayer-local.js      # Gestión de turnos e intercambio de estado entre mánagers locales
+│   │   ├── multiplayer-online.js     # Sincronización en la nube con Supabase y saneamiento de mundo remoto
+│   │   └── audio.js                  # Sintetizador de efectos de sonido del partido mediante Web Audio API
+│   ├── ui/
+│   │   ├── dom-manager.js            # Controlador principal de navegación, ciclo de render y eventos globales
+│   │   ├── utils/
+│   │   │   └── sanitize.js           # Utilidades de escape y saneamiento HTML contra XSS en vistas DOM
+│   │   ├── views/
+│   │   │   ├── tabs/
+│   │   │   │   ├── home-inbox-tabs.js      # Vistas saneadas de Centro de Mando y Sala de Prensa/Inbox
+│   │   │   │   ├── squad-tactics-tabs.js   # Vistas saneadas de Plantilla, Contratos y Pizarra Táctica
+│   │   │   │   └── staff-transfers-tabs.js # Vistas saneadas de Academia Sub-18, Staff y Mercado
+│   │   │   ├── lobby-view.js         # Pantalla inicial de selección de club y salas multijugador
+│   │   │   ├── manager-tabs.js       # Barrel de exportación de pestañas operativas del mánager
+│   │   │   ├── match-view.js         # Interfaz de partido en vivo, marcador y controles tácticos
+│   │   │   └── competitions-view.js  # Tablas de clasificación, copas y calendario internacional
+│   │   ├── components/
+│   │   │   └── ui-helpers.js         # Badges de OVR, barras de progreso, camisetas SVG y pestañas
+│   │   ├── pitch-renderer.js         # Renderizado 2D del campo, líneas, jugadores y balón en Canvas
+│   │   ├── match-cinematics.js       # Banners animados de gol en vivo y animación de simulación rápida
+│   │   ├── player-modal.js           # Ficha detallada del jugador, desglose de precio y sala de negociación
+│   │   ├── badges.js                 # Generador vectorial SVG de escudos personalizados por club
+│   │   ├── tactics-extras.js         # Controles complementarios de pizarra e instrucciones tácticas
+│   │   ├── world-expansion-ui.js     # Componentes visuales de ligas internacionales y expansión
+│   │   └── toast.js                  # Sistema de notificaciones flotantes no intrusivas
+│   └── main.js                       # Punto de entrada único (hidratación, UI y registro PWA)
+├── .env.example                      # Plantilla de variables de entorno públicas para Supabase
+├── .prettierrc                       # Reglas de formato de código de Prettier
+├── eslint.config.js                  # Configuración plana de análisis estático ESLint 10
+├── index.html                        # Documento HTML5 raíz con metadatos PWA
+├── LICENSE.txt                       # Archivo oficial de Licencia MIT
+├── manifest.json                     # Manifiesto de aplicación web instalable (WSWM 26)
+├── package.json                      # Definición del paquete, dependencias y scripts (Vite, Vitest, ESLint)
+└── README.md                         # Documentación técnica y funcional completa del proyecto
+```
+
+---
+
+## 7. Historial de Auditoría y Correcciones Técnicas
+
+Durante las fases de saneamiento y auditoría técnica del código base se implementaron las siguientes mejoras estructurales:
+
+- **Saneamiento Anti-XSS y Frontera Segura de Datos (`src/ui/utils/sanitize.js`, `src/engine/multiplayer-online.js`):** Escape de todas las cadenas dinámicas renderizadas en el DOM mediante `escapeHtml` y validación estructural estricta (`sanitizeRemoteWorld`) sobre los mundos descargados desde Supabase.
+- **Migración de Credenciales a Variables de Entorno (`.env.example`, `.gitignore`, `multiplayer-online.js`):** Extracción de la URL y clave pública de Supabase hacia `import.meta.env.VITE_SUPABASE_URL` y `import.meta.env.VITE_SUPABASE_ANON_KEY`, desactivando limpiamente el modo online si no están configuradas.
+- **Bootstrap Único y Service Worker Seguro (`src/main.js`, `index.html`, `public/sw.js`):** Unificación de la inicialización tras `hydrationReady` y actualización del Service Worker (`wswm26-v2`) con estrategia _network-first_ para navegaciones HTML y exclusión de orígenes externos.
+- **PRNG Determinista e Inyectable (`src/core/rng.js`, `tests/engine-deterministic.test.js`):** Implementación de Mulberry32 inyectable en fichajes, simulación rápida, partidos IA y director narrativo para habilitar pruebas unitarias 100 % reproducibles.
+- **Simulación de Ligas IA con Plantillas Reales (`src/engine/competitions.js`):** Evaluación de los 11 titulares reales (`evaluateClubLineupStrength`), fatiga y moral en los encuentros disputados entre clubes controlados por la IA.
+- **Persistencia Asíncrona sin Bloqueos (`src/core/state.js`):** Guardado principal en IndexedDB con _debounce_ y exclusión del estado efímero `liveMatch` en memoria RAM durante los partidos en vivo.
+- **Director Narrativo Contextual y Calidad de Código (`src/ai/director.js`, `eslint.config.js`, `.prettierrc`):** Eventos dinámicos sensibles al estado real del club (finanzas, moral, rachas y lesiones) y verificación continua mediante ESLint 10 y Prettier.
+
+---
+
+## 8. Guía de Colaboración y Flujo de Trabajo (Git Flow)
+
+Las contribuciones de código, reportes de errores y propuestas de diseño son bienvenidas. Para mantener la estabilidad del despliegue continuo en Vercel, todo colaborador debe respetar las siguientes normas:
+
+### 1. Estructura de Ramas
+
+- **`main` (Producción):** Contiene exclusivamente código estable, probado y libre de errores bloqueantes. Esta rama está conectada directamente al dominio público en Vercel. Están prohibidos los _commits_ directos sobre `main`.
+- **`developer` (Integración y Pruebas):** Rama principal de desarrollo donde se integran y prueban todas las nuevas características antes de promoverlas a `main`.
+
+### 2. Proceso para Desarrolladores
+
+1. Crea una rama nueva partiendo siempre desde `developer` actualizada, utilizando una convención de nombres clara:
+   - `feat/nombre-de-la-funcion` → Para nuevas características (ej. `feat/dynamic-market`).
+   - `fix/descripcion-del-bug` → Para corrección de errores (ej. `fix/transfers-inbox-crash`).
+   - `refactor/nombre-del-modulo` → Para limpieza o modularización interna (ej. `refactor/split-dom-manager`).
+   - `docs/tema` → Para actualizaciones de documentación o especificaciones.
+2. **Verificación Previa:** Antes de abrir un Pull Request hacia `developer`, verifica localmente que:
+   - El análisis estático (`npm run lint`) finalice con 0 errores y 0 advertencias.
+   - Las pruebas unitarias (`npm test`) pasen al 100 %.
+   - La compilación de producción (`npm run build`) finalice limpiamente sin errores de sintaxis ni importaciones rotas.
+
+---
+
+## 9. Preguntas Frecuentes (FAQ)
+
+- **¿El juego utiliza Inteligencia Artificial generativa (ChatGPT, Gemini, Claude, etc.) durante las partidas?**
+  No. Toda la simulación de partidos, decisiones de fichajes de los clubes rivales y eventos narrativos de `src/ai/director.js` funcionan mediante algoritmos deterministas, probabilidades ponderadas por atributos y evaluación contextual local en el navegador. Esto garantiza que WSWM 26 sea 100 % gratuito, tenga latencia cero y nunca dependa de cuotas o claves de APIs externas.
+
+- **¿Necesito descargar o instalar algún programa para jugar?**
+  No. Al estar hospedado en Vercel, el juego funciona directamente desde cualquier navegador web moderno. Si lo deseas, puedes instalarlo como Progressive Web App (PWA) para tener un icono en tu escritorio o pantalla de inicio y jugar sin conexión a internet.
+
+- **¿Por qué los nombres de algunos clubes o competiciones son adaptados?**
+  Para respetar los derechos de propiedad intelectual y marcas registradas de ligas, federaciones y clubes profesionales reales, World Soccer Web Manager utiliza nombres inspirados en ciudades reales, colores históricos y tradiciones futbolísticas sin plagiar marcas comerciales.
+
+- **¿Dónde se guardan mis partidas y cómo evito perder mi progreso?**
+  En IndexedDB dentro del almacenamiento local de tu navegador web. Si borras los datos del sitio o utilizas el botón _"Nueva Partida"_ dentro del menú lateral, la partida local se reiniciará. En las partidas Multijugador Online, el estado del mundo se respalda en la nube asociado al código de tu sala.
+
+- **¿Puedo jugar con amigos desde distintos celulares o computadoras?**
+  Sí. Crea una partida en el modo _"Crear Sala Amigos (2-6)"_, asigna los clubes de cada participante y, dentro del juego, pulsa _"Publicar Sala Online"_. Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción _"Unirse a Sala Online"_ en sus propios dispositivos.
+
+---
+
+## 10. Derechos de Autor y Licencia
+
+Copyright © 2026 Juan Leyton y colaboradores de **World Soccer Web Manager (WSWM 26)**.
+
+Este proyecto es software libre y de código abierto distribuido bajo los términos de la Licencia MIT:
+
+```text
+MIT License
 
 Copyright (c) 2026 Juan Leyton - World Soccer Web Manager
 
@@ -253,3 +367,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```

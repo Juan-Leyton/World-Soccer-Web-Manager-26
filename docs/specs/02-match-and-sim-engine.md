@@ -1,6 +1,3 @@
-### 2. Archivo: `docs/specs/02-match-and-sim-engine.md`
-
-```markdown
 # Especificación 02: Motores de Simulación (En Vivo 2D y Simulación Rápida)
 
 ## 1. Reglas de Negocio — Simulación Rápida (`src/engine/quick-sim.js`)
@@ -72,4 +69,3 @@
 - **Dado** un partido correspondiente a `cup_1` o `cont_1` que llega al minuto 90 con marcador `1 - 1`
 - **Cuando** finaliza el tiempo reglamentario
 - **Entonces** se resuelve una tanda de penales y el partido finaliza con un ganador definido (sin empate final)
-```
