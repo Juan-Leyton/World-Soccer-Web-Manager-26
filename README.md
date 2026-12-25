@@ -118,7 +118,7 @@ Para clonar, modificar, depurar o integrar nuevas funcionalidades en el código 
 
 ### Requisitos de Servicios en la Nube (Opcionales / Producción)
 
-- **Supabase (Backend Multijugador Online):** Necesario únicamente si deseas levantar tu propia base de datos para salas multijugador online. Requiere crear un proyecto gratuito en [Supabase](https://supabase.com/) con una tabla `rooms` (campos `room_code`, `season`, `round`, `state_json`, `updated_at`) y configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+- **Supabase (Backend Multijugador Online):** Necesario únicamente si deseas levantar tu propia base de datos para salas multijugador online. Requiere crear un proyecto gratuito en [Supabase](https://supabase.com/) con una tabla `wfm_rooms` (campos `room_code`, `season`, `round`, `state_json`, `updated_at`) y configurar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 - **Vercel (Alojamiento y CI/CD):** El repositorio está vinculado a [Vercel](https://vercel.com/) para despliegues automáticos: cada actualización en la rama `main` actualiza la versión pública de producción, mientras que la rama `developer` genera entornos de vista previa (_Preview Deployments_) para pruebas.
 
 ---
@@ -148,9 +148,9 @@ Si deseas trabajar sobre el código fuente en tu máquina:
 1. **Obtener el código y situarse en la rama de desarrollo:**
 
    ```bash
-   git clone https://github.com/Juan-Leyton/AI-FOOTBALL-MANAGER.git
-   cd AI-FOOTBALL-MANAGER
-   git checkout developer
+   git clone https://github.com/Juan-Leyton/World-Soccer-Web-Manager-26.git
+   cd World-Soccer-Web-Manager-26
+   git checkout Developer
    ```
 
 2. **Instalar las dependencias definidas en `package.json`:**
@@ -353,13 +353,17 @@ Este proyecto es software libre y de código abierto distribuido bajo los térmi
 ```text
 MIT License
 
-Sí. Crea una partida en el modo *"Crear Sala Amigos (2-6)"*, asigna los clubes de cada participante y, dentro del juego, pulsa *"Publicar Sala Online"*. Comparte el código de 6 caracteres con tus amigos para que ingresen desde la opción *"Unirse a Sala Online"* en sus propios dispositivos.
+Copyright (c) 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26)
 
----
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-## 10. Derechos de Autor y Licencia
-
-Copyright © 2026 Juan Leyton y colaboradores de World Soccer Web Manager (WSWM 26).
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

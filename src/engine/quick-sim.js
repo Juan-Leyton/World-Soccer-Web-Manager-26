@@ -105,7 +105,11 @@ export function computeQuickMatchOutcome(state, nextEvent, rng = Math.random) {
   const homeClub = state.clubs[homeId];
   const awayClub = state.clubs[awayId];
   const isUserHome = homeId === uid;
-  const isKnockout = nextEvent.compId === "cup_1" || nextEvent.compId === "cont_1";
+  const compTourney = state.competitions?.[nextEvent.compId];
+  const isKnockout =
+    nextEvent.compId === "cup_1" ||
+    ((nextEvent.compId === "cont_1" || nextEvent.compId === "cont_challenge") &&
+      compTourney?.phase === "knockout");
 
   const userMentality = state.clubs[uid]?.tactics?.mentality ?? 55;
   const mentalityBoost = (userMentality - 50) * 0.008;
@@ -176,7 +180,9 @@ export function simulateQuickMatch(options = {}) {
 
   advanceMedicalRecovery();
   completeRoundWithUserResult(outcome.homeId, outcome.awayId, outcome.gh, outcome.ga, nextEvent.compId);
-  recordMatchInCareer(outcome.gh, outcome.ga);
+  const userGoals = outcome.isUserHome ? outcome.gh : outcome.ga;
+  const rivalGoals = outcome.isUserHome ? outcome.ga : outcome.gh;
+  recordMatchInCareer(userGoals, rivalGoals);
   processRoundProgression(outcome.isUserHome);
   triggerPostMatchEvent();
   maybeGenerateIncomingOffer({ rng });

@@ -212,6 +212,7 @@ export function renderCupCard(state, compKey, icon) {
 export function renderCompetitionsTab(state, selectedStandingsView = "league_1") {
   const otherLeagues = Object.values(state.competitions?.otherLeagues || {});
   const hallOfFame = state.hallOfFame || [];
+  const records = state.clubRecords || {};
   const mpManagers = state.mpManagers || [];
   const coeffs = Object.values(state.competitions?.leagueCoefficients || {}).sort((a, b) => b.pts - a.pts);
 
@@ -383,5 +384,48 @@ export function renderCompetitionsTab(state, selectedStandingsView = "league_1")
     `
         : ""
     }
+
+    <div class="fm-card">
+      <h3>🏆 Museo de Récords Históricos del Club</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; font-size:12.5px;">
+        <div style="background:rgba(6,9,19,0.72); border:1px solid var(--panel-border); border-radius:10px; padding:10px;">
+          <small style="color:var(--text-muted); display:block;">Mayor Goleada</small>
+          <b>${records.biggestWin ? `${escapeHtml(records.biggestWin.score)} (${escapeHtml(records.biggestWin.clubName)}, T${records.biggestWin.season})` : "Sin registro"}</b>
+        </div>
+        <div style="background:rgba(6,9,19,0.72); border:1px solid var(--panel-border); border-radius:10px; padding:10px;">
+          <small style="color:var(--text-muted); display:block;">Racha Invicta Máx. / Actual</small>
+          <b>${records.unbeatenStreak || 0} / ${records.currentUnbeaten || 0} PJ</b>
+        </div>
+        <div style="background:rgba(6,9,19,0.72); border:1px solid var(--panel-border); border-radius:10px; padding:10px;">
+          <small style="color:var(--text-muted); display:block;">Fichaje Récord</small>
+          <b>${records.recordSigning ? `${escapeHtml(records.recordSigning.playerName)} (${(records.recordSigning.amount / 1e6).toFixed(1)} M€)` : "Sin registro"}</b>
+        </div>
+        <div style="background:rgba(6,9,19,0.72); border:1px solid var(--panel-border); border-radius:10px; padding:10px;">
+          <small style="color:var(--text-muted); display:block;">Venta Récord</small>
+          <b>${records.recordSale ? `${escapeHtml(records.recordSale.playerName)} (${(records.recordSale.amount / 1e6).toFixed(1)} M€)` : "Sin registro"}</b>
+        </div>
+        <div style="background:rgba(6,9,19,0.72); border:1px solid var(--panel-border); border-radius:10px; padding:10px;">
+          <small style="color:var(--text-muted); display:block;">Máximo Goleador en Temporada</small>
+          <b>${records.topSeasonScorer ? `${escapeHtml(records.topSeasonScorer.playerName)} (${records.topSeasonScorer.goals} goles, T${records.topSeasonScorer.season})` : "Sin registro"}</b>
+        </div>
+      </div>
+      ${
+        Array.isArray(records.ballonDorWinners) && records.ballonDorWinners.length > 0
+          ? `
+        <div style="margin-top:12px;">
+          <small style="color:var(--text-muted); display:block; margin-bottom:6px; font-weight:700;">🌟 Historial Balón de Oro</small>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${records.ballonDorWinners
+              .map(
+                w =>
+                  `<span style="background:rgba(250,204,21,0.14); border:1px solid rgba(250,204,21,0.35); color:#fde047; padding:4px 9px; border-radius:8px; font-size:12px;">T${w.season}: <b>${escapeHtml(w.name)}</b> (${escapeHtml(w.clubName)}, ${Number(w.score || 0).toFixed(1)} pts)</span>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+          : ""
+      }
+    </div>
   `;
 }

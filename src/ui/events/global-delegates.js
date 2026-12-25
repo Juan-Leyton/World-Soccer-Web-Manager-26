@@ -21,6 +21,7 @@ import {
 import { startMultiplayerCareer, syncCurrentManagerSnapshot } from "../../engine/multiplayer-local.js";
 import { fetchOnlineRoom, joinOnlineRoomAsManager } from "../../engine/multiplayer-online.js";
 import { injectCustomLegends } from "../../data/custom-legends.js";
+import { generateSeasonSponsorOffers } from "../../engine/economy-market.js";
 import { triggerPostMatchEvent } from "../../ai/director.js";
 import {
   processRoundProgression,
@@ -290,6 +291,7 @@ export function registerGlobalDelegates(uiState, { render, syncOnlineIfActive, h
         ensureFreeAgentsPool();
         injectCustomLegends();
         ensureCareerHooksState();
+        generateSeasonSponsorOffers();
         return;
       }
 
@@ -339,7 +341,7 @@ export function registerGlobalDelegates(uiState, { render, syncOnlineIfActive, h
             advanceMedicalRecovery();
             applyPostMatchMedicalAndCards(m);
             completeRoundWithUserResult(m.homeId, m.awayId, m.gh, m.ga, compId);
-            recordMatchInCareer(m.gh, m.ga);
+            recordMatchInCareer(userGoals, rivalGoals);
             processRoundProgression(wasUserHome);
             triggerPostMatchEvent();
             maybeGenerateIncomingOffer();

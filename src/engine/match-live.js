@@ -3,7 +3,9 @@ import { chance, createSeededRng, pickRandom, randomFloat } from "../core/rng.js
 import { playGoalSound, playWhistleSound } from "./audio.js";
 import { isPlayerUnavailable } from "./medical.js";
 
-const defaultRng = createSeededRng();
+const defaultRng = createSeededRng(
+  globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()
+);
 
 export const FORMATIONS = {
   "4-3-3": [
@@ -255,7 +257,7 @@ export function stepLiveMatchSimulation(onFinishCallback, rng = defaultRng) {
   const m = state.liveMatch;
   if (!m || m.paused || m.finished) return;
 
-  store.update(["liveMatch", "players"], draft => {
+  store.updateMemory(["liveMatch", "players"], draft => {
     const lm = draft.liveMatch;
     if (!lm || lm.paused || lm.finished) return;
 
@@ -526,6 +528,10 @@ export function stepLiveMatchSimulation(onFinishCallback, rng = defaultRng) {
     updateTeamMovement(allAway, false, lm.awayTactic, ball, lm.counterAttackTimer > 0);
     separateOverlappingPlayers([...allHome, ...allAway]);
   });
+
+  if (store.get().liveMatch?.finished) {
+    store.flush();
+  }
 }
 
 function separateOverlappingPlayers(agents) {

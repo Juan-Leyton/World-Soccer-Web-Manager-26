@@ -1,8 +1,10 @@
 import { store } from "../core/state.js";
 import { initCompetitions } from "./competitions.js";
 import { TRAINING_PLANS } from "./training.js";
-import { SPONSORS_CATALOG, getRealisticWeeklyWage } from "./economy-market.js";
+import { getActiveSponsor, getRealisticWeeklyWage } from "./economy-market.js";
 import { simulateAiMarketActivity } from "./market-advanced.js";
+import { maybeTriggerSecretLegendAuction } from "./legends-pool.js";
+import { recordMatchInClubRecords } from "./club-records.js";
 
 export function renewPlayerContract(playerId) {
   const state = store.get();
@@ -39,28 +41,33 @@ export function renewPlayerContract(playerId) {
   return { ok: true, msg: `✍️ Contrato de ${player.name} renovado por 4 años.` };
 }
 
-export function recordMatchInCareer(gh, ga) {
-  store.update(["careerStats", "lastMatchWon"], draft => {
+export function recordMatchInCareer(userGoals, rivalGoals) {
+  store.update(["careerStats", "lastMatchWon", "clubRecords"], draft => {
     if (!draft.careerStats) {
       draft.careerStats = { played: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0 };
     }
     draft.careerStats.played += 1;
-    draft.careerStats.gf += gh;
-    draft.careerStats.ga += ga;
-    if (gh > ga) {
+    draft.careerStats.gf += userGoals;
+    draft.careerStats.ga += rivalGoals;
+    if (userGoals > rivalGoals) {
       draft.careerStats.wins += 1;
       draft.lastMatchWon = true;
-    } else if (gh === ga) {
+    } else if (userGoals === rivalGoals) {
       draft.careerStats.draws += 1;
       draft.lastMatchWon = false;
     } else {
       draft.careerStats.losses += 1;
       draft.lastMatchWon = false;
     }
+    recordMatchInClubRecords(draft, userGoals, rivalGoals, {
+      season: draft.season || 1,
+      clubName: draft.clubs?.[draft.userClubId]?.name || ""
+    });
   });
 }
 
-export function processRoundProgression(wasUserHome = true) {
+export function processRoundProgression(wasUserHome = true, options = {}) {
+  const { rng = Math.random } = options;
   store.update(["players", "inbox", "budget", "lastFinanceReport"], draft => {
     const fitnessLvl = draft.staff?.fitness || 1;
     const youthLvl = draft.staff?.youth || 1;
@@ -80,14 +87,13 @@ export function processRoundProgression(wasUserHome = true) {
     const stadiumMult = 1 + (stadiumLvl - 1) * 0.28;
     const ticketRevenue = wasUserHome ? Math.round(1350000 * confidenceBonus * stadiumMult) : 320000;
 
-    const sponsor =
-      SPONSORS_CATALOG.find(s => s.id === (userClub?.sponsorId || "sp_local")) || SPONSORS_CATALOG[0];
+    const sponsor = getActiveSponsor(draft, userClub);
     const sponsorIncome = sponsor.weekly + (draft.lastMatchWon ? sponsor.winBonus : 0);
 
     const totalIncome = ticketRevenue + sponsorIncome;
     const netBalance = totalIncome - totalExpenses;
 
-    draft.budget = Math.max(0, (draft.budget || 0) + netBalance);
+    draft.budget = (draft.budget || 0) + netBalance;
     draft.lastFinanceReport = {
       ticketRevenue: totalIncome,
       weeklyWages: totalExpenses,
@@ -129,8 +135,9 @@ export function processRoundProgression(wasUserHome = true) {
     });
   });
 
-  // Mercado vivo de IA entre clubes rivales
-  simulateAiMarketActivity();
+  // Mercado vivo de IA entre clubes rivales y subastas secretas de leyendas
+  simulateAiMarketActivity({ rng });
+  maybeTriggerSecretLegendAuction({ rng });
 }
 
 export function advanceSeason() {

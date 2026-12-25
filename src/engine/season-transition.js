@@ -2,8 +2,17 @@ import { store } from "../core/state.js";
 import { chance, createSeededRng, randomFloat } from "../core/rng.js";
 import { initCompetitions, initLeagueCoefficients, isSouthAmericanClub } from "./competitions.js";
 import { grantTitleLegendReward, spawnEliteLegendRegen } from "./legends-pool.js";
+import { generateSeasonSponsorOffers } from "./economy-market.js";
+import {
+  computeBallonDorPodium,
+  ensureClubRecords,
+  recordBallonDorWinner,
+  updateTopSeasonScorerRecord
+} from "./club-records.js";
 
-const defaultRng = createSeededRng();
+const defaultRng = createSeededRng(
+  globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()
+);
 
 function getSortedStandings(leagueObj) {
   if (!leagueObj?.standings) return [];
@@ -91,6 +100,21 @@ function processPromotionRelegation(draft, comps, rng = defaultRng) {
   return summaryLines;
 }
 
+export function isSeasonPendingTransition(state) {
+  if (!state || !state.userClubId || state.liveMatch) return false;
+  const league = state.competitions?.league_1;
+  if (!league || !Array.isArray(league.schedule) || league.schedule.length === 0) return false;
+  return (league.currentRound || 0) >= league.schedule.length;
+}
+
+export function recoverPendingSeasonTransition(state, onSeasonEnd) {
+  if (!isSeasonPendingTransition(state)) return false;
+  if (typeof onSeasonEnd === "function") {
+    onSeasonEnd(state.season || 1);
+  }
+  return true;
+}
+
 export function runEndOfSeasonTransition(options = {}) {
   const { rng = defaultRng } = options;
   const state = store.get();
@@ -104,9 +128,29 @@ export function runEndOfSeasonTransition(options = {}) {
   const goldenBootWinner = [...allPlayers].sort(
     (a, b) => (b.goals || 0) - (a.goals || 0) || b.ovr - a.ovr
   )[0];
-  const ballonDorWinner = [...allPlayers].sort(
-    (a, b) => b.ovr + (b.goals || 0) * 0.45 - (a.ovr + (a.goals || 0) * 0.45)
-  )[0];
+  const allLeaguesForAwards = [comps.league_1, ...Object.values(comps.otherLeagues || {})].filter(Boolean);
+  const wonContinentalIds = new Set(
+    [comps.cont_1?.championId, comps.cont_2?.championId].filter(Boolean)
+  );
+  const wonLeagueIds = new Set(
+    allLeaguesForAwards.map(lg => getTopLeagueClubs(lg, 1)[0]).filter(Boolean)
+  );
+  const ballonDorPodium = computeBallonDorPodium(allPlayers, { wonContinentalIds, wonLeagueIds });
+  const ballonDorWinner = ballonDorPodium[0];
+  const goldenBootSnapshot = goldenBootWinner
+    ? {
+        name: goldenBootWinner.name,
+        clubId: goldenBootWinner.clubId,
+        goals: goldenBootWinner.goals || 0
+      }
+    : null;
+  const ballonDorSnapshot = ballonDorWinner ? { ...ballonDorWinner } : null;
+  const userTopScorer = allPlayers
+    .filter(p => p.clubId === uid)
+    .sort((a, b) => (b.goals || 0) - (a.goals || 0) || b.ovr - a.ovr)[0];
+  const userTopScorerSnapshot = userTopScorer
+    ? { name: userTopScorer.name, goals: userTopScorer.goals || 0 }
+    : null;
 
   let awardBonus = 0;
   let confBonus = 0;
@@ -163,11 +207,20 @@ export function runEndOfSeasonTransition(options = {}) {
       "boardConfidence",
       "trophies",
       "inbox",
-      "lastYouthSeason"
+      "lastYouthSeason",
+      "clubRecords"
     ],
     draft => {
       draft.season = nextSeason;
       draft.lastYouthSeason = 0;
+      ensureClubRecords(draft);
+      updateTopSeasonScorerRecord(draft, userTopScorerSnapshot, prevSeason);
+      if (ballonDorSnapshot) {
+        recordBallonDorWinner(draft, ballonDorSnapshot, {
+          season: prevSeason,
+          clubName: draft.clubs[ballonDorSnapshot.clubId]?.name || "-"
+        });
+      }
 
       // Envejecimiento, devolución de cesiones, evolución y retiros
       Object.values(draft.players || {}).forEach(p => {
@@ -292,12 +345,24 @@ export function runEndOfSeasonTransition(options = {}) {
       draft.budget = (draft.budget || 0) + tvRights + awardBonus + supercupPrize;
       draft.boardConfidence = Math.min(100, (draft.boardConfidence || 80) + confBonus);
 
+      if (wonLeague) {
+        draft.trophies = [
+          ...(draft.trophies || []),
+          { title: comps.league_1?.name || "Liga Nacional", season: prevSeason }
+        ];
+      }
       if (supercupWon) {
         draft.trophies = [...(draft.trophies || []), { title: "Supercopa de Apertura", season: nextSeason }];
       }
 
-      const gbClub = draft.clubs[goldenBootWinner?.clubId]?.name || "-";
-      const bdClub = draft.clubs[ballonDorWinner?.clubId]?.name || "-";
+      const gbClub = draft.clubs[goldenBootSnapshot?.clubId]?.name || "-";
+      const bdClub = draft.clubs[ballonDorSnapshot?.clubId]?.name || "-";
+      const podiumLine = ballonDorPodium
+        .map(
+          (cand, idx) =>
+            `${idx + 1}º ${cand.name} (${draft.clubs[cand.clubId]?.name || "-"}, ${cand.score.toFixed(1)} pts)`
+        )
+        .join(" · ");
       const inElite = qualifiedEuroElite.includes(uid) || qualifiedSaElite.includes(uid);
       const inChallenge = qualifiedEuroChallenge.includes(uid) || qualifiedSaChallenge.includes(uid);
       const contMsg = inElite
@@ -320,8 +385,9 @@ export function runEndOfSeasonTransition(options = {}) {
           title: `🏆 Gala Oficial Fin de Temporada ${prevSeason} → Inicio T${nextSeason}`,
           date: `Temporada ${nextSeason}`,
           body: `
-          🌟 <b>Balón de Oro:</b> ${ballonDorWinner?.name || "-"} (${bdClub}, OVR ${ballonDorWinner?.ovr || "-"})<br>
-          👟 <b>Bota de Oro:</b> ${goldenBootWinner?.name || "-"} (${gbClub}, ${goldenBootWinner?.goals || 0} goles)<br>
+          🌟 <b>Balón de Oro:</b> ${ballonDorSnapshot?.name || "-"} (${bdClub}, OVR ${ballonDorSnapshot?.ovr || "-"})<br>
+          🏅 <b>Podio Top 3:</b> ${podiumLine || "-"}<br>
+          👟 <b>Bota de Oro:</b> ${goldenBootSnapshot?.name || "-"} (${gbClub}, ${goldenBootSnapshot?.goals || 0} goles)<br>
           🌍 <b>Competición Internacional T${nextSeason}:</b> ${contMsg}<br>
           💰 <b>Ingresos Derechos TV:</b> +${(tvRights / 1e6).toFixed(1)} M€ ${supercupWon ? `| 🏆 Supercopa ganada (+4.00 M€)` : ""} ${awardBonus > 0 ? `| 🏅 Bono Premios (+${(awardBonus / 1e6).toFixed(1)} M€)` : ""}${regenLine}${promoSection}
         `,
@@ -338,4 +404,6 @@ export function runEndOfSeasonTransition(options = {}) {
   } else if (wonCup) {
     grantTitleLegendReward(comps.cup_1?.name || "Copa Nacional");
   }
+
+  generateSeasonSponsorOffers({ now: options.now });
 }

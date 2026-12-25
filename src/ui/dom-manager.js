@@ -3,7 +3,7 @@ import { getNextUserEvent } from "../engine/competitions.js";
 import { startLiveMatch } from "../engine/match-live.js";
 import { buyPlayer, sellPlayer, respondToTransferOffer } from "../engine/transfers.js";
 import { makeLowballOffer, loanPlayer, resolveNegotiationCounter } from "../engine/market-advanced.js";
-import { runEndOfSeasonTransition } from "../engine/season-transition.js";
+import { runEndOfSeasonTransition, recoverPendingSeasonTransition } from "../engine/season-transition.js";
 import { autoPickBestXI } from "../engine/squad-manager.js";
 import { simulateQuickMatch } from "../engine/quick-sim.js";
 import {
@@ -75,6 +75,7 @@ export function initUI() {
 
   store.subscribe(render);
   render();
+  recoverPendingSeasonTransition(store.get(), handleSeasonEndHooks);
 }
 
 function syncOnlineIfActive() {

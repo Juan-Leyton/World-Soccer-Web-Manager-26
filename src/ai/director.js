@@ -3,7 +3,7 @@
  */
 import { store } from "../core/state.js";
 import { chance, pickRandom } from "../core/rng.js";
-import { escapeHtml } from "../ui/utils/sanitize.js";
+import { selectClubSponsor } from "../engine/economy-market.js";
 
 function analyzeClubContext(state) {
   const uid = state.userClubId;
@@ -36,7 +36,7 @@ function analyzeClubContext(state) {
 }
 
 function buildContextualEventPool(ctx) {
-  const clubName = escapeHtml(ctx.club.name);
+  const clubName = ctx.club.name;
   const candidates = [];
 
   // 1. Crisis financiera o oportunidad de patrocinio
@@ -76,7 +76,7 @@ function buildContextualEventPool(ctx) {
   // 2. Tensión real en el vestuario cuando hay jugadores descontentos o mala racha
   if (ctx.unhappyPlayers.length > 0 || ctx.streak <= -2) {
     const rebel = ctx.unhappyPlayers[0] || ctx.topStar;
-    const rebelName = escapeHtml(rebel?.name || "un referente del plantel");
+    const rebelName = rebel?.name || "un referente del plantel";
     candidates.push({
       templateKey: "ev_star_unhappy",
       weight: 4,
@@ -98,7 +98,7 @@ function buildContextualEventPool(ctx) {
   // 3. Sobrecarga física o enfermería activa
   if (ctx.injuredPlayers.length > 0 || ctx.tiredStarters.length >= 3) {
     const injured = ctx.injuredPlayers[0];
-    const focusName = escapeHtml(injured?.name || "varios titulares");
+    const focusName = injured?.name || "varios titulares";
     candidates.push({
       templateKey: "ev_medical_lab",
       weight: 3,
@@ -184,19 +184,19 @@ export function maybeGenerateManagerJobOffer(state, { rng = Math.random, now = D
   if (!suitors.length) return null;
 
   const targetClub = pickRandom(suitors, rng);
-  const safeClubName = escapeHtml(targetClub.name);
-  const safeLeagueName = escapeHtml(targetClub.leagueName);
-  const safeCountry = escapeHtml(targetClub.country);
+  const clubName = targetClub.name;
+  const leagueName = targetClub.leagueName;
+  const country = targetClub.country;
 
   return {
     id: `job_offer_${targetClub.id}_${now()}`,
     type: "manager_job_offer",
     targetClubId: targetClub.id,
-    title: `💼 Oferta de Banquillo Internacional: ${targetClub.flag || ""} ${safeClubName}`,
-    body: `La directiva de <b>${safeClubName}</b> (${safeLeagueName}, OVR ${targetClub.ovr}) está impresionada con tu palmarés y te ofrece tomar las riendas del club de inmediato con un presupuesto de <b>${((targetClub.budget || 45000000) / 1e6).toFixed(1)} M€</b>.<br><br><i>⚠️ Si aceptas, abandonarás tu club actual y te trasladarás a ${safeCountry}.</i>`,
+    title: `💼 Oferta de Banquillo Internacional: ${targetClub.flag || ""} ${clubName}`,
+    body: `La directiva de ${clubName} (${leagueName}, OVR ${targetClub.ovr}) está impresionada con tu palmarés y te ofrece tomar las riendas del club de inmediato con un presupuesto de ${((targetClub.budget || 45000000) / 1e6).toFixed(1)} M€.\n\n⚠️ Si aceptas, abandonarás tu club actual y te trasladarás a ${country}.`,
     date: `Temporada ${state.season || 1}`,
     choices: [
-      { label: `✍️ Firmar por ${safeClubName} (${safeLeagueName})` },
+      { label: `✍️ Firmar por ${clubName} (${leagueName})` },
       { label: "Rechazar oferta y seguir en mi club actual (+4% Confianza)" }
     ],
     resolved: false
@@ -292,6 +292,20 @@ export function resolveInboxChoice(eventId, choiceIdx, options = {}) {
 
   const choice = ev.choices[choiceIdx];
   if (!choice) return;
+
+  if (ev.type === "sponsor_selection") {
+    if (choice.sponsorOfferId) {
+      selectClubSponsor(choice.sponsorOfferId);
+    }
+    store.update(["inbox"], draft => {
+      const target = draft.inbox.find(item => item.id === eventId);
+      if (target) {
+        target.resolved = true;
+        target.chosenLabel = choice.label;
+      }
+    });
+    return;
+  }
 
   if (ev.type === "manager_job_offer") {
     store.update(
