@@ -15,7 +15,16 @@ let state = {
   boardConfidence: 85,
   clubs: {},
   players: {},
-  competitions: {}
+  competitions: {},
+  clubRecords: {
+    biggestWin: null,
+    unbeatenStreak: 0,
+    currentUnbeaten: 0,
+    recordSigning: null,
+    recordSale: null,
+    topSeasonScorer: null,
+    ballonDorWinners: []
+  }
 };
 
 // Cada entrada guarda { fn, filter: Set<string> | null }

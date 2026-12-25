@@ -3,6 +3,7 @@
  */
 import { store } from "../core/state.js";
 import { chance, pickRandom } from "../core/rng.js";
+import { selectClubSponsor } from "../engine/economy-market.js";
 
 function analyzeClubContext(state) {
   const uid = state.userClubId;
@@ -291,6 +292,20 @@ export function resolveInboxChoice(eventId, choiceIdx, options = {}) {
 
   const choice = ev.choices[choiceIdx];
   if (!choice) return;
+
+  if (ev.type === "sponsor_selection") {
+    if (choice.sponsorOfferId) {
+      selectClubSponsor(choice.sponsorOfferId);
+    }
+    store.update(["inbox"], draft => {
+      const target = draft.inbox.find(item => item.id === eventId);
+      if (target) {
+        target.resolved = true;
+        target.chosenLabel = choice.label;
+      }
+    });
+    return;
+  }
 
   if (ev.type === "manager_job_offer") {
     store.update(

@@ -82,6 +82,85 @@ export function getTransferWindowStatus(state) {
   };
 }
 
+export function getActiveSponsor(state, club = null) {
+  const targetClub = club || state?.clubs?.[state?.userClubId];
+  if (targetClub?.activeSponsorOffer) return targetClub.activeSponsorOffer;
+  const sponsorId = targetClub?.sponsorId || "sp_local";
+  return SPONSORS_CATALOG.find(s => s.id === sponsorId) || SPONSORS_CATALOG[0];
+}
+
+export function buildSeasonSponsorOffers(club) {
+  const ovr = club?.ovr || 75;
+  const eligible = SPONSORS_CATALOG.filter(s => ovr >= s.minOvr);
+  const base = eligible[eligible.length - 1] || SPONSORS_CATALOG[0];
+
+  return [
+    {
+      id: `offer_fixed_${base.id}`,
+      baseId: base.id,
+      tier: "fixed",
+      name: `${base.name} (Seguro)`,
+      weekly: Math.round(base.weekly * 1.2),
+      winBonus: Math.round(base.winBonus * 0.4),
+      minOvr: base.minOvr,
+      desc: "Contrato Seguro: fijo alto y menor bono por victoria."
+    },
+    {
+      id: `offer_balanced_${base.id}`,
+      baseId: base.id,
+      tier: "balanced",
+      name: `${base.name} (Equilibrado)`,
+      weekly: Math.round(base.weekly * 1.0),
+      winBonus: Math.round(base.winBonus * 1.0),
+      minOvr: base.minOvr,
+      desc: "Contrato Equilibrado: balance entre ingreso fijo y prima."
+    },
+    {
+      id: `offer_bonus_${base.id}`,
+      baseId: base.id,
+      tier: "bonus",
+      name: `${base.name} (Bonos)`,
+      weekly: Math.round(base.weekly * 0.65),
+      winBonus: Math.round(base.winBonus * 1.85),
+      minOvr: base.minOvr,
+      desc: "Contrato por Objetivos: fijo bajo y gran bono por victoria."
+    }
+  ];
+}
+
+export function generateSeasonSponsorOffers({ now = Date.now } = {}) {
+  const state = store.get();
+  const club = state.clubs?.[state.userClubId];
+  if (!club) return null;
+
+  const season = state.season || 1;
+  const offers = buildSeasonSponsorOffers(club);
+  const event = {
+    id: `sponsor_offers_s${season}_${now()}`,
+    type: "sponsor_selection",
+    title: `🤝 Elección de Patrocinador Principal (Temporada ${season})`,
+    body: `Selecciona una de las 3 propuestas comerciales para ${club.name}. Mientras no elijas, percibirás el contrato Seguro por defecto.`,
+    date: `Temporada ${season}`,
+    resolved: false,
+    choices: offers.map(offer => ({
+      sponsorOfferId: offer.id,
+      label: `${offer.name} — ${(offer.weekly / 1e6).toFixed(2)} M€/sem · +${(offer.winBonus / 1e6).toFixed(2)} M€/vic.`
+    }))
+  };
+
+  store.update(["sponsorOffers", "clubs", "inbox"], draft => {
+    draft.sponsorOffers = offers;
+    if (draft.clubs?.[club.id]) {
+      draft.clubs[club.id].sponsorId = offers[0].baseId;
+      draft.clubs[club.id].activeSponsorOffer = offers[0];
+    }
+    if (!Array.isArray(draft.inbox)) draft.inbox = [];
+    draft.inbox.unshift(event);
+  });
+
+  return { offers, event };
+}
+
 // Resumen financiero completo del club del usuario
 export function getClubFinancialBreakdown(state) {
   const club = state.clubs?.[state.userClubId];
@@ -92,8 +171,7 @@ export function getClubFinancialBreakdown(state) {
   const staff = state.staff || { fitness: 1, scout: 1, youth: 1, stadium: 1 };
   const staffUpkeep = (staff.fitness + staff.scout + staff.youth + staff.stadium - 4) * 55000;
 
-  const sponsorId = club.sponsorId || "sp_local";
-  const sponsor = SPONSORS_CATALOG.find(s => s.id === sponsorId) || SPONSORS_CATALOG[0];
+  const sponsor = getActiveSponsor(state, club);
 
   const stadiumLvl = staff.stadium || 1;
   const estTicketAvg = Math.round((28000 + stadiumLvl * 9500) * (14 + (club.ovr - 70) * 0.9) * 0.45);
@@ -112,14 +190,23 @@ export function getClubFinancialBreakdown(state) {
 export function selectClubSponsor(sponsorId) {
   const state = store.get();
   const club = state.clubs?.[state.userClubId];
-  const sp = SPONSORS_CATALOG.find(s => s.id === sponsorId);
+  const seasonalOffer = (state.sponsorOffers || []).find(o => o.id === sponsorId);
+  const sp = seasonalOffer || SPONSORS_CATALOG.find(s => s.id === sponsorId);
   if (!club || !sp) return { ok: false, msg: "Patrocinador no válido." };
-  if ((club.ovr || 75) < sp.minOvr) {
+  if ((club.ovr || 75) < (sp.minOvr || 0)) {
     return { ok: false, msg: `${sp.name} exige un club con OVR mínimo de ${sp.minOvr}.` };
   }
 
-  store.update(["clubs"], draft => {
-    draft.clubs[club.id].sponsorId = sp.id;
+  store.update(["clubs", "inbox"], draft => {
+    draft.clubs[club.id].sponsorId = sp.baseId || sp.id;
+    draft.clubs[club.id].activeSponsorOffer = sp;
+    if (Array.isArray(draft.inbox)) {
+      const pending = draft.inbox.find(m => m.type === "sponsor_selection" && !m.resolved);
+      if (pending) {
+        pending.resolved = true;
+        pending.chosenLabel = sp.name;
+      }
+    }
   });
   return {
     ok: true,

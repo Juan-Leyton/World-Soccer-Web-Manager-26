@@ -1,5 +1,6 @@
 import { store } from "../core/state.js";
 import { chance, pickRandom } from "../core/rng.js";
+import { recordTransferInClubRecords } from "./club-records.js";
 
 /**
  * Motor de valoración dinámica e interactiva con desglose transparente
@@ -144,12 +145,17 @@ export function buyPlayer(playerId, forceOverpay = false, options = {}) {
 
   const { player, finalPrice } = decision;
 
-  store.update(["players", "budget", "inbox"], draft => {
+  store.update(["players", "budget", "inbox", "clubRecords"], draft => {
     draft.budget -= finalPrice;
     draft.players[playerId].clubId = draft.userClubId;
     draft.players[playerId].starter = false;
     draft.players[playerId].contractYears = 4;
     draft.players[playerId].morale = 90;
+    recordTransferInClubRecords(draft, "signing", {
+      playerName: player.name,
+      amount: finalPrice,
+      season: draft.season || 1
+    });
     if (!Array.isArray(draft.inbox)) draft.inbox = [];
     draft.inbox.unshift({
       id: `tr_${now()}`,
@@ -181,10 +187,15 @@ export function sellPlayer(playerId, options = {}) {
   const buyerClubId = pickRandom(otherClubs, rng) || otherClubs[0];
   const sellPrice = Math.round(calculateMarketValue(player, 1, state) * 0.85);
 
-  store.update(["players", "budget", "inbox"], draft => {
+  store.update(["players", "budget", "inbox", "clubRecords"], draft => {
     draft.budget += sellPrice;
     draft.players[playerId].clubId = buyerClubId;
     draft.players[playerId].starter = false;
+    recordTransferInClubRecords(draft, "sale", {
+      playerName: player.name,
+      amount: sellPrice,
+      season: draft.season || 1
+    });
     if (!Array.isArray(draft.inbox)) draft.inbox = [];
     draft.inbox.unshift({
       id: `sell_${now()}`,
@@ -272,7 +283,7 @@ export function respondToTransferOffer(eventId, choiceIdx) {
       }
       return { ok: false, msg: "Necesitas al menos 13 jugadores en plantilla." };
     }
-    store.update(["players", "budget", "inbox"], draft => {
+    store.update(["players", "budget", "inbox", "clubRecords"], draft => {
       if (!Array.isArray(draft.inbox)) draft.inbox = [];
       const item = draft.inbox.find(m => m.id === eventId);
       const player = draft.players[ev.playerId];
@@ -280,6 +291,11 @@ export function respondToTransferOffer(eventId, choiceIdx) {
         player.clubId = ev.buyerId;
         player.starter = false;
         draft.budget += ev.offerAmount;
+        recordTransferInClubRecords(draft, "sale", {
+          playerName: player.name,
+          amount: ev.offerAmount,
+          season: draft.season || 1
+        });
         if (item) {
           item.resolved = true;
           item.chosenLabel = `Vendido por ${(ev.offerAmount / 1e6).toFixed(2)} M€`;
