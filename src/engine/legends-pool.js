@@ -4,6 +4,7 @@
  */
 
 import { store } from "../core/state.js";
+import { pickRandom, randomFloat } from "../core/rng.js";
 import { calculateMarketValue } from "./transfers.js";
 import { getRealisticWeeklyWage } from "./economy-market.js";
 
@@ -14,7 +15,7 @@ export function getLockedWorldIcons(state) {
 /**
  * 1. Recompensa por Título: Desbloquea una Leyenda en Bandeja IA al ganar un trofeo
  */
-export function grantTitleLegendReward(trophyTitle) {
+export function grantTitleLegendReward(trophyTitle, { rng = Math.random } = {}) {
   const state = store.get();
   const locked = getLockedWorldIcons(state);
   if (locked.length === 0) return null;
@@ -24,7 +25,7 @@ export function grantTitleLegendReward(trophyTitle) {
   const candidates = locked.filter(ic => !pendingIds.has(ic.id));
   if (candidates.length === 0) return null;
 
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  const chosen = pickRandom(candidates, rng);
   const cashAlt = 25000000;
 
   store.update(["inbox"], draft => {
@@ -52,7 +53,7 @@ export function grantTitleLegendReward(trophyTitle) {
 /**
  * 2. Subasta Secreta: Invitación exclusiva en Bandeja IA para pujar por un Ícono
  */
-export function maybeTriggerSecretLegendAuction() {
+export function maybeTriggerSecretLegendAuction({ rng = Math.random } = {}) {
   const state = store.get();
   const locked = getLockedWorldIcons(state);
   if (locked.length === 0) return false;
@@ -61,13 +62,13 @@ export function maybeTriggerSecretLegendAuction() {
   const hasFinancialMuscle = (state.budget || 0) >= 65000000;
   const hasPrestige = (state.boardConfidence || 80) >= 88 && (state.careerStats?.wins || 0) >= 5;
   if (!hasFinancialMuscle && !hasPrestige) return false;
-  if (Math.random() > 0.14) return false;
+  if (randomFloat(rng) > 0.14) return false;
 
   const pendingIds = new Set((state.inbox || []).filter(m => !m.resolved && m.legendId).map(m => m.legendId));
   const candidates = locked.filter(ic => !pendingIds.has(ic.id));
   if (candidates.length === 0) return false;
 
-  const icon = candidates[Math.floor(Math.random() * candidates.length)];
+  const icon = pickRandom(candidates, rng);
   const auctionPrice = Math.min(200000000, Math.max(115000000, calculateMarketValue(icon, 1)));
 
   store.update(["inbox"], draft => {
@@ -175,24 +176,22 @@ export function resolveLegendUnlockChoice(eventId, choiceIdx) {
 /**
  * 3. Regens Élite de Leyendas: Genera una promesa joven heredera al cierre de temporada
  */
-export function spawnEliteLegendRegen(preferUserClub = false) {
+export function spawnEliteLegendRegen(preferUserClub = false, { rng = Math.random } = {}) {
   const state = store.get();
   const locked = getLockedWorldIcons(state);
   if (locked.length === 0) return null;
 
-  const templateIcon = locked[Math.floor(Math.random() * locked.length)];
+  const templateIcon = pickRandom(locked, rng);
   const allClubIds = Object.keys(state.clubs || {}).filter(id => !id.startsWith("ext_"));
   if (allClubIds.length === 0) return null;
 
   const targetClubId =
-    preferUserClub && state.userClubId
-      ? state.userClubId
-      : allClubIds[Math.floor(Math.random() * allClubIds.length)];
+    preferUserClub && state.userClubId ? state.userClubId : pickRandom(allClubIds, rng);
 
   const regenId = `regen_${templateIcon.id}_s${state.season || 1}_${Date.now()}`;
   const lastName = templateIcon.name.split(" ").pop();
   const regenName = `${lastName} Jr.`;
-  const regenOvr = 77 + Math.floor(Math.random() * 4); // 77 - 80 OVR inicial con 17 años
+  const regenOvr = 77 + Math.floor(randomFloat(rng) * 4); // 77 - 80 OVR inicial con 17 años
 
   store.update(["players"], draft => {
     draft.players[regenId] = {

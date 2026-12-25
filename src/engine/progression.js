@@ -3,6 +3,7 @@ import { initCompetitions } from "./competitions.js";
 import { TRAINING_PLANS } from "./training.js";
 import { SPONSORS_CATALOG, getRealisticWeeklyWage } from "./economy-market.js";
 import { simulateAiMarketActivity } from "./market-advanced.js";
+import { maybeTriggerSecretLegendAuction } from "./legends-pool.js";
 
 export function renewPlayerContract(playerId) {
   const state = store.get();
@@ -60,7 +61,8 @@ export function recordMatchInCareer(userGoals, rivalGoals) {
   });
 }
 
-export function processRoundProgression(wasUserHome = true) {
+export function processRoundProgression(wasUserHome = true, options = {}) {
+  const { rng = Math.random } = options;
   store.update(["players", "inbox", "budget", "lastFinanceReport"], draft => {
     const fitnessLvl = draft.staff?.fitness || 1;
     const youthLvl = draft.staff?.youth || 1;
@@ -129,8 +131,9 @@ export function processRoundProgression(wasUserHome = true) {
     });
   });
 
-  // Mercado vivo de IA entre clubes rivales
-  simulateAiMarketActivity();
+  // Mercado vivo de IA entre clubes rivales y subastas secretas de leyendas
+  simulateAiMarketActivity({ rng });
+  maybeTriggerSecretLegendAuction({ rng });
 }
 
 export function advanceSeason() {

@@ -6,9 +6,16 @@ import { chance, pickRandom } from "../core/rng.js";
  */
 export function getDynamicValuationBreakdown(player, scoutLevel = 1, state = null) {
   const ovr = player.ovr || 75;
-  const expBase = Math.pow(Math.max(1, ovr - 60), 2.55) * 20500;
-  const eliteMult = ovr >= 88 ? 1 + (ovr - 87) * 0.08 : 1.0;
-  const baseValue = Math.max(500000, Math.round((expBase * eliteMult) / 100000) * 100000);
+  const baseValue =
+    ovr >= 90
+      ? 120000000 + Math.min(80000000, (ovr - 90) * 16000000)
+      : Math.max(
+          500000,
+          Math.round(
+            (Math.pow(Math.max(1, ovr - 60), 2.55) * 20500 * (ovr >= 88 ? 1 + (ovr - 87) * 0.08 : 1.0)) /
+              100000
+          ) * 100000
+        );
 
   const modifiers = [];
   let mult = 1.0;

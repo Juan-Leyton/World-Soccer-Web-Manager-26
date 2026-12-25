@@ -1,10 +1,11 @@
 import { store } from "../core/state.js";
+import { pickRandom, randomFloat } from "../core/rng.js";
 import { calculateMarketValue } from "./transfers.js";
 import { getRealisticWeeklyWage, getTransferWindowStatus } from "./economy-market.js";
 
 const SOUTH_AMERICAN_LEAGUES = new Set(["bra_1", "bra_2", "arg_1", "arg_2", "col_1", "col_2"]);
 
-export function makeLowballOffer(playerId) {
+export function makeLowballOffer(playerId, { rng = Math.random } = {}) {
   const state = store.get();
   const player = state.players?.[playerId];
   if (!player) return { ok: false, msg: "Jugador no encontrado." };
@@ -25,7 +26,7 @@ export function makeLowballOffer(playerId) {
   const successChance = Math.min(0.88, 0.38 + (scoutLvl - 1) * 0.11);
   const sellerClub = state.clubs[player.clubId]?.name || "El club vendedor";
 
-  if (Math.random() <= successChance) {
+  if (randomFloat(rng) <= successChance) {
     store.update(["players", "budget", "inbox"], draft => {
       draft.budget -= lowOffer;
       draft.players[playerId].clubId = draft.userClubId;
@@ -257,11 +258,11 @@ export function resolveNegotiationCounter(eventId, choiceIdx) {
 /**
  * Mercado vivo de IA: traspasos autónomos + exportación de joyas Sub-21 Sudamérica -> Europa
  */
-export function simulateAiMarketActivity() {
+export function simulateAiMarketActivity({ rng = Math.random } = {}) {
   const state = store.get();
   const winStatus = getTransferWindowStatus(state);
   const triggerChance = winStatus.isDeadlineDay ? 0.82 : 0.38;
-  if (Math.random() > triggerChance) return null;
+  if (randomFloat(rng) > triggerChance) return null;
 
   const humanClubIds = new Set([state.userClubId, ...(state.mpManagers || []).map(m => m.clubId)]);
 
@@ -277,10 +278,8 @@ export function simulateAiMarketActivity() {
   store.update(["players", "clubs", "inbox"], draft => {
     for (let i = 0; i < transfersCount; i++) {
       // 45% de probabilidad de que un club europeo fiche una joya Sub-21 sudamericana
-      const isSouthAmericanExport = euroBuyers.length > 0 && Math.random() < 0.45;
-      const buyer = isSouthAmericanExport
-        ? euroBuyers[Math.floor(Math.random() * euroBuyers.length)]
-        : aiClubs[Math.floor(Math.random() * aiClubs.length)];
+      const isSouthAmericanExport = euroBuyers.length > 0 && randomFloat(rng) < 0.45;
+      const buyer = isSouthAmericanExport ? pickRandom(euroBuyers, rng) : pickRandom(aiClubs, rng);
 
       const candidates = Object.values(draft.players || {}).filter(p => {
         if (
@@ -303,7 +302,7 @@ export function simulateAiMarketActivity() {
 
       if (candidates.length === 0) continue;
 
-      const target = candidates[Math.floor(Math.random() * candidates.length)];
+      const target = pickRandom(candidates, rng);
       const sellerId = target.clubId;
       const sellerSquadCount = Object.values(draft.players).filter(x => x.clubId === sellerId).length;
       if (sellerId !== "free_agent" && sellerSquadCount <= 14) continue;
