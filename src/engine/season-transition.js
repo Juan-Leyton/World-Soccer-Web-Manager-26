@@ -3,7 +3,9 @@ import { chance, createSeededRng, randomFloat } from "../core/rng.js";
 import { initCompetitions, initLeagueCoefficients, isSouthAmericanClub } from "./competitions.js";
 import { grantTitleLegendReward, spawnEliteLegendRegen } from "./legends-pool.js";
 
-const defaultRng = createSeededRng();
+const defaultRng = createSeededRng(
+  globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()
+);
 
 function getSortedStandings(leagueObj) {
   if (!leagueObj?.standings) return [];

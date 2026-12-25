@@ -3,7 +3,9 @@ import { chance, createSeededRng, pickRandom, randomFloat } from "../core/rng.js
 import { playGoalSound, playWhistleSound } from "./audio.js";
 import { isPlayerUnavailable } from "./medical.js";
 
-const defaultRng = createSeededRng();
+const defaultRng = createSeededRng(
+  globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()
+);
 
 export const FORMATIONS = {
   "4-3-3": [
