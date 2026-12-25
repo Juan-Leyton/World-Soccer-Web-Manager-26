@@ -246,6 +246,18 @@ export function respondToTransferOffer(eventId, choiceIdx) {
   if (!ev || ev.resolved) return { ok: false };
 
   if (choiceIdx === 0) {
+    const targetPlayer = state.players?.[ev.playerId];
+    if (!targetPlayer || targetPlayer.clubId !== state.userClubId) {
+      store.update(["inbox"], draft => {
+        if (!Array.isArray(draft.inbox)) draft.inbox = [];
+        const item = draft.inbox.find(m => m.id === eventId);
+        if (item) {
+          item.resolved = true;
+          item.chosenLabel = "Oferta caducada (jugador ya no está en el club)";
+        }
+      });
+      return { ok: false, stale: true, msg: "El jugador ya no pertenece a tu club. Oferta obsoleta cancelada." };
+    }
     const mySquad = Object.values(state.players || {}).filter(p => p.clubId === state.userClubId);
     if (mySquad.length <= 13) {
       if (typeof alert === "function") {
@@ -254,16 +266,20 @@ export function respondToTransferOffer(eventId, choiceIdx) {
       return { ok: false, msg: "Necesitas al menos 13 jugadores en plantilla." };
     }
     store.update(["players", "budget", "inbox"], draft => {
-      if (draft.players[ev.playerId]) {
-        draft.players[ev.playerId].clubId = ev.buyerId;
-        draft.players[ev.playerId].starter = false;
-        draft.budget += ev.offerAmount;
-      }
       if (!Array.isArray(draft.inbox)) draft.inbox = [];
       const item = draft.inbox.find(m => m.id === eventId);
-      if (item) {
+      const player = draft.players[ev.playerId];
+      if (player && player.clubId === draft.userClubId) {
+        player.clubId = ev.buyerId;
+        player.starter = false;
+        draft.budget += ev.offerAmount;
+        if (item) {
+          item.resolved = true;
+          item.chosenLabel = `Vendido por ${(ev.offerAmount / 1e6).toFixed(2)} M€`;
+        }
+      } else if (item) {
         item.resolved = true;
-        item.chosenLabel = `Vendido por ${(ev.offerAmount / 1e6).toFixed(2)} M€`;
+        item.chosenLabel = "Oferta caducada (jugador ya no está en el club)";
       }
     });
     return { ok: true };

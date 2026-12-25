@@ -93,6 +93,21 @@ function processPromotionRelegation(draft, comps, rng = defaultRng) {
   return summaryLines;
 }
 
+export function isSeasonPendingTransition(state) {
+  if (!state || !state.userClubId || state.liveMatch) return false;
+  const league = state.competitions?.league_1;
+  if (!league || !Array.isArray(league.schedule) || league.schedule.length === 0) return false;
+  return (league.currentRound || 0) >= league.schedule.length;
+}
+
+export function recoverPendingSeasonTransition(state, onSeasonEnd) {
+  if (!isSeasonPendingTransition(state)) return false;
+  if (typeof onSeasonEnd === "function") {
+    onSeasonEnd(state.season || 1);
+  }
+  return true;
+}
+
 export function runEndOfSeasonTransition(options = {}) {
   const { rng = defaultRng } = options;
   const state = store.get();
