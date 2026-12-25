@@ -257,7 +257,7 @@ export function stepLiveMatchSimulation(onFinishCallback, rng = defaultRng) {
   const m = state.liveMatch;
   if (!m || m.paused || m.finished) return;
 
-  store.update(["liveMatch", "players"], draft => {
+  store.updateMemory(["liveMatch", "players"], draft => {
     const lm = draft.liveMatch;
     if (!lm || lm.paused || lm.finished) return;
 
@@ -528,6 +528,10 @@ export function stepLiveMatchSimulation(onFinishCallback, rng = defaultRng) {
     updateTeamMovement(allAway, false, lm.awayTactic, ball, lm.counterAttackTimer > 0);
     separateOverlappingPlayers([...allHome, ...allAway]);
   });
+
+  if (store.get().liveMatch?.finished) {
+    store.flush();
+  }
 }
 
 function separateOverlappingPlayers(agents) {

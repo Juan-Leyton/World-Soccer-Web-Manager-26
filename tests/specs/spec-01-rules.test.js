@@ -4,11 +4,8 @@ import path from "node:path";
 import { store } from "../../src/core/state.js";
 import { createSeededRng } from "../../src/core/rng.js";
 import { completeRoundWithUserResult } from "../../src/engine/competitions.js";
-import {
-  buildIncomingOfferPayload,
-  calculateMarketValue,
-  maybeGenerateIncomingOffer
-} from "../../src/engine/transfers.js";
+import { calculateMarketValue, buildIncomingOfferPayload, maybeGenerateIncomingOffer } from "../../src/engine/transfers.js";
+import { stepLiveMatchSimulation } from "../../src/engine/match-live.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -66,6 +63,86 @@ describe("Especificación 01: Arquitectura, Persistencia y Estado Global", () =>
     expect(store.get().liveMatch?.minute).toBe(12);
     expect(store.get().liveMatch?.gh).toBe(1);
     expect(setItem).not.toHaveBeenCalled();
+
+    store.updateMemory(["liveMatch"], draft => {
+      draft.liveMatch = null;
+    });
+  });
+
+  it("Escenario 1.3: stepLiveMatchSimulation no persiste por tick y sí ejecuta flush al finalizar el partido", () => {
+    const flushSpy = vi.spyOn(store, "flush").mockImplementation(() => {});
+    const setItem = vi.fn();
+    vi.stubGlobal("localStorage", {
+      setItem,
+      getItem: vi.fn(() => null),
+      removeItem: vi.fn()
+    });
+
+    const makeAgent = (id, x, y, posType = "MED") => ({
+      agentId: id,
+      playerId: id,
+      name: id,
+      posType,
+      isWide: false,
+      ovr: 78,
+      stamina: 95,
+      homeX: x,
+      homeY: y,
+      x,
+      y,
+      driftY: 0,
+      sprintBoost: 0,
+      isMoving: false,
+      expelled: false,
+      yellowCard: false,
+      highlightTimer: 0
+    });
+
+    store.updateMemory(["liveMatch", "userClubId", "clubs"], draft => {
+      draft.userClubId = "home";
+      draft.clubs = {
+        home: { id: "home", name: "Home FC", ovr: 78, formation: "4-3-3" },
+        away: { id: "away", name: "Away FC", ovr: 78, formation: "4-3-3" }
+      };
+      draft.liveMatch = {
+        homeId: "home",
+        awayId: "away",
+        homeName: "Home FC",
+        awayName: "Away FC",
+        compId: "league_1",
+        minute: 10,
+        seconds: 0,
+        gh: 0,
+        ga: 0,
+        paused: false,
+        finished: false,
+        isKnockout: false,
+        homeTactic: "Equilibrado",
+        awayTactic: "Equilibrado",
+        ball: { x: 0.5, y: 0.5, vx: 0, vy: 0, ownerTeam: "home", ownerIdx: 0 },
+        homeAgents: [makeAgent("h0", 0.5, 0.5, "MED")],
+        awayAgents: [makeAgent("a0", 0.7, 0.5, "DEF")],
+        stats: { homePoss: 0, awayPoss: 0, homeShots: 0, awayShots: 0, homeOnTarget: 0, awayOnTarget: 0 },
+        events: []
+      };
+    });
+
+    const rng = createSeededRng(42);
+    stepLiveMatchSimulation(null, rng);
+    stepLiveMatchSimulation(null, rng);
+
+    expect(store.get().liveMatch?.tickCount).toBe(2);
+    expect(flushSpy).not.toHaveBeenCalled();
+    expect(setItem).not.toHaveBeenCalled();
+
+    // Forzar cierre pasado el minuto 90 y verificar que sí persiste el resultado final
+    store.updateMemory(["liveMatch"], draft => {
+      draft.liveMatch.minute = 91;
+    });
+    stepLiveMatchSimulation(null, rng);
+
+    expect(store.get().liveMatch?.finished).toBe(true);
+    expect(flushSpy).toHaveBeenCalledTimes(1);
 
     store.updateMemory(["liveMatch"], draft => {
       draft.liveMatch = null;
