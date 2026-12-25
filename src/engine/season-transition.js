@@ -124,6 +124,20 @@ export function runEndOfSeasonTransition(options = {}) {
   const ballonDorWinner = [...allPlayers].sort(
     (a, b) => b.ovr + (b.goals || 0) * 0.45 - (a.ovr + (a.goals || 0) * 0.45)
   )[0];
+  const goldenBootSnapshot = goldenBootWinner
+    ? {
+        name: goldenBootWinner.name,
+        clubId: goldenBootWinner.clubId,
+        goals: goldenBootWinner.goals || 0
+      }
+    : null;
+  const ballonDorSnapshot = ballonDorWinner
+    ? {
+        name: ballonDorWinner.name,
+        clubId: ballonDorWinner.clubId,
+        ovr: ballonDorWinner.ovr
+      }
+    : null;
 
   let awardBonus = 0;
   let confBonus = 0;
@@ -309,12 +323,18 @@ export function runEndOfSeasonTransition(options = {}) {
       draft.budget = (draft.budget || 0) + tvRights + awardBonus + supercupPrize;
       draft.boardConfidence = Math.min(100, (draft.boardConfidence || 80) + confBonus);
 
+      if (wonLeague) {
+        draft.trophies = [
+          ...(draft.trophies || []),
+          { title: comps.league_1?.name || "Liga Nacional", season: prevSeason }
+        ];
+      }
       if (supercupWon) {
         draft.trophies = [...(draft.trophies || []), { title: "Supercopa de Apertura", season: nextSeason }];
       }
 
-      const gbClub = draft.clubs[goldenBootWinner?.clubId]?.name || "-";
-      const bdClub = draft.clubs[ballonDorWinner?.clubId]?.name || "-";
+      const gbClub = draft.clubs[goldenBootSnapshot?.clubId]?.name || "-";
+      const bdClub = draft.clubs[ballonDorSnapshot?.clubId]?.name || "-";
       const inElite = qualifiedEuroElite.includes(uid) || qualifiedSaElite.includes(uid);
       const inChallenge = qualifiedEuroChallenge.includes(uid) || qualifiedSaChallenge.includes(uid);
       const contMsg = inElite
@@ -337,8 +357,8 @@ export function runEndOfSeasonTransition(options = {}) {
           title: `🏆 Gala Oficial Fin de Temporada ${prevSeason} → Inicio T${nextSeason}`,
           date: `Temporada ${nextSeason}`,
           body: `
-          🌟 <b>Balón de Oro:</b> ${ballonDorWinner?.name || "-"} (${bdClub}, OVR ${ballonDorWinner?.ovr || "-"})<br>
-          👟 <b>Bota de Oro:</b> ${goldenBootWinner?.name || "-"} (${gbClub}, ${goldenBootWinner?.goals || 0} goles)<br>
+          🌟 <b>Balón de Oro:</b> ${ballonDorSnapshot?.name || "-"} (${bdClub}, OVR ${ballonDorSnapshot?.ovr || "-"})<br>
+          👟 <b>Bota de Oro:</b> ${goldenBootSnapshot?.name || "-"} (${gbClub}, ${goldenBootSnapshot?.goals || 0} goles)<br>
           🌍 <b>Competición Internacional T${nextSeason}:</b> ${contMsg}<br>
           💰 <b>Ingresos Derechos TV:</b> +${(tvRights / 1e6).toFixed(1)} M€ ${supercupWon ? `| 🏆 Supercopa ganada (+4.00 M€)` : ""} ${awardBonus > 0 ? `| 🏅 Bono Premios (+${(awardBonus / 1e6).toFixed(1)} M€)` : ""}${regenLine}${promoSection}
         `,

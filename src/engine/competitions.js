@@ -710,6 +710,8 @@ export function completeRoundWithUserResult(hId, aId, gh, ga, compId = "league_1
     }
 
     applyLeagueResult(userLeague, hId, aId, gh, ga);
+    creditScorersAndAssists(draft.players, hId, gh, rng);
+    creditScorersAndAssists(draft.players, aId, ga, rng);
     userLeague.playedThisRound[userClubId] = true;
 
     const humanClubsInThisLeague = (stateSnap.mpManagers || [])

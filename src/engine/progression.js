@@ -87,7 +87,7 @@ export function processRoundProgression(wasUserHome = true) {
     const totalIncome = ticketRevenue + sponsorIncome;
     const netBalance = totalIncome - totalExpenses;
 
-    draft.budget = Math.max(0, (draft.budget || 0) + netBalance);
+    draft.budget = (draft.budget || 0) + netBalance;
     draft.lastFinanceReport = {
       ticketRevenue: totalIncome,
       weeklyWages: totalExpenses,

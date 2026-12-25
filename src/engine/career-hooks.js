@@ -193,6 +193,8 @@ export function evaluateObjectivesProgress({ wonMatch = false, signedU21 = false
 
       if (obj.type === "league_rank" && currentRank > 0 && currentRank <= obj.target) {
         obj.current = currentRank;
+        obj.completed = true;
+        completedList.push(obj);
       }
     });
 
